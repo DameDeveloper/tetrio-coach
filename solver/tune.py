@@ -36,21 +36,23 @@ def garbage_schedule(seed, pieces):
 REPLAY_PER_FILE = 2  # 파일당 앞쪽 라운드 N개(데이터 크기/실행시간 균형)
 
 
-def replay_scenarios(dirpath, pieces=40):
+def replay_scenarios(dirpath, pieces=40, player="", pattern="*.ttrm"):
     """(train, holdout) 시나리오 목록. 파일 단위 분할: 이름순 i%3==2 파일이 홀드아웃. 없으면 None.
     시나리오 = (id, queue, garbage_events); 빈 보드 시작(중반 보드 재구성은 하지 않음)."""
     from core.replay import extract_rounds
-    files = sorted(Path(dirpath).glob("*.ttrm")) if dirpath and Path(dirpath).is_dir() else []
+    files = sorted(Path(dirpath).glob(pattern)) if dirpath and Path(dirpath).is_dir() else []
     if not files:
         return None
     train, hold = [], []
     for i, f in enumerate(files):
         n = 0
-        for r in extract_rounds(f):
+        for r in extract_rounds(f, player):
             if n >= REPLAY_PER_FILE:
                 break
             if r.queue_check != "match" or len(r.placements) < pieces or len(r.queue) < pieces + 10:
                 continue
+            if any(d["kind"] == "stat_mismatch" and d["stat"] == "piecesplaced" for d in r.drift):
+                continue  # 배치 수가 통계와 어긋난 라운드는 배치가 믿을 수 없어 제외
             g = [e for e in r.garbage_events if e["piece_index"] < pieces - 1]
             (hold if i % 3 == 2 else train).append((f"p{i + 1:02d}r{r.source['round']}", list(r.queue), g))
             n += 1
@@ -115,12 +117,14 @@ def main(argv=None):
     ap.add_argument("--profile", default="tune")
     ap.add_argument("--source", choices=["synthetic", "replays"], default="synthetic")
     ap.add_argument("--dir", default="samples/my_replays")
+    ap.add_argument("--player", default="", help="리플레이 소스에서 이 플레이어의 라운드만 사용")
+    ap.add_argument("--pattern", default="*.ttrm", help="--dir 안의 파일 글롭")
     a = ap.parse_args(argv)
     w = json.load(open(a.weights, encoding="utf-8"))
     prof = TUNE_PROFILE if a.profile == "tune" else beam.PROFILES[a.profile]
     train, hold = TRAIN_SEEDS, HOLDOUT_SEEDS
     if a.source == "replays":
-        sc = replay_scenarios(a.dir, a.pieces)
+        sc = replay_scenarios(a.dir, a.pieces, a.player, a.pattern)
         if sc is None:
             print(f"{a.dir} 없음: 합성 소스로 폴백", file=sys.stderr)
         else:
