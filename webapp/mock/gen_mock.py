@@ -117,6 +117,7 @@ def main():
         'bot_policy': {'garbage': 'inject_by_piece_index'},
         'bot_info': {'engine': 'mock-greedy', 'width': 1, 'lookahead': 1, 'time_budget_ms': 0, 'weights_version': 'none'},
         'eval': {'mine': ev_mine, 'bot': ev_bot}, 'bot_hints': [], 'divergence': div,
+        'bot_level': {'attack_per_piece': 0.35, 'tier': 'A', 'tier_attack_per_piece': 0.365, 'basis': 'mock', 'verified': False},
         'summary': {'mine': {'attack': sum(p['attack'] for p in mine), 'holes': mine[-1]['holes']},
                     'bot': {'attack': sum(p['attack'] for p in bot), 'holes': bot[-1]['holes']}},
     }

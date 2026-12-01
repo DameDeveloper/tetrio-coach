@@ -1,6 +1,7 @@
 {
   "version": "w1-synthetic-2026-12-01",
   "note": "w1: 합성 시드 좌표탐색 1스윕(holes, height_excess, tsd_ready만 변경)으로 보정. 실제 리플레이 대비 미검증(UNVERIFIED). Cold Clear 가중치는 복사하지 않음.",
+  "bot_level": {"attack_per_piece": 0.35, "basis": "solver/README.md holdout 8 seeds, league Rules(), w1 (합성 데이터, UNVERIFIED)"},
   "t_avail_factor": 0.4,
   "state": {
     "holes": -28.8,
