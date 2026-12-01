@@ -1,0 +1,53 @@
+// 설정 화면 껍데기: 핸들링/키 바인딩/언어/색약 팔레트. 저장은 서버 settings.json (토큰 필요).
+import { h } from '../lib/dom.js';
+import { t } from '../i18n.js';
+import { postJSON, token } from '../api.js';
+import { applyPalette } from '../render/theme.js';
+
+export const DEFAULTS = {
+  lang: '', colorblind: false, showGhost: true,
+  handling: { das: 10, arr: 2, sdf: 6, lockDelay: 500 },
+  keys: { left: 'ArrowLeft', right: 'ArrowRight', softDrop: 'ArrowDown', hardDrop: 'Space', cw: 'ArrowUp', ccw: 'KeyZ',
+    r180: 'KeyA', hold: 'KeyC', undo: 'Backspace', restart: 'KeyR' },
+};
+export const withDefaults = (s) => ({ ...DEFAULTS, ...s, handling: { ...DEFAULTS.handling, ...(s || {}).handling },
+  keys: { ...DEFAULTS.keys, ...(s || {}).keys } });
+
+export async function mount(root, ctx) {
+  const st = ctx.settings;
+  const status = h('span', { class: 'muted', role: 'status' });
+  const num = (grp, key, min, max, step) => h('input', { type: 'number', min, max, step, value: st.handling[key], 'aria-label': t('lab.set.' + key),
+    onchange: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) st.handling[key] = Math.max(min, Math.min(max, v)); } });
+  const keyBtn = (action) => {
+    const b = h('button', { type: 'button' }, st.keys[action]);
+    b.addEventListener('click', () => {
+      b.textContent = t('lab.set.press_key'); b.focus();
+      const on = (e) => { e.preventDefault(); e.stopPropagation(); if (e.code !== 'Escape') st.keys[action] = e.code; b.textContent = st.keys[action]; b.removeEventListener('keydown', on); };
+      b.addEventListener('keydown', on);
+    });
+    return b;
+  };
+  const langSel = h('select', { 'aria-label': t('lab.set.language'), onchange: (e) => { st.lang = e.target.value; } },
+    [['ko', '한국어'], ['en', 'English'], ['zh', '中文'], ['ja', '日本語']].map(([v, n]) => h('option', { value: v, selected: v === ctx.lang }, n)));
+  const save = async () => {
+    status.textContent = '';
+    try { await postJSON('/api/settings', st); applyPalette(st); status.textContent = t('lab.set.saved'); }
+    catch (e) { status.textContent = t('lab.set.save_failed', { error: e.message }); }
+  };
+  root.replaceChildren(
+    h('h2', {}, t('lab.nav.settings')),
+    h('div', { class: 'settings-grid' },
+      h('label', {}, t('lab.set.language')), langSel,
+      h('label', {}, t('lab.set.das')), num('handling', 'das', 0, 30, 0.5),
+      h('label', {}, t('lab.set.arr')), num('handling', 'arr', 0, 10, 0.5),
+      h('label', {}, t('lab.set.sdf')), num('handling', 'sdf', 1, 100, 1),
+      h('label', {}, t('lab.set.lockDelay')), num('handling', 'lockDelay', 100, 2000, 50),
+      h('label', {}, t('lab.set.colorblind')), h('input', { type: 'checkbox', checked: st.colorblind, onchange: (e) => { st.colorblind = e.target.checked; applyPalette(st); } }),
+      h('label', {}, t('lab.set.show_ghost')), h('input', { type: 'checkbox', checked: st.showGhost, onchange: (e) => { st.showGhost = e.target.checked; } })),
+    h('h3', { style: 'margin-top:16px' }, t('lab.set.keys')),
+    h('div', { class: 'settings-grid' }, Object.keys(st.keys).flatMap((a) => [h('label', {}, t('lab.key.' + a)), keyBtn(a)])),
+    h('p', { class: 'row' }, h('button', { type: 'button', class: 'primary', disabled: !token, onclick: save }, t('lab.set.save')),
+      h('button', { type: 'button', onclick: () => { Object.assign(st, structuredClone(DEFAULTS), { lang: st.lang }); mount(root, ctx); } }, t('lab.set.reset')), status),
+    h('p', { class: 'muted' }, t('lab.set.note')));
+  return { unmount() {} };
+}

@@ -1,0 +1,17 @@
+// 서버 통신. 토큰은 URL ?t= 에서 읽어 메모리에만 보관한다 (임시 포트 -> origin 이 매번 바뀌므로 storage 미사용).
+const params = new URLSearchParams(location.search);
+export const token = params.get('t') || '';
+export const testmode = params.get('testmode') === '1';
+
+async function req(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'X-Lab-Token': token, ...(opts.headers || {}) }, cache: 'no-store' });
+  if (!r.ok) {
+    let msg = r.status + '';
+    try { msg = (await r.json()).error || msg; } catch (_) { /* ignore */ }
+    throw new Error(`${path}: ${msg}`);
+  }
+  return r.json();
+}
+export const getJSON = (p) => req(p);
+export const postJSON = (p, obj) => req(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
+export const getLocale = (lang) => fetch('/api/locale?lang=' + encodeURIComponent(lang)).then((r) => r.json());
