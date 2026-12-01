@@ -1,0 +1,62 @@
+# Build Lab CI (설계안: 리포에 push되기 전까지 동작 미검증 — 로컬에서는 각 job의 명령만 실행해 확인)
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  py:
+    name: pytest (py${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }          # tests/py/test_js_suite.py가 node --test를 호출
+      - run: python -m pip install -r requirements-dev.txt numpy
+      # sklearn 골든(B)은 별도 job. tkinter는 conftest가 없으면 스텁 처리하므로 apt 설치 불필요.
+      - run: python -m pytest -q -m "not needs_sklearn and not e2e"
+
+  py-ml:
+    name: pytest (scikit-learn golden B, allow-failure)
+    runs-on: ubuntu-latest
+    continue-on-error: true   # 번들 .pkl이 sklearn 버전 의존 -> 필수 게이트 아님
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m pip install -r requirements-dev.txt numpy scikit-learn
+      - run: python -m pytest -q -m needs_sklearn
+
+  js:
+    name: node:test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --test tests/js/*.test.mjs
+
+  e2e:
+    name: playwright (headless)
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('tests/e2e/run_e2e.mjs') != '' }}   # P2부터 활성
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - working-directory: tests/e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - run: node tests/e2e/run_e2e.mjs

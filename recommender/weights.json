@@ -1,0 +1,26 @@
+{
+  "weights": {"tier_fit": 0.15, "weakness_fit": 0.30, "queue_fit": 0.25, "pref_fit": 0.15, "goal_fit": 0.10},
+  "penalties": {"memorization_per_step": 0.05, "difficulty_per_step": 0.08, "no_difficulty": 0.03},
+  "tier_order": ["C", "B", "B+", "A", "A+", "S", "S+", "SS", "U", "X", "X+"],
+  "tier_hint_decay_per_step": 0.15,
+  "tier_no_info": 0.4,
+  "allowed_difficulty_by_tier": {"C": 1, "B": 1, "B+": 1, "A": 2, "A+": 2, "S": 3, "S+": 3, "SS": 4, "U": 4, "X": 4, "X+": 4},
+  "difficulty_rank": {"easy": 1, "medium": 2, "hard": 3, "expert": 4},
+  "top_weaknesses": 2,
+  "weakness_tag_map": {
+    "speed": ["stacking", "beginner_friendly"],
+    "attack": ["tspin", "tsd", "combo", "b2b"],
+    "tspin": ["tspin", "tsd"],
+    "finesse": ["beginner_friendly", "stacking"],
+    "defense": ["defense"],
+    "build": ["tsd", "opener"],
+    "overall": []
+  },
+  "goal_tag_map": {
+    "apm": ["tspin", "tsd", "tst", "b2b", "combo"],
+    "vs": ["tspin", "b2b", "defense"],
+    "pc": ["pc"],
+    "consistency": ["stacking", "beginner_friendly", "quad"],
+    "fun": []
+  }
+}

@@ -1,0 +1,56 @@
+"""builds.json / validate.py 테스트. 실행: python -m pytest data/builds -q"""
+import copy
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from validate import validate  # noqa: E402
+
+DOC = json.loads(Path(__file__).with_name('builds.json').read_text(encoding='utf-8'))
+
+
+def _mut(fn):
+    d = copy.deepcopy(DOC)
+    fn(d)
+    return validate(d)
+
+
+def test_real_doc_passes():
+    assert validate(DOC) == []
+
+
+def test_status_distribution_is_honest():
+    # 현재 단계에서 검증된 항목이 없음을 문서가 스스로 주장하지 않는지(전부 unverified 또는 근거 있는 verified)
+    for b in DOC['builds']:
+        if b['status'] == 'verified':
+            assert b['fumen']['verified'] and b['sources']
+
+
+def test_rules_are_enforced():
+    nonlegacy = next(b for b in DOC['builds'] if not b.get('legacy'))
+    nid = nonlegacy['id']
+    idx = DOC['builds'].index(nonlegacy)
+    cases = {
+        '중복 id': lambda d: d['builds'].append(copy.deepcopy(d['builds'][0])),
+        '출처 없음': lambda d: d['builds'][idx].update(sources=[]),
+        '커버리지 값만': lambda d: d['builds'][idx]['coverage'].update(value=0.5),
+        '400자 초과': lambda d: d['builds'][idx]['text'].update(summary_ko='가' * 401),
+        'fumen verified인데 pages 없음': lambda d: d['builds'][idx]['fumen'].update(verified=True),
+        '잘못된 fumen': lambda d: d['builds'][idx]['fumen'].update(pages=['abc']),
+        '없는 prereq': lambda d: d['builds'][idx].update(prereqs=['nope']),
+        '순환': lambda d: (d['builds'][idx].update(prereqs=[d['builds'][0]['id']]),
+                          d['builds'][0].update(prereqs=[nid])),
+        '잘못된 category': lambda d: d['builds'][idx].update(category='strategy'),
+        'memorization 범위': lambda d: d['builds'][idx].update(memorization=9, memorization_basis='x'),
+        'verified인데 근거 없음': lambda d: d['builds'][idx].update(status='verified'),
+    }
+    for name, fn in cases.items():
+        assert _mut(fn), f'검증기가 통과시킴: {name}'
+
+
+def test_legacy_roundtrip_matches_adapter():
+    from training.build_patterns import BUILD_DATABASE
+    legacy = [b for b in DOC['builds'] if b.get('legacy')]
+    assert len(legacy) == len(BUILD_DATABASE) == 15
+    assert [b['legacy_ref'] for b in legacy] == [d['name'] for d in BUILD_DATABASE]

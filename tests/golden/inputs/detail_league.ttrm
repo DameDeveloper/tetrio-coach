@@ -1,0 +1,304 @@
+{
+ "replayid": "synthetic-detail-001",
+ "ts": "2025-01-02T03:04:05.000Z",
+ "gametype": "league",
+ "user": {
+  "username": "Tester",
+  "id": "u1"
+ },
+ "results": {
+  "leaderboard": [
+   {
+    "id": "u1",
+    "username": "Tester",
+    "wins": 2
+   },
+   {
+    "id": "u2",
+    "username": "Rival",
+    "wins": 1
+   }
+  ],
+  "rounds": [
+   [
+    {
+     "id": "u1",
+     "username": "Tester",
+     "alive": true,
+     "wins": 1,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 95.2,
+        "pps": 2.61,
+        "vsscore": 171.4,
+        "inputs": 455,
+        "piecesplaced": 190,
+        "lines": 24,
+        "score": 31000,
+        "topcombo": 6,
+        "topbtb": 9,
+        "finaltime": 60000,
+        "garbage": {
+         "sent": 28,
+         "received": 11,
+         "attack": 20,
+         "cleared": 9,
+         "maxspike": 7
+        },
+        "clears": {
+         "singles": 5,
+         "doubles": 4,
+         "triples": 1,
+         "quads": 3,
+         "tspinsingles": 1,
+         "tspindoubles": 4,
+         "tspintriples": 1,
+         "tspinquads": 0,
+         "minitspins": 2,
+         "allclear": 0
+        },
+        "finesse": {
+         "faults": 6,
+         "perfectpieces": 184
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "u2",
+     "username": "Rival",
+     "alive": false,
+     "wins": 0,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 80.1,
+        "pps": 2.4,
+        "vsscore": 140.0,
+        "inputs": 420,
+        "piecesplaced": 172,
+        "lines": 18,
+        "score": 22000,
+        "topcombo": 3,
+        "topbtb": 2,
+        "finaltime": 60000,
+        "garbage": {
+         "sent": 11,
+         "received": 28,
+         "attack": 5,
+         "cleared": 2,
+         "maxspike": 3
+        },
+        "clears": {
+         "singles": 3,
+         "doubles": 6,
+         "triples": 0,
+         "quads": 1,
+         "tspinsingles": 0,
+         "tspindoubles": 2,
+         "tspintriples": 0,
+         "tspinquads": 1,
+         "minitspins": 0,
+         "allclear": 1
+        },
+        "finesse": {
+         "faults": 9,
+         "perfectpieces": 163
+        }
+       }
+      }
+     }
+    }
+   ],
+   [
+    {
+     "id": "u1",
+     "username": "Tester",
+     "alive": false,
+     "wins": 1,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 70.0,
+        "pps": 2.2,
+        "vsscore": 120.5,
+        "inputs": 380,
+        "piecesplaced": 150,
+        "lines": 16,
+        "score": 15000,
+        "topcombo": 2,
+        "topbtb": 1,
+        "finaltime": 48000,
+        "garbage": {
+         "sent": 9,
+         "received": 19,
+         "attack": 4,
+         "cleared": 3,
+         "maxspike": 2
+        },
+        "clears": {
+         "singles": 3,
+         "doubles": 6,
+         "triples": 0,
+         "quads": 1,
+         "tspinsingles": 0,
+         "tspindoubles": 2,
+         "tspintriples": 0,
+         "tspinquads": 1,
+         "minitspins": 0,
+         "allclear": 1
+        },
+        "finesse": {
+         "faults": 12,
+         "perfectpieces": 138
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "u2",
+     "username": "Rival",
+     "alive": true,
+     "wins": 1,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 99.9,
+        "pps": 2.9,
+        "vsscore": 181.0,
+        "inputs": 470,
+        "piecesplaced": 200,
+        "lines": 25,
+        "score": 33000,
+        "topcombo": 8,
+        "topbtb": 6,
+        "finaltime": 48000,
+        "garbage": {
+         "sent": 19,
+         "received": 9,
+         "attack": 17,
+         "cleared": 8,
+         "maxspike": 9
+        },
+        "clears": {
+         "singles": 5,
+         "doubles": 4,
+         "triples": 1,
+         "quads": 3,
+         "tspinsingles": 1,
+         "tspindoubles": 4,
+         "tspintriples": 1,
+         "tspinquads": 0,
+         "minitspins": 2,
+         "allclear": 0
+        },
+        "finesse": {
+         "faults": 4,
+         "perfectpieces": 196
+        }
+       }
+      }
+     }
+    }
+   ],
+   [
+    {
+     "id": "u1",
+     "username": "Tester",
+     "alive": true,
+     "wins": 2,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 88.8,
+        "pps": 2.5,
+        "vsscore": 155.5,
+        "inputs": 430,
+        "piecesplaced": 175,
+        "lines": 21,
+        "score": 26000,
+        "topcombo": 4,
+        "topbtb": 5,
+        "finaltime": 52000,
+        "garbage": {
+         "sent": 22,
+         "received": 14,
+         "attack": 15,
+         "cleared": 7,
+         "maxspike": 6
+        },
+        "clears": {
+         "singles": 7,
+         "doubles": 2,
+         "triples": 2,
+         "quads": 0,
+         "tspinsingles": 2,
+         "tspindoubles": 0,
+         "tspintriples": 0,
+         "tspinquads": 0,
+         "minitspins": 1,
+         "allclear": 0
+        },
+        "finesse": {
+         "faults": 8,
+         "perfectpieces": 167
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "u2",
+     "username": "Rival",
+     "alive": false,
+     "wins": 1,
+     "replay": {
+      "results": {
+       "stats": {
+        "apm": 75.0,
+        "pps": 2.1,
+        "vsscore": 118.0,
+        "inputs": 395,
+        "piecesplaced": 150,
+        "lines": 15,
+        "score": 14000,
+        "topcombo": 2,
+        "topbtb": 0,
+        "finaltime": 52000,
+        "garbage": {
+         "sent": 14,
+         "received": 22,
+         "attack": 8,
+         "cleared": 4,
+         "maxspike": 4
+        },
+        "clears": {
+         "singles": 7,
+         "doubles": 2,
+         "triples": 2,
+         "quads": 0,
+         "tspinsingles": 2,
+         "tspindoubles": 0,
+         "tspintriples": 0,
+         "tspinquads": 0,
+         "minitspins": 1,
+         "allclear": 0
+        },
+        "finesse": {
+         "faults": 10,
+         "perfectpieces": 140
+        }
+       }
+      }
+     }
+    }
+   ]
+  ]
+ },
+ "extras": {
+  "result": "victory"
+ }
+}

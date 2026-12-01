@@ -62,3 +62,9 @@ solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHE
 
 ## recommendation/1  (소유: researcher)
 `items[{build_id,rank,score,reasons[{code,text,evidence{field,value,threshold}}],caveats[]}], learning_order[], inputs_used{}, inputs_missing[]` — 근거 문장은 템플릿 + 실제 값 주입으로만 생성한다.
+
+## builds/1 추가 규약 (researcher 라운드 반영)
+- 최상위에 `builds[]` 외에 `tier_recommendations`(티어→추천 빌드 id), `candidates[]`(이름만 확인되어 빌드로 승격 전인 항목) 허용.
+- `memorization_basis`(예: "editorial") 허용. 기존 15개 legacy 항목은 `legacy` 블록(원문 보존)과 `legacy_ref`를 가진다.
+- `coverage.kind="none"`이면 `value`는 반드시 null. `value`가 있으면 `kind`는 published|computed이고 `source`와 `basis`가 필수.
+- `training/build_patterns.BUILD_DATABASE`/`get_all_builds()`는 기존 15개만 반환(출력 불변). 신규 포함 전체는 `load_builds_v1()`.
