@@ -56,6 +56,21 @@ def test_rules_are_enforced():
         assert _mut(fn), f'검증기가 통과시킴: {name}'
 
 
+def test_legacy_verified_needs_fumen_crosscheck():
+    legacy = next(b for b in DOC['builds'] if b.get('legacy') and b['status'] == 'verified')
+    assert legacy['id'] == 'dt-cannon'
+    for b in DOC['builds']:
+        if b.get('legacy') and b['status'] == 'verified':
+            assert b['fumen']['verified']
+    bad = copy.deepcopy(DOC)
+    nb = next(b for b in bad['builds'] if b['id'] == 'tki')
+    nb['status'] = 'verified'
+    assert validate(bad)  # fumen.verified=false인 legacy는 verified 불가
+    ok = copy.deepcopy(DOC)
+    next(b for b in ok['builds'] if b['id'] == 'tki')['status'] = 'partial'
+    assert validate(ok) == []
+
+
 def test_legacy_roundtrip_matches_adapter():
     from training.build_patterns import BUILD_DATABASE
     legacy = [b for b in DOC['builds'] if b.get('legacy')]
