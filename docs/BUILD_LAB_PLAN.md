@@ -122,7 +122,7 @@
 - 좌표/스키마: `docs/SCHEMA.md` 확정. 외부 `(x,y,r)`은 fumen 피벗 규약 + 모든 placement에 `cells` 병기(D1). 선택 필드 `t, frame, pc, heights, holes, garbage_in` 허용.
 - 리플레이 층(DAS/ARR/중력/락/가비지 타이밍)은 **Python 전용**, JS는 규칙 층(placement 수준)만 동치 구현(D2). 완료 게이트는 둘로 분리: (G1) 수제 케이스+오라클 일치, (G2) 사용자 리플레이 통계 일치. G2 전에는 프레임 층·큐 일치를 `unverified`로 표기.
 - 검증 등급: `V-replay / V-source / V-hand / V-parity / UNVERIFIED` (qa 정의). 엔진 규칙은 현재 `ref-match`(triangle.js 소스 기준)까지만, 공식 문서 대조 불가 항목은 `docs/RULES.md`에 미검증.
-- 오라클(D3): `tools/oracle/`(engine 소유, 개발 전용)에서 npm 패키지 `@haelp/teto`(triangle.js, MIT)·`tetris-fumen`(MIT)을 **사양 참조·차분 오라클로만** 사용. 코드 복사 금지, **TETR.IO 서버 연결 기능은 절대 호출 금지**. 생성된 JSON만 커밋, `node_modules`는 gitignore. THIRD_PARTY_NOTICES에 "사양 참조/오라클"로 기재(리드).
+- 오라클(D3): `tools/oracle/`(engine 소유, 개발 전용)에서 npm 패키지 `@haelp/teto`(triangle.js, MIT)·`tetris-fumen`(MIT)을 **사양 참조·차분 오라클로만** 사용. (정정: engine 보고에 따라 일부 규칙 코드는 MIT 파생물임 → THIRD_PARTY_NOTICES에 라이선스 전문과 파생 파일 목록 기재) **TETR.IO 서버 연결 기능은 절대 호출 금지**. 생성된 JSON만 커밋, `node_modules`는 gitignore. THIRD_PARTY_NOTICES에 "사양 참조/오라클"로 기재(리드).
 - 기존 16개 빌드는 **삭제하지 않는다**(feedback 출력 불변). 출처 불명은 `status:"unverified"`로 이전, 제거 여부는 사용자 결정으로 보류.
 - `training/feedback_generator.py`: researcher가 **공개 래퍼 `estimate_tier(profile)` 추가만** 허용(기존 출력 불변, 골든으로 확인).
 - 골든(qa): ML 비활성 기준 필수, sklearn 있을 때만 선택 테스트. `tetrio_coach.py` 소스는 건드리지 않고 conftest에서 tkinter 스텁. 골든 갱신은 리드 승인 필수.
