@@ -1,20 +1,45 @@
 # QA 보고서 (소유: qa)
 
-갱신: 2026-11-30. 범위: P1(엔진·fumen·빌드 DB 골격) ~ P2(빌드 DB 68개, 서버·웹앱 비교/빌드 화면, 합법성 검증기). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 접속일은 모두 2026-11-30.
+갱신: 2026-12-01. 범위: P1(엔진·fumen·빌드 DB) ~ P4(Tk 연동, 추천, 4개 언어, solver/recommender 연결). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 이 문서는 **확인된 것만** 확인됨으로 적는다. 접속일은 2026-11-30.
 
 ## 현재 실행 결과
-| 스위트 | 명령 | 결과 |
-|---|---|---|
-| Python 전체 | `python -m pytest -q` | 3741 passed, 3 skipped (전체 20회 반복 실행에서 실패 0) |
-| JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail |
-| e2e (Playwright) | `node tests/e2e/run_e2e.mjs` | 29 ok, 0 failed |
-| 골든 B (sklearn) | `python -m pytest -q -m needs_sklearn` | 선택(allow-failure), sklearn 1.9.1에서 통과 |
+| 스위트 | 명령 | 결과 | 환경 |
+|---|---|---|---|
+| Python 전체 | `python -m pytest -q` | **3784 passed, 2 skipped** | Windows(사용자 실행, 테스트 이식성 수정 후). 이전 Linux 기준은 3779 pass/3 skip |
+| solver/recommender | `python -m pytest solver recommender -q` | 64 passed (solver 48 포함) | Windows(qa 재실행) |
+| JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail | Linux 기준 |
+| e2e (Playwright) | `run_e2e.mjs` / `run_e2e_p4.mjs` / `run_e2e_practice.mjs` | 29 / 17 / 30 ok, 0 failed | Linux 기준 |
+| 골든 B (sklearn) | `python -m pytest -q -m needs_sklearn` | 선택(allow-failure), sklearn 1.9.1에서 통과 | Linux 기준 |
 
-skip 3건: 골든 B(sklearn 없음), 결함7 시드→큐(실제 리플레이 필요), solver 출력 합법성(`solver.compare`/리플레이 없음).
+skip 2건은 G2 대기 항목이다(실제 리플레이가 필요한 결함7 시드→큐, solver 출력 합법성 검증의 리플레이 입력). 이전 보고의 골든 B skip은 sklearn이 설치된 환경에서는 실행된다.
+
+Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 닫으면 Windows에서 연결 RST가 나는데, 해당 테스트는 재시도로 흡수한다(서버 결함으로 판정하지 않음). 병렬로 다른 테스트가 서버를 쓰는 중 연결 오류가 보이면 그 파일만 단독으로 다시 실행해 구분한다. JS/e2e는 Windows에서 실행되지 않았다(미검증).
 
 ## 게이트 상태
 - **G1 (수제 케이스 + 오라클 + Py/JS 동치): 충족, 단 등급은 V-hand + ref-match + 일부 V-source.** 독립 수제 케이스 77건 중 45건이 공개 문서와 대조된 V-source, 나머지 32건은 triangle.js 소스(사양 참조) 기준 ref-match. 엔진 불일치 0건.
-- **G2 (실제 리플레이 통계 일치): 미충족.** `.ttrm`(이벤트 포함) 미도착. 프레임 층·시드→큐·PC/스핀 기본값은 UNVERIFIED.
+- **G2 (실제 리플레이 통계 일치): 미충족.** 이벤트가 있는 `.ttrm`(`samples/my_replays/`)이 없어 `V-replay` 등급은 0건이다.
+
+## 알려진 한계 (정직 목록)
+- **프레임 층(DAS/ARR/SDF, 중력, 락 딜레이, 가비지 큐), 시드→큐, 기본 `Rules()` 값(spin_mode, B2B, all-clear)은 UNVERIFIED.** 실제 `.ttrm` 도착 후 G2에서 확정한다. 실제 TETR.IO와 동일하다고 주장하지 않는다.
+- **봇 가중치는 합성 데이터에서만 보정**됐다(공격/피스 0.21~0.31 수준). 실제 리플레이 기준 보정이 아니므로 "봇이 사용자보다 낫다"를 단정할 수 없다.
+- **`coverage.computed`(solver 정확 DP)는 하한(lower bound)** 이며 공개 수치와 일치하지 않는다(예: PCO 공개 92.46%, Gamushiro 공개 99.09%와 다름). 출처가 쓰는 변형/홀드/미러 해석을 전부 재현하지 못한다. 추천에서는 "공개 수치 대체"가 아니라 참고값으로만 쓰고 `docs/SCHEMA.md`·solver README의 가정/caveat을 함께 보인다.
+- **Dot Cannon은 builds.json에 fumen이 없어** 커버리지 계산 불가(`method:"unsupported"`, 공개 수치 4620/5040=91.67%만 인용).
+- coverage 계산 지원 범위: 49개 중 지원 21개, 나머지는 `unsupported`(애매한 도해, 피스 수 초과, fumen 없음).
+- **Cold Clear 어댑터는 실제 DLL로 한 번도 실행된 적이 없다**(`solver/tests/test_cold_clear.py`는 가짜 DLL 계약 테스트). Windows에서도 미검증. DLL은 저장소/설치본에 포함되지 않고 라이선스도 확인하지 않았다.
+- 빌드 DB의 `verified`는 "출처 본문 요약 + 출처에서 fumen을 수집해 디코드·왕복 성공"이며 정확성 독립 검증이 아니다. (verified 24 / partial 25 / unverified 19)
+- **Windows에서 미검증**: PyInstaller 번들 실행, Tk "Build Lab 열기" 실제 창, 60fps/키 입력 지연, WebM 다운로드, 방화벽, cp949 콘솔, 4개 언어 글꼴 표시(`docs/WINDOWS_CHECKLIST.md` 참조). Python 3.10과 GitHub Actions 실제 실행도 미검증.
+- **ffmpeg GIF/MP4 변환은 선택 기능이며 UNVERIFIED**(ffmpeg 필요, 구현 후 qa가 실행 검증하지 않음).
+- en/ja/zh는 초벌 번역(원어민 검수 전), 추천 문구는 한국어만. 설문 없이 추천을 실행하면 약점이 없을 때 빈 목록이 나오는 것이 의도인지 UX 확인 필요.
+
+## 검증 등급 요약
+| 등급 | 범위 |
+|---|---|
+| V-source | JLSTZ/SRS+ I 킥, 3코너 T-spin, all-mini, 콤보 multiplier, B2B chaining/charging, 빌드 이름·수치 샘플 |
+| ref-match | 기본 공격표, 180 킥, RNG/7-bag(순서만), movegen, fumen (triangle.js/tetris-fumen 오라클 기준) |
+| V-hand | 서버 보안, 화면 보드(독립 셀 모델), 연습, 추천 API/화면, lab_bridge, 합법성 검증기, 빌드 스키마 |
+| V-parity | Py/JS 동치(3652), fumen 코덱 교차 디코드 |
+| V-replay | **없음** |
+| UNVERIFIED | 위 "알려진 한계" 첫 항목 전부, Windows 항목, ffmpeg, Cold Clear |
 
 ## P1 검증 표
 | 항목 | 방법 | 결과 | 태그 | 남은 리스크 |
@@ -88,13 +113,10 @@ skip 3건: 골든 B(sklearn 없음), 결함7 시드→큐(실제 리플레이 �
 | 4개 언어 | `test_locales.py`(키 집합 동일, 빈 값 없음, `{placeholder}` 보존, 한글 원문 그대로 남은 번역 ≤3, webapp이 쓰는 정적 `lab.*` 키 전부 존재) + `run_e2e_p4.mjs`(4언어 x 10라우트: 생키 노출 0, 콘솔 에러 0, 언어별 내비게이션 문구가 서로 다름) | 통과 | V-hand | 번역 품질/폰트 렌더링은 사람 확인(Windows 체크) |
 
 ## 중요 발견 (리드/engine 확인 필요)
-0. **`garbage_events.piece_index` 규약 불일치(미결, 리드 결정 필요).** solver 출력/core.replay: k = "배치 k(0-based)를 락한 직후 도착"(placements[k].garbage_in·heights에 이미 반영). webui `gamefacade.js:57`·e2e 참조 모델·qa 검증기: k = "배치 k 직전에 적용". solver 합성 샘플 `replay_compare_synth_100.json`에서 mine/bot 배치 11·12가 겹침으로 판정되고, piece_index에 +1을 하면 통과한다. 이대로면 비교 뷰어가 가비지를 한 피스 일찍 그린다. `docs/SCHEMA.md`에 한 줄로 확정하고 한쪽(webui 소비자 또는 core/solver 출력)을 맞춰야 한다. solver 제안: "k번째 락(0-based) 직후 도착, 소비자는 배치 k+1 전에 적용"(core 규약 유지, webui/qa 쪽 수정).
+0. **`garbage_events.piece_index` 규약: 해결됨.** `docs/SCHEMA.md`가 "0-based k번째 락 직후, 배치 k+1 전에 적용"으로 확정했고, `webapp/js/lib/gamefacade.js`가 이를 따른다(piece_index=k는 p=k+1 스냅샷에 반영).
 1. **TETR.IO 멀티플레이의 기본 스핀 규칙은 All-Mini+, 기본 B2B는 charging**이다(tetris.wiki/TETR.IO: All-Mini+가 Beta 1.5.0부터 모든 멀티플레이·ZEN 기본, B2B Charging이 기본, Chaining은 대체된 구 방식). 엔진 `Rules()` 기본값(spin_mode `T-spins` 등)은 이 기본과 다를 수 있다. 실제 리플레이 옵션에서 읽어야 하며, 기본값 의존은 `docs/RULES.md`의 UNVERIFIED 폴백으로 명시할 것(리드 갱신 요청).
 2. **기본 공격표·180 킥·올클리어 값은 문서 텍스트로 대조 못 함**(이미지/옵션 의존). 올클리어는 문서가 "표의 올클리어 값은 구버전"이라고 명시하고 Quick Play에서 3줄 + B2B 2 서술 → 엔진 기본(pc_garbage 10, pc_b2b 0)은 폴백으로 유지하고 리플레이 옵션으로 확정.
 3. 문서 접근: 내 세션의 WebFetch는 DNS 차단이라 `curl`(Bash)로 받았다. four.lol은 302 리다이렉트(`-L` 필요).
 
 ## 남은 리스크 (전체)
-- G2 미충족: 프레임 층(DAS/ARR/SDF/가중력/락 딜레이), 시드→큐, 가비지 큐, PC/스핀 기본값이 실제 TETR.IO와 일치하는지 미검증.
-- 오라클(triangle.js)과 엔진이 같은 사양을 공유하므로, 문서 대조 불가 항목(기본 공격표 값, 180 킥)은 "TETR.IO와 동일"이라고 단정할 수 없다.
-- 미검증 환경: Windows(PyInstaller 빌드, Build Lab 버튼, 키 지연, 4개 언어 표시), Python 3.10, GitHub Actions 실제 실행.
-- 솔버: `solver.compare` 출력은 아직 없어 합법성 검증은 훅만 준비(`tests/py/legality.py`, `test_legality.py`).
+위 "알려진 한계"를 참조. 오라클(triangle.js)과 엔진이 같은 사양을 공유하므로 문서 대조 불가 항목(기본 공격표 값, 180 킥, 올클리어)은 "TETR.IO와 동일"이라고 단정할 수 없다. 위 "중요 발견" 0번(`garbage_events.piece_index` 규약)은 현재 HANDOFF 기준 "k번째 락 직후(0-기반)"로 정리됐으나, 소비자(webui `gamefacade.js`)가 그에 맞게 고쳐졌는지는 이 문서에서 재확인하지 않았다(리드 확인 필요).

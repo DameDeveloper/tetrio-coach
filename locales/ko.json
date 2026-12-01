@@ -468,5 +468,9 @@
   "lab.cmp.export_webm": "영상 저장 (WebM)",
   "lab.cmp.exporting": "녹화 중… 재생이 끝나면 파일이 저장됩니다.",
   "lab.cmp.export_done": "영상을 저장했습니다.",
-  "lab.cmp.export_unsupported": "이 브라우저는 영상 녹화(MediaRecorder)를 지원하지 않습니다."
+  "lab.cmp.export_unsupported": "이 브라우저는 영상 녹화(MediaRecorder)를 지원하지 않습니다.",
+  "lab.cmp.export_gif": "영상 저장 (GIF)",
+  "lab.cmp.export_mp4": "영상 저장 (MP4)",
+  "lab.cmp.converting": "변환 중…",
+  "lab.cmp.convert_failed": "변환에 실패했습니다: {error}"
 }

@@ -468,5 +468,9 @@
   "lab.cmp.export_webm": "動画を保存 (WebM)",
   "lab.cmp.exporting": "録画中… 再生が終わるとファイルが保存されます。",
   "lab.cmp.export_done": "動画を保存しました。",
-  "lab.cmp.export_unsupported": "このブラウザは動画の録画 (MediaRecorder) に対応していません。"
+  "lab.cmp.export_unsupported": "このブラウザは動画の録画 (MediaRecorder) に対応していません。",
+  "lab.cmp.export_gif": "動画を保存 (GIF)",
+  "lab.cmp.export_mp4": "動画を保存 (MP4)",
+  "lab.cmp.converting": "変換中…",
+  "lab.cmp.convert_failed": "変換に失敗しました: {error}"
 }

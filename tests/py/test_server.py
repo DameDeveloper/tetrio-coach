@@ -205,3 +205,66 @@ def test_unknown_api_and_jobs(srv):
 def test_post_to_static_405(srv):
     st, _, _ = req(srv, "POST", "/", body="{}", token=False)
     assert st == 405
+
+
+# --- /api/convert (선택 기능: 시스템 ffmpeg). 실제 ffmpeg 변환은 미검증 -> 가짜 ffmpeg 스텁으로 계약만 검증 ---
+def _fake_ffmpeg(tmp_path, monkeypatch, code=0):
+    import os
+    import sys
+    d = tmp_path / "bin"
+    d.mkdir()
+    py = d / "fake_ffmpeg.py"
+    # 마지막 인자(출력 파일)에 입력 바이트를 그대로 복사
+    py.write_text(f"import sys, shutil\nshutil.copyfile('in.webm', sys.argv[-1]) if {code} == 0 else sys.exit({code})\n")
+    if os.name == "nt":
+        (d / "ffmpeg.bat").write_text(f'@"{sys.executable}" "{py}" %*\r\n')
+    else:
+        sh = d / "ffmpeg"
+        sh.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{py}" "$@"\n')
+        sh.chmod(0o755)
+    monkeypatch.setenv("PATH", str(d) + os.pathsep + os.environ.get("PATH", ""))
+
+
+def _no_ffmpeg(monkeypatch):
+    monkeypatch.setattr(lab_server, "ffmpeg_path", lambda: None)
+
+
+def test_convert_without_ffmpeg_501_and_ping_false(srv, monkeypatch):
+    _no_ffmpeg(monkeypatch)
+    assert req(srv, "GET", "/api/ping")[1]["ffmpeg"] is False
+    st, j, _ = req(srv, "POST", "/api/convert?fmt=gif", b"webm")
+    assert st == 501 and "error" in j
+
+
+def test_convert_with_fake_ffmpeg(srv, tmp_path, monkeypatch):
+    _fake_ffmpeg(tmp_path, monkeypatch)
+    assert req(srv, "GET", "/api/ping")[1]["ffmpeg"] is True
+    for fmt, ctype in (("gif", "image/gif"), ("mp4", "video/mp4")):
+        st, _, data = req(srv, "POST", f"/api/convert?fmt={fmt}", b"\x1aE\xdf\xa3fake-webm")
+        assert st == 200 and data == b"\x1aE\xdf\xa3fake-webm", fmt
+
+
+def test_convert_ffmpeg_failure_500(srv, tmp_path, monkeypatch):
+    _fake_ffmpeg(tmp_path, monkeypatch, code=1)
+    st, j, _ = req(srv, "POST", "/api/convert?fmt=mp4", b"webm")
+    assert st == 500 and "ffmpeg failed" in j["error"]
+
+
+def test_convert_rejects_bad_input_token_origin(srv, tmp_path, monkeypatch):
+    _fake_ffmpeg(tmp_path, monkeypatch)
+    assert req(srv, "POST", "/api/convert?fmt=avi;rm", b"x")[0] == 400   # 허용 목록 밖 형식
+    assert req(srv, "POST", "/api/convert?fmt=gif", b"")[0] == 400       # 빈 본문
+    assert req(srv, "POST", "/api/convert?fmt=gif", b"x", token=False)[0] == 401
+    assert req(srv, "POST", "/api/convert?fmt=gif", b"x", headers={"Origin": "http://evil.example"})[0] == 403
+    assert req(srv, "GET", "/api/convert?fmt=gif")[0] == 404
+
+
+def test_convert_timeout_500(srv, tmp_path, monkeypatch):
+    import subprocess
+    _fake_ffmpeg(tmp_path, monkeypatch)
+
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired("ffmpeg", 1)
+    monkeypatch.setattr(lab_server.subprocess, "run", boom)
+    st, j, _ = req(srv, "POST", "/api/convert?fmt=gif", b"webm")
+    assert st == 500 and "timeout" in j["error"]

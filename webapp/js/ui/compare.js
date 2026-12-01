@@ -2,7 +2,7 @@
 // pos = "pos 개 배치된 상태" (= 다음에 둘 피스의 인덱스). 분기점 index i 는 pos=i 에서 보인다.
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
-import { getJSON } from '../api.js';
+import { getJSON, convertVideo } from '../api.js';
 import { buildTimeline, hashGrid, hashRows } from '../lib/gamefacade.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
@@ -59,6 +59,9 @@ export async function mount(root, ctx, params) {
   const bestChk = h('input', { type: 'checkbox', checked: true, onchange: (e) => { state.showBest = e.target.checked; render(); } });
   let exp = null;
   const exportBtn = h('button', { type: 'button', disabled: typeof MediaRecorder === 'undefined', title: typeof MediaRecorder === 'undefined' ? t('lab.cmp.export_unsupported') : null, onclick: () => exportWebm() }, t('lab.cmp.export_webm'));
+  // GIF/MP4 는 서버가 ffmpeg 를 찾았을 때만 노출 (WebM 경로는 그대로)
+  const convBtns = ['gif', 'mp4'].map((f) => h('button', { type: 'button', hidden: true, dataset: { fmt: f }, disabled: typeof MediaRecorder === 'undefined', onclick: () => exportWebm(f) }, (f === 'gif' ? t('lab.cmp.export_gif') : t('lab.cmp.export_mp4'))));
+  getJSON('/api/ping').then((p) => { if (p && p.ffmpeg) convBtns.forEach((b) => { b.hidden = false; }); }).catch(() => { /* ffmpeg 없음으로 간주 */ });
   const exportMsg = h('span', { class: 'muted', role: 'status' });
   const controls = h('div', { class: 'cmp-controls' },
     btn('|<', t('lab.cmp.first'), () => setPos(0)), btn('<', t('lab.cmp.prev_piece'), () => setPos(state.pos - 1)), bPlay,
@@ -66,7 +69,7 @@ export async function mount(root, ctx, params) {
     slider, posLabel, speedSel,
     btn('◀ !', t('lab.cmp.prev_div'), () => jumpDiv(-1)), btn('! ▶', t('lab.cmp.next_div'), () => jumpDiv(1)),
     h('a', { class: 'card', style: 'padding:4px 10px', href: '#', onclick: (e) => { e.preventDefault(); location.hash = `#/practice/queue/${encodeURIComponent(id)}/${state.pos}`; } }, t('lab.cmp.practice_from')),
-    h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')), exportBtn, exportMsg);
+    h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')), exportBtn, ...convBtns, exportMsg);
   const chartCv = h('canvas', { class: 'eval', 'aria-label': t('lab.cmp.eval_title') });
   const legend = h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--mine)' }), t('lab.cmp.mine')),
     h('span', {}, h('i', { style: 'background:var(--bot)' }), t('lab.cmp.bot')),
@@ -137,7 +140,7 @@ export async function mount(root, ctx, params) {
   }
 
   // --- 영상 내보내기 (선택 기능): 두 보드를 한 캔버스에 합성해 MediaRecorder 로 WebM 저장. 외부 의존성 없음 ---
-  function exportWebm() {
+  function exportWebm(fmt) {
     if (exp || typeof MediaRecorder === 'undefined') return;
     const bw = S.mine.cv.width, bh = S.mine.cv.height, pad = 16, head = 28;
     const cv = document.createElement('canvas'); cv.width = bw * 2 + pad * 3; cv.height = bh + head + pad * 2;
@@ -157,14 +160,23 @@ export async function mount(root, ctx, params) {
       drawRaf = requestAnimationFrame(draw);
     };
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      cancelAnimationFrame(drawRaf);
-      const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      const a = h('a', { href: url, download: `replay_compare_${String(id).replace(/[^A-Za-z0-9_.-]+/g, '_')}.webm` });
+    const setBusy = (b) => { exportBtn.disabled = b; convBtns.forEach((x) => { x.disabled = b; }); };
+    const save = (blob, ext) => {
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { href: url, download: `replay_compare_${String(id).replace(/[^A-Za-z0-9_.-]+/g, '_')}.${ext}` });
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
-      exp = null; exportBtn.disabled = false; exportMsg.textContent = t('lab.cmp.export_done');
     };
-    exp = { rec }; exportBtn.disabled = true; exportMsg.textContent = t('lab.cmp.exporting');
+    rec.onstop = async () => {
+      cancelAnimationFrame(drawRaf);
+      exp = null;
+      const webm = new Blob(chunks, { type: 'video/webm' });
+      if (!fmt) { save(webm, 'webm'); setBusy(false); exportMsg.textContent = t('lab.cmp.export_done'); return; }
+      exportMsg.textContent = t('lab.cmp.converting');
+      try { save(await convertVideo(webm, fmt), fmt); exportMsg.textContent = t('lab.cmp.export_done'); }
+      catch (e) { exportMsg.textContent = t('lab.cmp.convert_failed', { error: e.message }); }
+      setBusy(false);
+    };
+    exp = { rec }; setBusy(true); exportMsg.textContent = t('lab.cmp.exporting');
     setPos(0); rec.start(); draw(); play();
   }
   function overlays(key) {

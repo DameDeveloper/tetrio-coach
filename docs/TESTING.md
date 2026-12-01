@@ -13,6 +13,8 @@ python -m pytest -q -m needs_sklearn      # 골든 B (scikit-learn 필요, 선�
 
 - `tkinter`/`matplotlib`/`scikit-learn`이 없는 환경(이 샌드박스, CI)에서도 돌아간다. `tests/conftest.py`가 tkinter가 없을 때만 스텁을 주입한다(`tetrio_coach.py`는 수정하지 않음).
 - conftest는 HOME/USERPROFILE을 임시 폴더로 격리하고, **루프백 외 네트워크 연결을 차단**한다(우발적 외부 호출은 `RuntimeError`로 실패).
+- 현재 결과(2026-12-01): pytest 3784 passed / 2 skipped(Windows), JS 3652 pass, e2e 29 + 17 + 30. 상세와 등급은 `docs/QA_REPORT.md`. skip은 G2(실제 `.ttrm` 필요)와 선택 의존성(sklearn) 때문이다.
+- Windows 특성: 서버가 403/405를 쓰고 본문을 다 읽지 않은 채 닫으면 RST가 나므로 서버 테스트는 재시도한다. 병렬 실행 중 연결 오류가 보이면 그 파일만 단독 재실행한다.
 - 마커: `needs_sklearn`, `needs_node`, `e2e`, `slow` (`pytest.ini`).
 
 ## 구조
@@ -76,7 +78,7 @@ Python은 `core.api.run_op(op, in)`, JS는 `webapp/js/engine/index.js`의 `runOp
 
 ## e2e (`tests/e2e/`)
 
-스크립트 4개(공용 헬퍼 `common.mjs`): `run_e2e.mjs`(비교/빌드/데모/서버 계약), `run_e2e_practice.mjs`(연습: 독립 모델 대조, 힌트 완주, 결과 저장, 되돌리기, 설정), `run_e2e_p4.mjs`(4개 언어, 추천 화면). 연습 e2e의 독립 모델은 `ref_model.py`(core 미사용, 자체 휴리스틱으로 수를 계획).
+스크립트 3개(공용 헬퍼 `common.mjs`): `run_e2e.mjs`(비교/빌드/데모/서버 계약), `run_e2e_practice.mjs`(연습: 독립 모델 대조, 힌트 완주, 결과 저장, 되돌리기, 설정), `run_e2e_p4.mjs`(4개 언어, 추천 화면). 연습 e2e의 독립 모델은 `ref_model.py`(core 미사용, 자체 휴리스틱으로 수를 계획).
 
 기존 설명:
 
@@ -92,6 +94,8 @@ Python은 `core.api.run_op(op, in)`, JS는 `webapp/js/engine/index.js`의 `runOp
 
 ## 알려진 환경 한계
 
-- tkinter GUI는 헤드리스에서 검증 불가 → `docs/WINDOWS_CHECKLIST.md`(P4)로 사용자 확인.
+- tkinter GUI는 헤드리스에서 검증 불가 → `docs/WINDOWS_CHECKLIST.md`로 사용자 확인.
 - 키 입력 체감 지연은 Playwright 합성 이벤트로 측정 불가(로직만 검증).
-- Cold Clear DLL(Windows)은 여기서 테스트 불가.
+- Cold Clear DLL(Windows)은 여기서 테스트 불가(어댑터는 가짜 DLL 계약 테스트만, 실제 DLL 실행은 한 번도 없음).
+- ffmpeg GIF/MP4 변환(선택 기능)은 자동 검증 대상이 아니다(UNVERIFIED).
+- `solver`·`recommender` 테스트는 각 패키지의 `tests/`에 있고 루트 `python -m pytest -q`에 포함된다.

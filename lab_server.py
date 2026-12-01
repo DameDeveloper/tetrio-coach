@@ -16,6 +16,9 @@ import hmac
 import json
 import re
 import secrets
+import shutil
+import subprocess
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -34,6 +37,39 @@ MIME = {
     '.woff2': 'font/woff2',
 }
 MAX_BODY = 1_000_000
+MAX_VIDEO = 64_000_000  # /api/convert 입력(WebM) 상한
+CONVERT_TIMEOUT = 120
+# 사용자 입력은 형식 키(gif|mp4)뿐이고 인자는 고정. 파일명은 cwd(임시 폴더) 기준 상대 경로로 인코딩 문제를 피한다.
+_FF_COMMON = ['-nostdin', '-y', '-loglevel', 'error', '-i', 'in.webm']
+CONVERT = {
+    'gif': ('image/gif', ['-vf', 'fps=12,split[a][b];[a]palettegen[p];[b][p]paletteuse', '-loop', '0', 'out.gif']),
+    'mp4': ('video/mp4', ['-an', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                          '-movflags', '+faststart', 'out.mp4']),
+}
+
+
+def ffmpeg_path() -> str | None:
+    return shutil.which('ffmpeg')
+
+
+def convert_webm(data: bytes, fmt: str) -> bytes:
+    """WebM -> gif|mp4 (시스템 ffmpeg). 실패하면 RuntimeError."""
+    exe = ffmpeg_path()
+    if exe is None:
+        raise RuntimeError('ffmpeg not found')
+    ctype, args = CONVERT[fmt]
+    with tempfile.TemporaryDirectory(prefix='tetrio_lab_') as td:
+        d = Path(td)
+        (d / 'in.webm').write_bytes(data)
+        try:
+            r = subprocess.run([exe, *_FF_COMMON, *args], cwd=td, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.PIPE, timeout=CONVERT_TIMEOUT, shell=False)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError('ffmpeg timeout') from None
+        out = d / args[-1]
+        if r.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
+            raise RuntimeError('ffmpeg failed: ' + r.stderr.decode('utf-8', 'replace')[-200:].strip())
+        return out.read_bytes()
 DATA_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,100}\.json$')
 LANGS = ('ko', 'en', 'zh', 'ja')
 DEFAULT_INDEX = {'schema': 'lab_index/1', 'items': []}
@@ -156,12 +192,12 @@ def _make_handler(srv_ref: list):
             tok = self.headers.get('X-Lab-Token') or (query.get('t') or [''])[0]
             return hmac.compare_digest(tok.encode('utf-8'), self.lab.token.encode('utf-8'))
 
-        def _read_body(self) -> bytes | None:
+        def _read_body(self, limit: int = MAX_BODY) -> bytes | None:
             try:
                 n = int(self.headers.get('Content-Length') or 0)
             except ValueError:
                 return None
-            if n < 0 or n > MAX_BODY:
+            if n < 0 or n > limit:
                 return None
             return self.rfile.read(n)
 
@@ -233,7 +269,10 @@ def _make_handler(srv_ref: list):
         # --- /api ----------------------------------------------------------
         def _api(self, method: str, path: str, query: dict) -> None:
             if path == '/api/ping':
-                return self._json(200, {'ok': True, 'name': 'tetrio-lab', 'port': self.lab.port})
+                return self._json(200, {'ok': True, 'name': 'tetrio-lab', 'port': self.lab.port,
+                                        'ffmpeg': ffmpeg_path() is not None})
+            if path == '/api/convert' and method == 'POST':
+                return self._convert((query.get('fmt') or [''])[0])
             if path == '/api/locale' and method == 'GET':
                 return self._locale((query.get('lang') or ['ko'])[0])
             if path == '/api/settings':
@@ -275,6 +314,20 @@ def _make_handler(srv_ref: list):
                     job = dict(job) if job else None
                 return self._json(200, job) if job else self._err(404, 'no such job')
             self._err(404, 'no such api')
+
+        def _convert(self, fmt: str) -> None:
+            if fmt not in CONVERT:
+                return self._err(400, 'bad format')
+            if ffmpeg_path() is None:
+                return self._err(501, 'ffmpeg not available')
+            body = self._read_body(MAX_VIDEO)
+            if not body:
+                return self._err(400, 'bad body')
+            try:
+                out = convert_webm(body, fmt)
+            except RuntimeError as e:
+                return self._err(500, str(e))
+            self._send(200, out, CONVERT[fmt][0])
 
         @staticmethod
         def _parse_obj(body: bytes | None):

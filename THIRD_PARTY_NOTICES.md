@@ -4,12 +4,14 @@ TetrioCoach is MIT-licensed. The Build Lab rules engine contains code **derived 
 
 | Project | Version | Derived files in this repository | Other use |
 |---|---|---|---|
-| triangle.js (`@haelp/teto`), https://github.com/halp1/triangle, Copyright (c) 2025 halp | 4.2.8 | `core/attack.py`, `core/kicks.py`, `core/spin.py`, `core/queue.py`, `core/_replay_frame.py` (tick loop, garbage queue), `webapp/js/engine/{attack,spin,data,queue}.js` (rules, kick/corner tables, RNG constants) | `tools/oracle/` runs its **offline engine only** to generate the fixtures in `tests/fixtures/`. Its network/client features are never imported or called. |
-| tetris-fumen, https://github.com/knewjade/tetris-fumen, Copyright (c) 2019 knewjade | 1.1.3 | `core/fumen.py`, `webapp/js/engine/fumen.js` (codec structure, coordinate tables, comment table) | `tools/oracle/` uses it as the oracle for encode/decode round-trips. |
+| triangle.js (`@haelp/teto`), https://github.com/halp1/triangle, Copyright (c) 2025 halp | 4.2.8 | `core/attack.py`, `core/kicks.py`, `core/spin.py`, `core/queue.py`, `core/_replay_frame.py` (tick loop, garbage queue), `core/pieces.py` (piece box shapes, spawn), option field names in `core/rules.py`, `core/replay.py` and `webapp/js/engine/rules.js`, `webapp/js/engine/{attack,spin,data,queue}.js` (rules, kick/corner tables, RNG constants) | `tools/oracle/` runs its **offline engine only** to generate the fixtures in `tests/fixtures/`. Its network/client features are never imported or called. |
+| tetris-fumen, https://github.com/knewjade/tetris-fumen, Copyright (c) 2019 knewjade | 1.1.3 | `core/fumen.py`, `webapp/js/engine/fumen.js` (codec structure, coordinate tables, comment table), `core/pieces.py` (fumen offsets) | `tools/oracle/` uses it as the oracle for encode/decode round-trips. |
 
 Equality with the live TETR.IO game is **not** claimed: see `docs/RULES.md` for per-rule verification grades.
 
 Build data in `data/builds/` is summarized by the project from public community sources (each entry's `sources[]` lists the URL and access date); no source text is reproduced verbatim.
+
+The Windows build bundles matplotlib, numpy, scikit-learn and PyInstaller runtime components, each under its own license (not reproduced here). `training/models/*.pkl` were trained on the Kaggle dataset `n3koasakura/tetr-io-top-players-replays` (see `training/train_from_kaggle.py`); the dataset license has not been verified by this project. The origin of `assets/tetrio_coach.ico` has not been confirmed by this project.
 
 Cold Clear (optional, user-supplied `cold_clear.dll`) is **not** bundled; its license has not been verified by this project.
 

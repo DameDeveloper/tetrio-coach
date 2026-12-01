@@ -17,3 +17,12 @@ async function req(path, opts = {}) {
 export const getJSON = (p) => req(p);
 export const postJSON = (p, obj) => req(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
 export const getLocale = (lang) => fetch('/api/locale?lang=' + encodeURIComponent(lang)).then((r) => r.json());
+export async function convertVideo(blob, fmt) { // WebM -> gif|mp4 (서버에 ffmpeg 가 있을 때만)
+  const r = await fetch('/api/convert?fmt=' + encodeURIComponent(fmt), { method: 'POST', headers: { 'X-Lab-Token': token, 'Content-Type': 'video/webm' }, body: blob, cache: 'no-store' });
+  if (!r.ok) {
+    let msg = r.status + '';
+    try { msg = (await r.json()).error || msg; } catch (_) { /* ignore */ }
+    throw new Error(msg);
+  }
+  return r.blob();
+}

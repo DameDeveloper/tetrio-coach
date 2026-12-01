@@ -468,5 +468,9 @@
   "lab.cmp.export_webm": "Save video (WebM)",
   "lab.cmp.exporting": "Recording... the file will be saved when playback ends.",
   "lab.cmp.export_done": "Video saved.",
-  "lab.cmp.export_unsupported": "This browser does not support video recording (MediaRecorder)."
+  "lab.cmp.export_unsupported": "This browser does not support video recording (MediaRecorder).",
+  "lab.cmp.export_gif": "Save video (GIF)",
+  "lab.cmp.export_mp4": "Save video (MP4)",
+  "lab.cmp.converting": "Converting…",
+  "lab.cmp.convert_failed": "Conversion failed: {error}"
 }

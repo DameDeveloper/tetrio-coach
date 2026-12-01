@@ -468,5 +468,9 @@
   "lab.cmp.export_webm": "保存视频 (WebM)",
   "lab.cmp.exporting": "录制中… 播放结束后会保存文件。",
   "lab.cmp.export_done": "视频已保存。",
-  "lab.cmp.export_unsupported": "此浏览器不支持视频录制 (MediaRecorder)。"
+  "lab.cmp.export_unsupported": "此浏览器不支持视频录制 (MediaRecorder)。",
+  "lab.cmp.export_gif": "保存视频 (GIF)",
+  "lab.cmp.export_mp4": "保存视频 (MP4)",
+  "lab.cmp.converting": "转换中…",
+  "lab.cmp.convert_failed": "转换失败：{error}"
 }

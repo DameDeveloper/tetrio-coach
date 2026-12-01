@@ -121,6 +121,34 @@ python build.py
 
 ---
 
+## Build Lab (v2 실험 기능)
+
+TetrioCoach 분석 결과를 로컬 웹앱으로 이어서 보는 기능입니다. 서버는 `127.0.0.1` 임시 포트에만 열리고 토큰으로 보호되며, TETR.IO 서버에 대량 요청을 보내지 않습니다.
+
+| 화면 | 내용 |
+|---|---|
+| 비교 | 내 리플레이와 같은 큐를 쓰는 봇 플레이를 나란히 재생하고 분기점·평가 그래프를 봅니다 |
+| 빌드 시연 | 빌드 DB(fumen 기반)의 페이지를 재생합니다 |
+| 연습 | 빌드 가이드, 이탈 경고, 되돌리기, 재시작, 힌트가 있는 연습 모드 |
+| 추천 | 설문과 분석 결과로 빌드를 추천합니다. 계산된 커버리지는 하한값으로 표시됩니다 |
+
+![비교](docs/img/lab-compare.png) ![빌드 시연](docs/img/lab-build-demo.png)
+![연습](docs/img/lab-practice.png) ![추천](docs/img/lab-recommend.png)
+
+> 스크린샷은 영어 UI와 합성(mock) 데이터입니다.
+
+```bash
+python lab_server.py --mock      # mock 데이터로 서버 실행 (출력된 URL을 브라우저에서 열기)
+python -m solver coverage --out coverage_report.json     # 빌드 커버리지 계산
+python -m solver.discover        # 새 빌드 후보 발굴 (결과는 검토 전)
+python -m pytest -q              # 테스트
+```
+
+- 비교 화면은 WebM 영상으로 저장할 수 있습니다. `ffmpeg`가 PATH에 있으면 GIF/MP4 버튼도 나타납니다(실제 ffmpeg 변환은 아직 검증되지 않았습니다).
+- **한계(UNVERIFIED):** 프레임 층과 기본 규칙값은 실제 리플레이로 검증되지 않았고 실제 TETR.IO와 동일하다고 주장하지 않습니다. 봇 가중치는 합성 데이터로만 보정했습니다. 빌드 DB의 "verified"는 출처의 fumen을 디코드했다는 뜻이지 정답성 검증이 아닙니다. 자세한 내용은 `docs/QA_REPORT.md`, `docs/RULES.md`, `docs/WINDOWS_CHECKLIST.md`.
+
+---
+
 ## Pre-trained Models
 
 Pre-trained model artifacts are included in `training/models/` for immediate use:
