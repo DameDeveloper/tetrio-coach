@@ -1,0 +1,707 @@
+{
+ "schema": "parity_fixture/1",
+ "suite": "qa_rules_kick",
+ "cases": [
+  {
+   "id": "T-cw-open-no-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] 열린 필드: 킥 없음",
+   "in": {
+    "rows": [],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 1
+    },
+    "kick_index": 0
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-ccw-open-no-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] 열린 필드: 킥 없음",
+   "in": {
+    "rows": [],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 3
+    },
+    "kick_index": 0
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-3to0-first-kick-left",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] L->0: 제자리(4,1) 막힘 -> 첫 킥 (-1,0)",
+   "in": {
+    "rows": [
+     0,
+     16,
+     0
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 3,
+     "y": 1,
+     "r": 3
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 2,
+     "y": 1,
+     "r": 0
+    },
+    "kick_index": 1
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-0to1-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] 0->R: 제자리 (4,2) 막힘, 첫 킥 (-1,0) 은 (3,2) 막힘 -> 둘째 킥 (-1,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     24
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 3,
+     "y": 4,
+     "r": 1
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "J-cw-all-blocked",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] 모든 킥 실패 -> pose null, kick_index -1",
+   "in": {
+    "rows": [
+     1023,
+     1016,
+     1022,
+     1023
+    ],
+    "piece": "J",
+    "pose": {
+     "x": 1,
+     "y": 1,
+     "r": 0
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": null,
+    "kick_index": -1
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "I-0to1-open",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] SRS+ I 0->R 열린 필드: 킥 없음",
+   "in": {
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 2,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 5,
+     "y": 2,
+     "r": 1
+    },
+    "kick_index": 0
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "I-flat-on-floor-cw",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 스폰 행(y=0)의 I 를 CW: R 열이 바닥 아래로 나가 앞의 3개 킥 실패, 4번째 (+1,+2) 성공",
+   "in": {
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 6,
+     "y": 2,
+     "r": 1
+    },
+    "kick_index": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "I-R-left-wall-ccw-srsplus-order",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] R 열 x=0 에서 CCW->0: SRS+ 1->0 첫 킥 (-1,0) 은 벽 밖, 둘째 (+2,0) 성공 => kick_index 2 (표준 SRS 는 (+2,0) 이 첫 킥이므로 1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 0,
+     "y": 3,
+     "r": 1
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 1,
+     "y": 3,
+     "r": 0
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "I-3to0-right-wall",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] L 열 x=8 에서 CW->0: SRS+ 3->0 첫 킥 (+1,0)=박스 x=8 -> 셀 x=8..11 벽 밖, 둘째 (-2,0) 성공",
+   "in": {
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 8,
+     "y": 2,
+     "r": 3
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 6,
+     "y": 3,
+     "r": 0
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-180-open",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 180: 열린 필드 킥 없음",
+   "in": {
+    "rows": [],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "dir": 2,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "kick_index": 0
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "L-180-first-kick-up",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 180 0->2: 제자리 막힘(3,0) -> 첫 킥 (0,+1)",
+   "in": {
+    "rows": [
+     8,
+     0,
+     0
+    ],
+    "piece": "L",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "dir": 2,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 4,
+     "y": 2,
+     "r": 2
+    },
+    "kick_index": 1
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "L-180-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 180 0->2: 첫 킥 (0,+1) 도 막힘(3,2) -> 둘째 (+1,+1)",
+   "in": {
+    "rows": [
+     8,
+     0,
+     8
+    ],
+    "piece": "L",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "dir": 2,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 5,
+     "y": 2,
+     "r": 2
+    },
+    "kick_index": 2
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "I-180-floor-kick-up",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] I 180 0->2 는 킥 1개 (0,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "dir": 2,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 5,
+     "y": 0,
+     "r": 2
+    },
+    "kick_index": 1
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "T-4th-kick-0to1",
+   "op": "kick",
+   "match": "subset",
+   "src": "qa-ref",
+   "note": "[G][T] 4번째 킥(TST/Fin 킥)이 필요한 보드(시드 20260101 탐색, 독립 참조 구현으로 검증)",
+   "in": {
+    "rows": [
+     276,
+     472,
+     214,
+     736,
+     633
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 1,
+     "y": 3,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 0,
+     "y": 1,
+     "r": 1
+    },
+    "kick_index": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-4th-kick-0to3",
+   "op": "kick",
+   "match": "subset",
+   "src": "qa-ref",
+   "note": "[G][T] 4번째 킥(TST/Fin 킥)이 필요한 보드(시드 20260101 탐색, 독립 참조 구현으로 검증)",
+   "in": {
+    "rows": [
+     44,
+     577,
+     521,
+     929,
+     274
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 3,
+     "y": 3,
+     "r": 0
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 3
+    },
+    "kick_index": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-4th-kick-2to1",
+   "op": "kick",
+   "match": "subset",
+   "src": "qa-ref",
+   "note": "[G][T] 4번째 킥(TST/Fin 킥)이 필요한 보드(시드 20260101 탐색, 독립 참조 구현으로 검증)",
+   "in": {
+    "rows": [
+     947,
+     357,
+     224,
+     197,
+     669
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 2
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 3,
+     "y": 1,
+     "r": 1
+    },
+    "kick_index": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "T-4th-kick-2to3",
+   "op": "kick",
+   "match": "subset",
+   "src": "qa-ref",
+   "note": "[G][T] 4번째 킥(TST/Fin 킥)이 필요한 보드(시드 20260101 탐색, 독립 참조 구현으로 검증)",
+   "in": {
+    "rows": [
+     393,
+     849,
+     704,
+     640,
+     935
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 1,
+     "y": 3,
+     "r": 2
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 2,
+     "y": 1,
+     "r": 3
+    },
+    "kick_index": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "S-0to1-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] S 0->R: 제자리 (5,2) 막힘, 첫 킥 (-1,0) 은 (4,2) 막힘 -> 둘째 (-1,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     48
+    ],
+    "piece": "S",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 3,
+     "y": 4,
+     "r": 1
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "Z-0to3-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] Z 0->L: 제자리 (3,2) 막힘, 첫 킥 (+1,0) 은 (4,2) 막힘 -> 둘째 (+1,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     24
+    ],
+    "piece": "Z",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 0
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 5,
+     "y": 4,
+     "r": 3
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  }
+ ]
+}

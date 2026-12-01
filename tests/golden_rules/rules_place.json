@@ -1,0 +1,789 @@
+{
+ "schema": "parity_fixture/1",
+ "suite": "qa_rules_place",
+ "cases": [
+  {
+   "id": "single-flat",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single: 공격 0, combo 첫 클리어 0, b2b 불변",
+   "in": {
+    "rows": [
+     903,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "none",
+    "b2b": -1,
+    "combo": 0,
+    "attack": 0,
+    "pc": false,
+    "cleared_rows": [
+     0
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "quad-starts-b2b-chain",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] quad 4, b2b -1 -> 0(체인 시작, 보너스 없음)",
+   "in": {
+    "rows": [
+     511,
+     511,
+     511,
+     511,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 9,
+     "y": 2,
+     "r": 1
+    },
+    "spin": "none",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 4,
+    "spin": "none",
+    "b2b": 0,
+    "combo": 0,
+    "attack": 4,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "quad-b2b-bonus",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] b2b 0 -> 1: 보너스 +1 => 5",
+   "in": {
+    "rows": [
+     511,
+     511,
+     511,
+     511,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 9,
+     "y": 2,
+     "r": 1
+    },
+    "spin": "none",
+    "b2b": 0,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 4,
+    "spin": "none",
+    "b2b": 1,
+    "combo": 0,
+    "attack": 5,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "single-breaks-b2b",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 비 b2b 클리어는 체인을 끊음(-1), surge 없음",
+   "in": {
+    "rows": [
+     903,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": 3,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "none",
+    "b2b": -1,
+    "combo": 0,
+    "attack": 0,
+    "pc": false,
+    "cleared_rows": [
+     0
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "no-clear-resets-combo-keeps-b2b",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 줄 없음: combo -1, b2b 유지",
+   "in": {
+    "rows": [
+     0
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": 2,
+    "combo": 4,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 0,
+    "spin": "none",
+    "b2b": 2,
+    "combo": -1,
+    "attack": 0,
+    "pc": false,
+    "cleared_rows": [],
+    "rows": [
+     0,
+     56,
+     16
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tsd-full",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TSD 공격 4, b2b 시작",
+   "in": {
+    "rows": [
+     1007,
+     967,
+     15
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "spin": "full",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 2,
+    "spin": "full",
+    "b2b": 0,
+    "combo": 0,
+    "attack": 4,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1
+    ],
+    "rows": [
+     15
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tsd-b2b-bonus",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TSD + b2b 보너스 1 => 5",
+   "in": {
+    "rows": [
+     1007,
+     967,
+     15
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "spin": "full",
+    "b2b": 0,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 2,
+    "spin": "full",
+    "b2b": 1,
+    "combo": 0,
+    "attack": 5,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1
+    ],
+    "rows": [
+     15
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tsd-combo1",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 콤보 1: 4*1.25=5 (multiplier) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     1007,
+     967,
+     15
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "spin": "full",
+    "b2b": -1,
+    "combo": 0,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 2,
+    "spin": "full",
+    "b2b": 0,
+    "combo": 1,
+    "attack": 5,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1
+    ],
+    "rows": [
+     15
+    ]
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "tsd-combo2",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 콤보 2: 4*1.5=6 (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     1007,
+     967,
+     15
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "spin": "full",
+    "b2b": -1,
+    "combo": 1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 2,
+    "spin": "full",
+    "b2b": 0,
+    "combo": 2,
+    "attack": 6,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1
+    ],
+    "rows": [
+     15
+    ]
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "mini-single",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] mini single 공격 0, 그러나 b2b 체인 시작",
+   "in": {
+    "rows": [
+     1007,
+     967,
+     8
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "spin": "mini",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "mini",
+    "b2b": 0,
+    "combo": 0,
+    "attack": 0,
+    "pc": false,
+    "cleared_rows": [
+     1
+    ],
+    "rows": [
+     1007,
+     24
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tss-full",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TSS: 공격 2, b2b 시작(0)",
+   "in": {
+    "rows": [
+     495,
+     967,
+     15
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 2
+    },
+    "spin": "full",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "full",
+    "b2b": 0,
+    "combo": 0,
+    "attack": 2,
+    "pc": false,
+    "cleared_rows": [
+     1
+    ],
+    "rows": [
+     511,
+     15
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tst-full",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TST: 공격 6, b2b 시작(0)",
+   "in": {
+    "rows": [
+     1007,
+     999,
+     1007,
+     1
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 3
+    },
+    "spin": "full",
+    "b2b": -1,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 3,
+    "spin": "full",
+    "b2b": 0,
+    "combo": 0,
+    "attack": 6,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1,
+     2
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tst-b2b-bonus",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TST + b2b 보너스 1 => 7",
+   "in": {
+    "rows": [
+     1007,
+     999,
+     1007,
+     1
+    ],
+    "piece": "T",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 3
+    },
+    "spin": "full",
+    "b2b": 0,
+    "combo": -1,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "lines": 3,
+    "spin": "full",
+    "b2b": 1,
+    "combo": 0,
+    "attack": 7,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1,
+     2
+    ],
+    "rows": [
+     1
+    ]
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "charging-plus1-no-surge",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] charging: b2b 중 공격마다 +1 (Quad 4+1=5), surge 는 끊길 때만 (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     511,
+     511,
+     511,
+     511,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 9,
+     "y": 2,
+     "r": 1
+    },
+    "spin": "none",
+    "b2b": 3,
+    "combo": -1,
+    "rules": {
+     "b2b_chaining": false,
+     "b2b_charging": [
+      3,
+      3
+     ]
+    }
+   },
+   "out": {
+    "lines": 4,
+    "spin": "none",
+    "b2b": 4,
+    "combo": 0,
+    "attack": 5,
+    "pc": false,
+    "cleared_rows": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "rows": [
+     1
+    ],
+    "surge": 0
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "charging-break-streak4-surge4",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] b2b 연속 4회째(락 전 b2b=3)에서 Single 로 끊으면 surge 4 (시작 4줄, 비 QP) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     903,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": 3,
+    "combo": -1,
+    "rules": {
+     "b2b_chaining": false,
+     "b2b_charging": [
+      3,
+      3
+     ]
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "none",
+    "b2b": -1,
+    "combo": 0,
+    "attack": 4,
+    "pc": false,
+    "cleared_rows": [
+     0
+    ],
+    "rows": [
+     1
+    ],
+    "surge": 4
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "charging-break-streak8-surge8",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] 연속 8회째(락 전 b2b=7)에서 끊으면 surge 8 (4 + 레벨당 +1) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     903,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": 7,
+    "combo": -1,
+    "rules": {
+     "b2b_chaining": false,
+     "b2b_charging": [
+      3,
+      3
+     ]
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "none",
+    "b2b": -1,
+    "combo": 0,
+    "attack": 8,
+    "pc": false,
+    "cleared_rows": [
+     0
+    ],
+    "rows": [
+     1
+    ],
+    "surge": 8
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "charging-break-streak3-no-surge",
+   "op": "place",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] 연속 3회째(락 전 b2b=2)는 아직 충전 전: surge 없음 (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "rows": [
+     903,
+     1
+    ],
+    "piece": "I",
+    "pose": {
+     "x": 4,
+     "y": 0,
+     "r": 0
+    },
+    "spin": "none",
+    "b2b": 2,
+    "combo": -1,
+    "rules": {
+     "b2b_chaining": false,
+     "b2b_charging": [
+      3,
+      3
+     ]
+    }
+   },
+   "out": {
+    "lines": 1,
+    "spin": "none",
+    "b2b": -1,
+    "combo": 0,
+    "attack": 0,
+    "pc": false,
+    "cleared_rows": [
+     0
+    ],
+    "rows": [
+     1
+    ],
+    "surge": 0
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  }
+ ]
+}

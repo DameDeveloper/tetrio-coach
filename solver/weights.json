@@ -1,0 +1,67 @@
+{
+  "version": "w1-synthetic-2026-12-01",
+  "note": "w1: 합성 시드 좌표탐색 1스윕(holes, height_excess, tsd_ready만 변경)으로 보정. 실제 리플레이 대비 미검증(UNVERIFIED). Cold Clear 가중치는 복사하지 않음.",
+  "t_avail_factor": 0.4,
+  "state": {
+    "holes": -28.8,
+    "hole_cover": -3.0,
+    "overhang": -5.0,
+    "height_excess": -0.5,
+    "jeopardy": -25.0,
+    "bumpiness": -1.2,
+    "bumpiness_sq": -0.15,
+    "row_transitions": -0.8,
+    "edge_well": 3.0,
+    "mid_well": -2.0,
+    "tsd_ready": 7.0,
+    "tst_ready": 22.0,
+    "hold_t": 3.0,
+    "hold_i": 2.0,
+    "b2b_level": 6.0
+  },
+  "reward": {
+    "attack": 10.0,
+    "b2b_keep": 6.0,
+    "b2b_break": -4.0,
+    "plain_single": -4.0,
+    "plain_double": -2.0,
+    "pc": 60.0
+  },
+  "tags": {
+    "min_share": 0.2,
+    "map": {
+      "holes": "hole_created",
+      "hole_cover": "hole_created",
+      "overhang": "bumpy",
+      "height_excess": "overstack",
+      "jeopardy": "overstack",
+      "bumpiness": "bumpy",
+      "bumpiness_sq": "bumpy",
+      "row_transitions": "bumpy",
+      "edge_well": "well_ruined",
+      "mid_well": "well_ruined",
+      "tsd_ready": "cover_slot",
+      "tst_ready": "cover_slot",
+      "hold_t": "bad_hold",
+      "hold_i": "bad_hold",
+      "b2b_level": "b2b_break",
+      "attack": "low_attack",
+      "b2b_keep": "b2b_break",
+      "b2b_break": "b2b_break",
+      "plain_single": "combo_break",
+      "plain_double": "combo_break",
+      "pc": "pc_missed"
+    }
+  },
+  "divergence": {
+    "provisional": true,
+    "note": "임계값은 합성 데이터 기준 초안. 실제 리플레이 후 보정",
+    "min_gain": 3.0,
+    "severity": {
+      "mid": 8.0,
+      "high": 20.0
+    },
+    "dead_gain_cap": 200.0,
+    "top_n": 10
+  }
+}

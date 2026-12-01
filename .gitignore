@@ -34,3 +34,10 @@ training/data/leaderboard.json
 # Cached Kaggle data
 .cache/
 training/data/all_tier_raw.json
+
+# User replays (never commit)
+samples/my_replays/
+
+# Dev-only oracle tooling (generated JSON is committed, node_modules is not)
+tools/oracle/node_modules/
+tests/e2e/node_modules/

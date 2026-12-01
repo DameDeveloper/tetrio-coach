@@ -1,12 +1,16 @@
 """
 Cold Clear 테트리스 AI 엔진 래퍼.
 
-Cold Clear DLL을 로드하여 주어진 보드 상태 + 피스 큐에 대한 최적 배치를 계산한다.
-DLL이 없으면 내장 휴리스틱 폴백을 사용한다.
+Cold Clear 공유 라이브러리를 로드하여 주어진 보드 상태 + 피스 큐에 대한 최적 배치를 계산한다.
+라이브러리가 없거나 로드/자가검사에 실패하면 best_move()가 내장 빔서치로 폴백한다.
+
+상태: UNVERIFIED. 이 환경에는 lib/cold_clear.dll(.so/.dylib)이 없어 실제 라이브러리로 실행해 본 적이 없다.
+검증된 것은 DLL이 없을 때의 폴백 경로와 가짜 라이브러리 기반 파싱/합법성 검사뿐이다.
 """
 
 import ctypes
 import enum
+import sys
 import time
 from pathlib import Path
 
@@ -69,6 +73,30 @@ class _CCMove(ctypes.Structure):
     ]
 
 
+def _lib_names() -> list[str]:
+    if sys.platform.startswith("win"):
+        return ["cold_clear.dll"]
+    if sys.platform == "darwin":
+        return ["libcold_clear.dylib", "cold_clear.dylib"]
+    return ["libcold_clear.so", "cold_clear.so"]
+
+
+def _find_library() -> str | None:
+    """lib/ 및 모듈 주변에서 플랫폼별 라이브러리 파일을 찾는다. 없으면 None (예외 없음)."""
+    try:
+        from _paths import get_base_dir
+        bases = [get_base_dir() / "lib"]
+    except Exception:
+        bases = []
+    here = Path(__file__).resolve().parent
+    bases += [here.parent / "lib", here, Path.cwd()]
+    for b in bases:
+        for n in _lib_names():
+            if (b / n).is_file():
+                return str(b / n)
+    return None
+
+
 def init(dll_path: str | None = None) -> bool:
     """Cold Clear DLL을 로드. 성공 시 True."""
     global _LIB, _AVAILABLE
@@ -76,19 +104,7 @@ def init(dll_path: str | None = None) -> bool:
         return True
 
     if dll_path is None:
-        from _paths import get_base_dir
-        base = get_base_dir()
-        candidates = [
-            base / 'lib' / 'cold_clear.dll',
-            Path(__file__).parent.parent / 'lib' / 'cold_clear.dll',
-            Path(__file__).parent / 'cold_clear.dll',
-            Path('cold_clear.dll'),
-        ]
-        for p in candidates:
-            if p.exists():
-                dll_path = str(p)
-                break
-
+        dll_path = _find_library()
     if not dll_path or not Path(dll_path).exists():
         return False
 
@@ -103,9 +119,20 @@ def init(dll_path: str | None = None) -> bool:
         _LIB.cc_default_options.restype = None
         _LIB.cc_default_weights.restype = None
         _AVAILABLE = True
+        if not _selftest():  # 로드는 됐지만 ABI가 맞지 않거나 불법 수를 내면 사용하지 않는다(빔서치로 폴백)
+            _AVAILABLE = False
+            return False
         return True
     except Exception:
         _AVAILABLE = False
+        return False
+
+
+def _selftest() -> bool:
+    """빈 보드 + 7피스 큐에서 합법적인 첫 수가 나오는지 확인."""
+    try:
+        return suggest([], list("TIOSZLJ"), timeout=3.0) is not None
+    except Exception:
         return False
 
 
@@ -120,9 +147,10 @@ class ColdClearBot:
         if not globals()['_AVAILABLE']:
             raise RuntimeError("Cold Clear DLL이 로드되지 않았습니다. init()을 먼저 호출하세요.")
         lib = globals()['_LIB']
-        opts = ctypes.create_string_buffer(128)
+        # 구조체 레이아웃은 DLL 버전별로 달라질 수 있어(미검증) 출력 버퍼를 넉넉히 잡는다
+        opts = ctypes.create_string_buffer(max(ctypes.sizeof(_CCOptions), 1024))
         lib.cc_default_options(opts)
-        weights = ctypes.create_string_buffer(256)
+        weights = ctypes.create_string_buffer(max(ctypes.sizeof(_CCWeights), 1024))
         lib.cc_default_weights(weights)
         self._handle = ctypes.cast(lib.cc_launch_async(opts, weights), ctypes.c_void_p)
 
@@ -157,28 +185,13 @@ class ColdClearBot:
 
     def poll_move(self, timeout: float = 2.0) -> dict | None:
         lib = self._lib()
-        buf = ctypes.create_string_buffer(256)
+        buf = ctypes.create_string_buffer(max(ctypes.sizeof(_CCMove), 512))
         deadline = time.time() + timeout
         while time.time() < deadline:
             status = lib.cc_poll_next_move(self._handle, buf, None, None)
-            if status == 0:
-                raw = bytes(buf)
-                hold = bool(raw[0])
-                cells = [(raw[1+i], raw[5+i]) for i in range(4)]
-                mc = raw[9]
-                movements = []
-                base = 12
-                for i in range(min(mc, 32)):
-                    v = int.from_bytes(raw[base+i*4:base+i*4+4], 'little', signed=True)
-                    if 0 <= v <= 4:
-                        movements.append(Movement(v).name)
-                nodes = int.from_bytes(raw[base+32*4:base+32*4+4], 'little')
-                depth = int.from_bytes(raw[base+33*4:base+33*4+4], 'little')
-                return {
-                    'hold': hold, 'cells': cells,
-                    'movements': movements, 'nodes': nodes, 'depth': depth,
-                }
-            if status == 2:
+            if status == PollStatus.MOVE_PROVIDED:
+                return parse_move(bytes(buf))
+            if status == PollStatus.DEAD:
                 return None
             time.sleep(0.02)
         return None
@@ -227,6 +240,69 @@ def evaluate_sequence(pieces: list[str], count: int = 0, timeout_per_move: float
     except Exception:
         pass
     return results
+
+
+def parse_move(raw: bytes) -> dict:
+    """cc_poll_next_move가 채운 바이트열 -> dict. _CCMove 구조체 레이아웃(미검증)에 의존한다."""
+    mv = _CCMove.from_buffer_copy(raw[:ctypes.sizeof(_CCMove)].ljust(ctypes.sizeof(_CCMove), b"\0"))
+    movements = [Movement(v).name for v in mv.movements[:min(mv.movement_count, 32)] if 0 <= v <= 4]
+    return {
+        'hold': bool(mv.hold), 'cells': [(mv.expected_x[i], mv.expected_y[i]) for i in range(4)],
+        'movements': movements, 'nodes': mv.nodes, 'depth': mv.depth,
+    }
+
+
+def suggest(rows, queue, hold=None, b2b=-1, combo=0, rules=None, timeout: float = 1.0) -> dict | None:
+    """Cold Clear의 최적 수를 solver 형식으로 돌려준다. 사용 불가/불법/시간초과면 None -> 호출자는 빔서치로 폴백.
+
+    rows: core 비트 행(rows[0]=바닥), queue: 현재 피스부터의 대문자 큐, hold: 대문자 또는 None.
+    반환: {"piece","x","y","r","cells","hold","spin","engine":"coldclear","nodes","depth"}. 합법성은 core로 재검증한다(경로 도달성 포함).
+    """
+    if not _AVAILABLE or not queue:
+        return None
+    try:
+        from core.movegen import reachable
+        from core.pieces import cells as piece_cells
+        with ColdClearBot() as bot:
+            field = [[bool((rows[y] >> x) & 1) if y < len(rows) else False for x in range(10)] for y in range(40)]
+            bot.reset_board(field, b2b >= 0, max(combo, 0))
+            for p in queue[:7]:
+                bot.add_piece(p)
+            if hold:
+                pass  # TODO(미검증): Cold Clear 홀드 초기화 API는 DLL 버전별로 달라 보드/큐만 전달한다
+            bot.request_move(0)
+            mv = bot.poll_move(timeout)
+        if not mv:
+            return None
+        cells = frozenset(mv['cells'])
+        piece = (hold or queue[1 if len(queue) > 1 else 0]) if mv['hold'] else queue[0]
+        piece = piece.upper()
+        for m in reachable(tuple(rows), piece, rules, dedupe_cells=True):
+            if frozenset(piece_cells(piece, m.x, m.y, m.r)) == cells:
+                return {"piece": piece, "x": m.x, "y": m.y, "r": m.r, "cells": sorted(cells), "hold": bool(mv['hold']),
+                        "spin": m.spin, "engine": "coldclear", "nodes": mv['nodes'], "depth": mv['depth']}
+        return None  # 불법/도달 불가: 사용하지 않는다
+    except Exception:
+        return None
+
+
+def best_move(rows, queue, hold=None, b2b=-1, combo=-1, rules=None, timeout: float = 1.0, profile: str = "fast") -> dict:
+    """Cold Clear가 합법 수를 내면 그것을, 아니면(라이브러리 없음/실패/불법) 내장 빔서치의 1순위 수를 돌려준다.
+
+    반환 dict의 "engine"은 "coldclear" 또는 "beam". 빔서치도 수를 못 찾으면(사망) {"engine": "beam", "dead": True}.
+    """
+    r = suggest(rows, queue, hold, b2b, combo, rules, timeout)
+    if r is not None:
+        return r
+    from core.rules import Rules
+    from solver import beam, evaluate as ev
+    ctx = beam.Context(rules or Rules(), ev.load_weights(), beam.PROFILES[profile])
+    res = beam.search(ctx, tuple(rows), hold, b2b, combo, queue, 0)
+    if not res["roots"]:
+        return {"engine": "beam", "dead": True}
+    mv = dict(res["roots"][0]["move"])
+    mv["engine"] = "beam"
+    return mv
 
 
 # ── 내장 휴리스틱 폴백 (Cold Clear 없을 때) ──

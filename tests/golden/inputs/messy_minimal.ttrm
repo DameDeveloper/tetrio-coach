@@ -1,0 +1,23 @@
+{
+ "username": "Solo",
+ "gametype": "custom",
+ "rounds": [
+  {
+   "username": "Solo",
+   "apm": "41.5",
+   "pps": "1.5",
+   "vs": "not-a-number",
+   "piecesplaced": "60",
+   "lines": "7",
+   "alive": true
+  },
+  {
+   "username": "Solo",
+   "apm": 30,
+   "pps": 1.1,
+   "piecesplaced": 40,
+   "lines": 3,
+   "alive": false
+  }
+ ]
+}

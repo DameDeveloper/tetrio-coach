@@ -13,13 +13,8 @@ Write-Host "Cleaning previous build output..."
 Remove-Item -Recurse -Force ".\build", ".\dist" -ErrorAction SilentlyContinue
 
 Write-Host "Building executable..."
-python -m PyInstaller `
-    --noconsole `
-    --onedir `
-    --clean `
-    --name $AppName `
-    --collect-all matplotlib `
-    ".\tetrio_coach.py"
+# Use the spec so webapp/, data/builds, locales and models are bundled (same path as build.py).
+python -m PyInstaller --clean ".\tetrio_coach.spec"
 
 Write-Host ""
 Write-Host "Build complete."

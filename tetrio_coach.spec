@@ -6,6 +6,9 @@ import sys
 
 block_cipher = None
 
+from PyInstaller.utils.hooks import collect_submodules
+_lab_modules = (collect_submodules('core') + collect_submodules('solver') + collect_submodules('recommender'))
+
 a = Analysis(
     ['tetrio_coach.py'],
     pathex=[],
@@ -14,6 +17,10 @@ a = Analysis(
         ('training/models/*.pkl', 'training/models'),
         ('training/models/*.json', 'training/models'),
         ('locales/*.json', 'locales'),
+        ('webapp', 'webapp'),
+        ('data/builds', 'data/builds'),
+        ('recommender/weights.json', 'recommender'),
+        ('solver/weights.json', 'solver'),
     ],
     hiddenimports=[
         'training',
@@ -23,6 +30,8 @@ a = Analysis(
         'training.ml_model',
         'training.cold_clear_engine',
         'training.board_simulator',
+        'lab_server',
+        'lab_bridge',
         'sklearn',
         'sklearn.ensemble',
         'sklearn.ensemble._forest',
@@ -37,7 +46,7 @@ a = Analysis(
         'numpy._core',
         'i18n',
         '_paths',
-    ],
+    ] + _lab_modules,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

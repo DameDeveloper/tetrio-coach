@@ -1,0 +1,128 @@
+{
+  "weights": {
+    "weakness_fit": 0.35,
+    "queue_fit": 0.3,
+    "pref_fit": 0.15,
+    "goal_fit": 0.1,
+    "audience_fit": 0.1
+  },
+  "penalties": {
+    "memorization_per_step": 0.05
+  },
+  "data_coverage_floor": 0.5,
+  "top_weaknesses": 2,
+  "novice_tiers": [
+    "C",
+    "B",
+    "B+"
+  ],
+  "audience_score": {
+    "beginner": {
+      "novice": 1.0,
+      "other": 0.5
+    },
+    "advanced": {
+      "novice": 0.0,
+      "other": 0.5
+    }
+  },
+  "difficulty_rank": {
+    "easy": 1,
+    "medium": 2,
+    "hard": 3,
+    "expert": 4
+  },
+  "attack_attrs": [
+    "tspin",
+    "tsd",
+    "tst",
+    "pc",
+    "quad",
+    "combo"
+  ],
+  "weakness_rules": {
+    "speed": {
+      "kind": "soft_drop"
+    },
+    "finesse": {
+      "kind": "soft_drop"
+    },
+    "attack": {
+      "kind": "attrs",
+      "attrs": [
+        "tspin",
+        "tsd",
+        "tst",
+        "pc",
+        "quad",
+        "combo"
+      ]
+    },
+    "tspin": {
+      "kind": "attrs",
+      "attrs": [
+        "tspin",
+        "tsd",
+        "tst"
+      ]
+    },
+    "build": {
+      "kind": "attrs",
+      "attrs": [
+        "tsd",
+        "tst",
+        "pc"
+      ]
+    },
+    "defense": {
+      "kind": "category",
+      "category": "defense"
+    },
+    "overall": {
+      "kind": "none"
+    }
+  },
+  "goal_rules": {
+    "apm": {
+      "kind": "attrs",
+      "attrs": [
+        "tspin",
+        "tsd",
+        "tst",
+        "pc",
+        "quad",
+        "combo"
+      ]
+    },
+    "vs": {
+      "kind": "attrs",
+      "attrs": [
+        "tspin",
+        "tsd",
+        "tst",
+        "pc",
+        "quad",
+        "combo",
+        "defense"
+      ]
+    },
+    "pc": {
+      "kind": "pc"
+    },
+    "consistency": {
+      "kind": "coverage"
+    },
+    "fun": {
+      "kind": "none"
+    }
+  },
+  "status_factor": {
+    "verified": 1.0,
+    "partial": 0.95,
+    "unverified": 0.85
+  },
+  "attack_event_cap": 2,
+  "novice_warning_factor": {
+    "misc_not_for_beginners": 0.6
+  }
+}

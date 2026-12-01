@@ -1,0 +1,10 @@
+{
+  "name": "tetrio-coach-oracle",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only differential oracle (spec reference). Never imported at runtime; only generated JSON is committed.",
+  "devDependencies": {
+    "@haelp/teto": "4.2.8",
+    "tetris-fumen": "1.1.3"
+  }
+}

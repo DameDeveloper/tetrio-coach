@@ -1,0 +1,93 @@
+# Build Lab JSON 스키마 (리드 관리 — 변경은 리드에게 요청)
+
+버전: P1 확정판 (모든 파일에 `"schema": "<name>/<n>"`). 필드 추가는 하위호환이면 버전을 올리지 않는다.
+
+## 좌표 규약 (D1 확정)
+- 보드: **y=0이 바닥**, x=0이 왼쪽 열. 행 마스크는 `bit x = 열 x`, `rows[0]`이 바닥 행.
+- 회전 r: 0=스폰, 1=R(CW), 2=180, 3=L(CCW). 피스: 대문자 `I O T S Z L J`.
+- placement의 `(x, y, r)`는 **fumen 피벗 규약**(tetris-fumen과 동일). I/O 피스에서 박스 중심과 다를 수 있으므로 **모든 placement에 `cells`(절대 칸 4개)를 병기**하며, 소비자는 `cells`를 신뢰한다.
+- 기존 `training/board_simulator.py` 호환 레이어만 소문자 피스·y-down을 유지하고 내부에서 변환한다.
+
+## placement
+```jsonc
+{ "piece":"T", "x":4, "y":1, "r":2, "cells":[[x,y],[x,y],[x,y],[x,y]],
+  "hold":false,              // 이 피스를 홀드 교환(또는 홀드 저장 후 새 피스)으로 얻었는가
+  "spin":"none|mini|full", "lines":2, "attack":4, "b2b":1, "combo":0, "pc":false,
+  // 선택 필드
+  "t": 1234,                 // 라운드 시작 후 ms (내 플레이 재생 타이밍, 리플레이 전용)
+  "frame": 77,               // 리플레이 프레임 (리플레이 전용)
+  "heights":[...], "holes":0, "garbage_in":0 }
+```
+
+## replay_compare/1  (소유: solver 생성, webui 소비)
+```jsonc
+{ "schema":"replay_compare/1",
+  "source":{"file":"my.ttrm","round":1,"player":"name","seed":123,"queue_source":"bag|seed"},
+  "generator":{"tool":"solver","version":"..","weights_version":"..","params":{},"seed":0},
+  "queue":["T","I",...],                       // 홀드 전 원본 큐
+  "garbage_events":[{"piece_index":12,"lines":3,"hole_x":4}],
+  "mine":[<placement>...],
+  "bot":[<placement>...],                      // (A) 고스트런
+  "rules":{ /* core.Rules 필드(makeRules 형식). 리플레이 옵션에서 읽은 값이면 source에 표시, 없으면 기본값(미검증) */ },
+  "bot_policy":{"garbage":"inject_by_piece_index|none"},   // 근사임을 명시
+  "bot_info":{"engine":"beam|coldclear","width":60,"lookahead":6,"time_budget_ms":500,"weights_version":".."},
+  "eval":{"mine":[{"value":0.0,"features":{}}],"bot":[...]},   // 피스별 "상태 평가값"(누적 아님)
+  "bot_hints":[{"index":12,"placement":<placement>,"value_best":0.0,"value_mine":0.0}], // (B) 내 상태 기준
+  "divergence":[{"index":12,"gain":3.4,"tags":["hole_created"],"contrib":{},
+                 "mine":<placement>,"best":<placement>,"alternatives":[],
+                 "board_before":[rows...],"severity":"low|mid|high","note":".."}],
+  "summary":{"mine":{},"bot":{}} }
+```
+
+## builds/1  (소유: researcher)
+- 단일 `data/builds/builds.json`로 시작(2MB 초과 시 `data/builds/fumen/<id>.json` 분리).
+- 핵심 필드: `id, names[], name_ko, category(opener|midgame|pc|combo|stacking|defense), phase{bag,stage},`
+  `fumen{pages[],verified,source}, variants[], mirror, requires{pieces_any,first_n,hold_needed,note},`
+  `coverage{value|null,kind(published|computed|none),basis,source,verified,computed,assumptions},`
+  `output{attack_lines|null,kind,sequence,pc,b2b_after}, difficulty(easy|medium|hard|expert),`
+  `memorization(1-5,basis), rating{tier_hint,source:"editorial"}, followups[], prereqs[], tags[],`
+  `text{summary_ko,strengths_ko,weaknesses_ko,counters_ko}(각 400자 이하 요약), sources[{url,title,accessed,kind,claims[],note}],`
+  `status(verified|partial|unverified), legacy_ref`.
+- 규칙: 출처 없는 항목 금지(기존 16개 legacy는 예외로 `status:"unverified"`, 텍스트 그대로 이전해 기존 피드백 출력 불변). `coverage.value`가 있으면 `source`와 `basis` 필수. WebFetch로 얻은 fumen은 `verified:false`.
+
+## coverage_report/1, build_path/1, discovered_builds/1  (소유: solver)
+solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHEMA.md` 변경 요청으로 확정).
+
+## practice_session/1  (소유: webui)
+```jsonc
+{ "schema":"practice_session/1","mode":"replay_queue|build|random","queue":[...],"seed":123,
+  "target":{"build_id":"tki-3","fumen":"v115@..","guide_pieces":[<placement>...],"alternatives":[]},
+  "handling":{"das":6.5,"arr":0,"sdf":40},
+  "result":{"success":true,"time_ms":0,"mistakes":[{"index":4,"expected":<placement>,"actual":<placement>}]} }
+```
+
+## recommendation/1  (소유: researcher)
+`items[{build_id,rank,score,reasons[{code,text,evidence{field,value,threshold}}],caveats[]}], learning_order[], inputs_used{}, inputs_missing[]` — 근거 문장은 템플릿 + 실제 값 주입으로만 생성한다.
+
+## builds/1 추가 규약 (researcher 라운드 반영)
+- 최상위에 `builds[]` 외에 `tier_recommendations`(티어→추천 빌드 id), `candidates[]`(이름만 확인되어 빌드로 승격 전인 항목) 허용.
+- `memorization_basis`(예: "editorial") 허용. 기존 15개 legacy 항목은 `legacy` 블록(원문 보존)과 `legacy_ref`를 가진다.
+- `coverage.kind="none"`이면 `value`는 반드시 null. `value`가 있으면 `kind`는 published|computed이고 `source`와 `basis`가 필수.
+- `training/build_patterns.BUILD_DATABASE`/`get_all_builds()`는 기존 15개만 반환(출력 불변). 신규 포함 전체는 `load_builds_v1()`.
+
+## b2b / combo 규약 (확정)
+placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0`은 B2B 체인 시작(보너스 없음), `>=1`부터 보너스. `combo==0`은 콤보 첫 클리어. core 함수는 락 *이전* 값을 받아 이후 값을 돌려준다(`docs/RULES.md`).
+
+## builds/1 추가 규약 2 (P2 researcher 반영)
+- `status` 의미: **verified** = 출처 본문을 읽고 요약했고 fumen을 출처 페이지에서 직접 수집해 `core.fumen.decode`로 디코드·왕복이 성공함. **빌드의 정답성이나 커버리지를 독립 재계산했다는 뜻이 아님**(UI·추천에서 "출처 확인됨" 수준으로만 표현). **partial** = 본문 요약은 했으나 fumen/수치 일부 미확인. **unverified** = 스니펫/출처 불명(legacy 15개 포함).
+- `coverage.value`는 출처에 적힌 값을 옮긴 것이며 `verified:false`는 "solver 재계산 전"을 뜻한다. 재계산되면 `coverage.computed`(+`assumptions`)에 별도 기록.
+- `requires.pieces_any`: `[{pieces:[...], order?:[a,b]}]`, 하나라도 만족하면 통과하는 사전 필터. `order`는 큐 등장 순서(홀드 때문에 배치 순서와 다를 수 있음). `null` = 미상, `first_n:null` = 첫 bag 7개. `mirror_ok:true`이면 거울(S↔Z, L↔J) 합집합.
+- `output.pc_chance{value,basis,source,verified}`: PC 확률은 커버리지와 별도 필드. `fumen.note`, `fumen.page_count`, `legacy.ref_check{status,found_at,note,checked}` 허용.
+
+## garbage_events 규약 (확정, 정본 = core.replay)
+`garbage_events[i].piece_index = k`는 **0-based k번째 락 직후** 가비지가 올라온다는 뜻이다. 즉 소비자는 배치 k를 적용한 **뒤**, 배치 k+1을 적용하기 **전에** `lines`줄·`hole_x` 열로 가비지를 올린다. `placements[k].garbage_in`/`heights`/`holes`는 이 가비지가 반영된 값이다. 소비자(webui, solver, qa 검증기) 전원이 이 규약을 따른다.
+
+## replay_compare/1 추가 필드 (solver P2 반영, 하위호환)
+`source.queue_check`(match|offset|mismatch|unverified|no_events), `source.queue_trust`(high=match/offset, low), `rules_source`(replay_options|default_fallback), `warnings[]`, `bot_hints[].best_is_mine`, `bot_hints[].alternatives[]`, `bot_info.{nodes,cache_hits,cache_misses,truncated,elapsed_ms,profile}`. 출력 placement에서 `rows_after`/`next`/`hold_piece`는 제거됨. `round_idx`는 `extract_rounds` 결과 목록의 0-based 인덱스.
+
+## practice_session/1 확장 필드 (webui P3 반영)
+`placements[]`, `result.pieces`, `result.pps`, `result.attack` 허용.
+
+## builds/1 추가 규약 3 (P3 researcher 반영)
+- `execution{soft_drop,...}`, `audience{level:beginner|advanced|null,...}`, `warnings[{code,text_ko,source}]`(예: `misc_not_for_beginners` = four.lol의 "기타 분류, 초보자는 다른 셋업 먼저" 경고 요약), `conflicts[]`(출처 간 상충은 값을 고르지 않고 모든 주장을 출처와 병기), `output.attack_basis`(예: DT Cannon 11줄=빈 필드 기준, 12줄=B2B 유지 상태 가정)를 허용한다. 모두 출처 서술에서만 채운다.
+- 추천(`recommendation/1`)은 `tags`, `rating.tier_hint`, `tier_recommendations`(편집값)를 점수에 쓰지 않는다. 값이 null인 성분은 제외 후 가중치를 재정규화하고 caveat에 적는다. item에 `data_coverage`(채워진 가중치 비율)와 `warnings`(출처 경고 인용)를 포함한다.

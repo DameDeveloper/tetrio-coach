@@ -1,0 +1,7932 @@
+{
+ "schema": "builds/1",
+ "generated": "2026-11-30",
+ "builds": [
+  {
+   "id": "tki",
+   "names": [
+    "TKI"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@Ehg0BeglBeBtAeQ4i0glCeBtR4RphlAezhQ4RpJeAg?H"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/tki",
+    "note": "four.lol TKI 페이지 첫 fumen(TSD 직전 기본 형태)",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 유일한 요건은 첫 백 초반의 I. 첫 TSD까지 첫 백에서 5~6피스 필요."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "easy",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "imperial-cross",
+    "lst-stacking",
+    "kaidan",
+    "sakanas-tsd-pc"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin",
+    "needs_I",
+    "beginner_friendly"
+   ],
+   "text": {
+    "summary_ko": "I피스 기반 TSD 오프닝. 가장 널리 사용되며, 첫 백에서 TSD를 보낸 후 평탄한 지형 확보.",
+    "strengths_ko": "빠른 첫 공격, 평탄 지형, 이어붙이기 자유",
+    "weaknesses_ko": "I피스가 늦으면 사용 불가",
+    "counters_ko": "TKI 사용 후 2nd bag에서 빠르게 공격하면 대응 가능"
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/tki/",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/TKI_3_Opening",
+     "title": "TKI 3 Opening (Hard Drop)",
+     "kind": "wiki",
+     "claims": [
+      "followups",
+      "names",
+      "origin",
+      "sequence"
+     ],
+     "note": "본문 확인: 개시 TSD(開幕TSD) 셋업, Tetris DS 플레이어 TKI 고안, 기본형에서 TSD 3회 후 TST 마무리 가능. 이어가기로 LST Stacking, Kaidan 등 소개.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/openers/tki",
+     "title": "TKI (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "followups",
+      "fumen"
+     ],
+     "note": "TSD 오프너, 요건은 초반 I, 이후 follow-up은 자유 스태킹이 많다고 서술."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "TKI",
+   "legacy": {
+    "full_name": "TKI Opener (TKI-3)",
+    "category": "opener",
+    "bag": 1,
+    "attack": "TSD → 이어붙이기",
+    "output_lines": 4,
+    "requirement": "early I",
+    "coverage": "~50%",
+    "tier": "all",
+    "ref": "https://four.lol/openers/tki/",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://four.lol/openers/tki/",
+     "note": "페이지 실재(200). four.lol은 TKI가 일본 커뮤니티에서 C-Spin을 가리킨다고 주의 표기.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "dt-cannon",
+   "names": [
+    "DT Cannon"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@3gwwHeywwhGeR4whBtAeRpAeR4glwhg0BtRpAeilwh?i0JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/dt-cannon",
+    "note": "four.lol DT Cannon 페이지에서 오프너 절의 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "L",
+       "S"
+      ]
+     },
+     {
+      "pieces": [
+       "J",
+       "L"
+      ]
+     },
+     {
+      "pieces": [
+       "J",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 초반 LS 또는 JL, 두 번째 형태는 초반 JZ일 때. 거울형은 하드드롭만으로 못 쌓아 거의 안 쓴다고 서술."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": 11,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": true,
+    "pc_chance": null,
+    "attack_basis": "빈 필드에서 시작해 TSD 후 B2B TST를 낸 경우(four.lol Practical openers). 선행 B2B가 유지되던 상태에서는 12줄이라는 서술이 four.lol Triple Double 페이지에 있다(조건이 다른 값이며 상충 아님)."
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "A+"
+    ],
+    "source": "editorial"
+   },
+   "followups": [
+    "3d-cannon",
+    "c-spin",
+    "anchor-set",
+    "4-wide-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tst",
+    "tspin",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "TSD+TST 연계. 2백 걸쳐 11줄 스파이크. LS/JZ 베이스.",
+    "strengths_ko": "11줄 대량 스파이크, B2B 확보",
+    "weaknesses_ko": "2백 소요(느린 전개), 상대 선제공격에 취약",
+    "counters_ko": "1st bag에서 빠르게 2~4줄을 보내 DT 구축을 방해"
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/dt-cannon/",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Double_Triple_Cannon_Opener",
+     "title": "Double Triple Cannon Opener (Hard Drop)",
+     "kind": "wiki",
+     "claims": [
+      "counters",
+      "followups",
+      "names",
+      "origin",
+      "sequence"
+     ],
+     "note": "본문 확인: 거의 모든 스태킹으로 이어갈 수 있음, 4-wide 후속 가능, DT-REN/DT-PC가 4-wide 오프너의 최고 카운터로 꼽힌다는 서술.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://tetris.wiki/Double_Triple_Cannon",
+     "title": "Double Triple Cannon (Tetris Wiki)",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "variants"
+     ],
+     "note": "본문 확인: TKI가 설계한 TSD→TST 콤보 셋업. SRS의 TST 월킥을 이용. (이전 노트의 TZ 베이스 서술은 본문에서 확인하지 못함)",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/methods/dt-cannon",
+     "title": "DT Cannon (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "fumen"
+     ],
+     "note": "TSD 다음 TST, TKI가 처음 정리. LS/JL/JZ 시작별 형태 소개."
+    },
+    {
+     "url": "https://four.lol/openers/practical-openers",
+     "title": "Practical openers (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "output"
+     ],
+     "note": "DT Cannon이 TSD + B2B TST로 11줄을 보낸다는 서술."
+    },
+    {
+     "url": "https://four.lol/methods/triple-double",
+     "title": "https://four.lol/methods/triple-double",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "output"
+     ],
+     "note": "B2B 상태의 TD가 DT Cannon처럼 12줄을 보낸다는 서술."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "DT Cannon",
+   "legacy": {
+    "full_name": "DT Cannon (Double-Triple Cannon)",
+    "category": "opener",
+    "bag": 2,
+    "attack": "TSD → TST",
+    "output_lines": 11,
+    "requirement": "early L+S or J+Z",
+    "coverage": "~40%",
+    "tier": "A+",
+    "ref": "https://four.lol/methods/dt-cannon/",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://four.lol/methods/dt-cannon/",
+     "note": "페이지 실재(200). 출력 11줄은 four.lol 서술과 일치.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": false,
+    "note": "첫 백의 L, S, T는 회전·이동 없이 하드드롭만으로 놓을 수 있다고 서술.",
+    "source": "https://four.lol/methods/dt-cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "pco",
+   "names": [
+    "PCO"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gilEeR4glRpDeR4wwg0RpCeBtxwi0DeBtwwJeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/opener",
+    "note": "four.lol PCO 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": null,
+    "note": "four.lol: I를 홀드에 둔 경우 PC 확률 84.64%, 홀드 불가 시 61.19%."
+   },
+   "coverage": {
+    "value": 0.9246,
+    "kind": "published",
+    "basis": "four.lol: PCO가 시작 백의 92.46%를 커버(표준 방식으로 못 쌓는 시퀀스 제외 서술).",
+    "source": "https://four.lol/perfect-clears/opener",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Perfect Clear",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.8464,
+     "basis": "I를 홀드에 둔 경우(홀드 불가 시 61.19%)",
+     "source": "https://four.lol/perfect-clears/opener",
+     "verified": false
+    }
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "S+"
+    ],
+    "source": "editorial"
+   },
+   "followups": [
+    "pc-2nd",
+    "kaidan"
+   ],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "needs_I",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "I홀드 후 첫 백에서 퍼펙트 클리어를 노림. 84.6% 확률.",
+    "strengths_ko": "10줄 대량 공격, 깨끗한 보드",
+    "weaknesses_ko": "실패 시 불안정 지형, 15% 확률로 실패",
+    "counters_ko": "초반 2줄만 보내면 PC 조건이 깨짐"
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/pco/",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: moved (2026-11-30)."
+    },
+    {
+     "url": "https://four.lol/perfect-clears/opener",
+     "title": "Perfect Clear Opener (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "coverage",
+      "pc_chance",
+      "fumen"
+     ],
+     "note": "PCO 개요, 확률, 해법 모음, 실패 시 복구(Tetris/Kaidan)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Perfect_Clear_Opener",
+     "title": "Perfect Clear Opener (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "위키 PCO 페이지(61.19% 수치도 같은 조건)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Perfect_Clear_Setups",
+     "title": "Perfect Clear Setups (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "위키 PC 셋업 목록."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "PCO",
+   "legacy": {
+    "full_name": "Perfect Clear Opener",
+    "category": "opener",
+    "bag": 1,
+    "attack": "Perfect Clear",
+    "output_lines": 10,
+    "requirement": "I hold",
+    "coverage": "~85%",
+    "tier": "S+",
+    "ref": "https://four.lol/openers/pco/",
+    "ref_check": {
+     "status": "moved",
+     "found_at": "https://four.lol/perfect-clears/opener",
+     "note": "기존 ref(four.lol/openers/pco/)는 404. 실제 페이지는 /perfect-clears/opener. legacy 텍스트의 84.6%는 PC 확률(I 홀드 조건)로 일치, \"coverage ~85%\"는 PC 확률과 커버리지를 섞은 표기(커버리지는 92.46%로 서술됨).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "hachispin",
+   "names": [
+    "Hachispin"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@5gAtCewhDeBtCewhAei0AtywAewhilg0RpwwR4whgl?CeRpR4KeAgHDhAtCeQ4DeBtCeQ4AeilAtSpAeQ4g0Cexwxh?KeAAApgh0EewhBeg0DeR4whRpg0wwBtR4AewhRpAexwBtBe?whhlAewwGeglIeglJeAAPAAHhhlEeQ4BeglDexhQ4xwIeg0?JeAAA9gi0ilR4RpBeg0glwwR4AeRpAeBtxwGeBtwwOeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/hachispin",
+    "note": "four.lol Hachispin 페이지 첫 fumen",
+    "page_count": 5
+   },
+   "variants": [
+    {
+     "id": "pwn",
+     "name": "Pwn variation",
+     "fumen": null,
+     "condition": null
+    },
+    {
+     "id": "surrealist-s",
+     "name": "Surrealist S",
+     "fumen": null,
+     "condition": null
+    }
+   ],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 요건은 사실상 초반 O. TKI/DT Cannon을 못 쓸 때 주로 사용."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→TST→PC",
+    "sequence": [
+     "TSS",
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.6933,
+     "basis": "첫 번째 TST 형태를 만든 경우(3494/5040)",
+     "source": "https://four.lol/openers/hachispin",
+     "verified": false
+    }
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "S"
+    ],
+    "source": "editorial"
+   },
+   "followups": [
+    "6-3-stacking",
+    "dpc-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "pc",
+    "needs_O"
+   ],
+   "text": {
+    "summary_ko": "O피스 기반 TSS→TST→PC 오프닝. 높은 커버리지와 PC 연계.",
+    "strengths_ko": "O만 있으면 사용 가능, PC 연계, 높은 공격력",
+    "weaknesses_ko": "암기량이 많음, TSS 시작이라 첫 공격이 약함",
+    "counters_ko": "TSS 전에 선제공격으로 방해"
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/hachispin/",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Hachispin",
+     "title": "Hachispin (Hard Drop)",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence",
+      "variants"
+     ],
+     "note": "본문 확인: TSS→TST→PC, 두 번째 I를 벽에서 2열 떨어뜨리면 PC 확률 약 69%, PC 후보는 찾기 어렵다고 서술.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/openers/hachispin",
+     "title": "Hachispin (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "pc_chance",
+      "counters",
+      "fumen"
+     ],
+     "note": "TSS→TST→PC 오프너, 요건은 초반 O, 실수 시 치명적, TSS로 시작해 선제공격에 약하다고 서술."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "Hachispin",
+   "legacy": {
+    "full_name": "Hachispin (にはち砲)",
+    "category": "opener",
+    "bag": 1,
+    "attack": "TSS → TST → PC",
+    "output_lines": 14,
+    "requirement": "early O",
+    "coverage": "~70%",
+    "tier": "S",
+    "ref": "https://four.lol/openers/hachispin/",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://four.lol/openers/hachispin/",
+     "note": "페이지 실재(200). TSS→TST→PC 서술이 legacy 설명과 일치(출력 14줄은 미확인). four.lol 추가 서술: 실수 시 치명적이고 TSS로 시작해 같은 속도의 상대에게 많은 오프너로 쉽게 카운터된다.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "albatross",
+   "names": [
+    "Albatross"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@AhBtDewhQ4CeBti0whR4AeRpilg0whAeQ4AeRpglCe?whJeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/albatross",
+    "note": "four.lol Albatross 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol/위키: 비교적 이른 O 필요, 5프리뷰에서 O가 안 보이면 다른 오프너 권장(위키)."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Air-TSD→TST→TSD",
+    "sequence": [
+     "Air-TSD",
+     "TST",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "X"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tsd",
+    "tst"
+   ],
+   "text": {
+    "summary_ko": "Air-TSD → TST → TSD \"새\" 오프닝. 강력한 연쇄 공격.",
+    "strengths_ko": "연속 T-Spin 3회, 극강 스파이크",
+    "weaknesses_ko": "커버리지 낮음, 높은 실행 난이도",
+    "counters_ko": "구축 중 선제공격이 효과적"
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/albatross/",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://four.lol/openers/albatross",
+     "title": "Albatross (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "공중 TSD로 시작하는 새 계열 중 가장 널리 쓰임. 첫 백에서 소프트드롭이 잦은 점이 약점."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Albatross_Special",
+     "title": "Albatross Special (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires"
+     ],
+     "note": "위키: T를 낭비하지 않고 TSD 뒤 TST가 이어짐, 이른 O 필요."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "Albatross",
+   "legacy": {
+    "full_name": "Albatross SP (アルバトロスSP)",
+    "category": "opener",
+    "bag": 2,
+    "attack": "Air-TSD → TST → TSD",
+    "output_lines": 15,
+    "requirement": "specific bag order",
+    "coverage": "~30%",
+    "tier": "X",
+    "ref": "https://four.lol/openers/albatross/",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://four.lol/openers/albatross/",
+     "note": "four.lol 페이지 실재(200), 위키 제목은 Albatross Special. 시퀀스 서술이 legacy와 일치. legacy의 15줄·커버리지 ~30%는 출처 미확인.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": true,
+    "note": "첫 백에서 소프트드롭이 필요한 경우가 많은 것이 큰 약점이라고 서술.",
+    "source": "https://four.lol/openers/albatross"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "mko",
+   "names": [
+    "MKO"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gQ4EeAtBewhR4CeBtBewhg0Q4CeAtglRpwhi0Aeil?RpwhJeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/mko",
+    "note": "four.lol MKO 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "L",
+       "J"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 초반 LJ가 있을 때 사용, DT Cannon의 대안."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC 또는 TSD",
+    "sequence": [
+     "PC or TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.3333,
+     "basis": "초기 필드의 PC 확률 280/840",
+     "source": "https://four.lol/openers/mko",
+     "verified": false
+    }
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "A"
+    ],
+    "source": "editorial"
+   },
+   "followups": [
+    "6-3-stacking",
+    "kaidan",
+    "stmb-cave"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "stacking"
+   ],
+   "text": {
+    "summary_ko": "M자 모양 스태킹 후 다양한 T-Spin 연계. 유연한 이어붙이기.",
+    "strengths_ko": "유연한 이어붙이기, 다양한 상황 대응",
+    "weaknesses_ko": "첫 공격이 느릴 수 있음",
+    "counters_ko": "빠른 선제공격으로 스태킹 방해"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/MKO_Stacking",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/opener_catalog",
+     "title": "opener catalog (학습 노트)",
+     "kind": "doc",
+     "claims": [
+      "followups"
+     ],
+     "note": "스니펫 기준: MKO가 6-3 스태킹으로 자연스럽게 이어진다는 서술. 본문 미확인.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/openers/mko",
+     "title": "MKO (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "pc_chance",
+      "followups",
+      "fumen"
+     ],
+     "note": "PC 또는 TSD로 이어갈 수 있는 첫 백 스태킹, 6-3/LST 이행 가능, 숙련된 스태킹 필요."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "MKO",
+   "legacy": {
+    "full_name": "MKO Stacking",
+    "category": "opener",
+    "bag": 1,
+    "attack": "TSD variants",
+    "output_lines": 4,
+    "requirement": "flexible",
+    "coverage": "~60%",
+    "tier": "A",
+    "ref": "https://harddrop.com/wiki/MKO_Stacking",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/MKO_Stacking",
+     "note": "페이지 실재(200).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "잠재력을 쓰려면 상당한 스태킹 실력이 필요하고 초보자에겐 DT Cannon이 낫다고 서술.",
+    "source": "https://four.lol/openers/mko"
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "c-spin",
+   "names": [
+    "C-Spin"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "specific pieces"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→TSD",
+    "sequence": [
+     "TST",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "SS"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tst",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "TST → TSD 연계. DT Cannon의 변형.",
+    "strengths_ko": "TST 선제 공격으로 압박",
+    "weaknesses_ko": "커버리지 낮음",
+    "counters_ko": "1st bag에서 빠르게 공격"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/C-Spin",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/TSD_upgrade",
+     "title": "TSD upgrade (학습 노트)",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "스니펫 기준: 남은 TSD를 TST로 업그레이드하면 C-spin이 된다는 서술. 본문 미확인.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/methods/triple-double",
+     "title": "Triple Double (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "four.lol Triple Double 페이지에 C-Spin 오프닝 절이 있음."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "C-Spin",
+   "legacy": {
+    "full_name": "C-Spin",
+    "category": "opener",
+    "bag": 2,
+    "attack": "TST → TSD",
+    "output_lines": 11,
+    "requirement": "specific pieces",
+    "coverage": "~25%",
+    "tier": "SS",
+    "ref": "https://harddrop.com/wiki/C-Spin",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/C-Spin",
+     "note": "페이지 실재(200). TST→TSD 서술은 일치하나 legacy의 \"DT Cannon 변형\" 표현은 위키가 별개의 Triple Double Attack으로 설명(불일치 가능). four.lol은 TKI(開幕TSD)를 일본 커뮤니티에서 C-Spin이라 부른다고 주의 표기해 이름이 혼용됨.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "사고가 나기 쉬워 초보자에게 어렵다고 서술.",
+    "source": "https://harddrop.com/wiki/C-Spin"
+   },
+   "conflicts": [
+    {
+     "field": "names",
+     "claims": [
+      {
+       "value": "TKI(開幕TSD)를 일본 커뮤니티에서 C-Spin이라 부른다",
+       "basis": null,
+       "source": "https://four.lol/openers/tki"
+      },
+      {
+       "value": "C-Spin(TKI積み)은 TKI가 고안한 Triple Double Attack(TST 후 TSD)이고 TKI-3 Opening(開幕TSD)과 별개 페이지",
+       "basis": null,
+       "source": "https://harddrop.com/wiki/C-Spin"
+      }
+     ],
+     "note": "이름이 혼용되어 같은 빌드를 가리키는지 확정하지 않음."
+    }
+   ],
+   "warnings": []
+  },
+  {
+   "id": "stsd",
+   "names": [
+    "STSD"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@1ghlIeglFeh0AeglFeg0BeRpE8g0BeRpE8JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/stsd",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "S/Z + T"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD x2",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "A"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "S/Z 위에 T-Spin Double 구멍을 만드는 중반 핵심 기술. 반복 적용 가능.",
+    "strengths_ko": "반복 가능, 중반 내내 공격 유지",
+    "weaknesses_ko": "S/Z+T 조합 필요",
+    "counters_ko": "지속적 공격으로 STSD 구축 시간을 빼앗기"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/STSD",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://tetris.wiki/STSD_setups",
+     "title": "STSD setups (Tetris Wiki)",
+     "kind": "wiki",
+     "claims": [
+      "followups",
+      "names"
+     ],
+     "note": "본문 확인: 빈 열 위에도 STSD를 만들 수 있고 테트리스와 병용 가능, 변환(Trinity: TSD→STSD, King Crimson: TST→STSD) 소개.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/methods/stsd",
+     "title": "STSD (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "Super T-Spin Double, TSD 2회를 내는 셋업. J/L 또는 S/Z로 만듦."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Super_T-Spin_Double",
+     "title": "Super T-Spin Double (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "위키 제목은 Super T-Spin Double."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "STSD",
+   "legacy": {
+    "full_name": "Super T-Spin Double",
+    "category": "midgame",
+    "bag": 0,
+    "attack": "TSD",
+    "output_lines": 4,
+    "requirement": "S/Z + T",
+    "coverage": "any",
+    "tier": "A",
+    "ref": "https://harddrop.com/wiki/STSD",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/STSD",
+     "note": "/wiki/STSD가 Super T-Spin Double 페이지로 연결(200).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "lst-stacking",
+   "names": [
+    "LST Stacking"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "L/S/T 조합"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "SS"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tsd",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "L/S/T로 연속 T-Spin 구멍을 만드는 고급 기술.",
+    "strengths_ko": "높은 공격 효율, 연속 B2B",
+    "weaknesses_ko": "높은 실행 난이도, 지형 관리 어려움",
+    "counters_ko": "가비지로 지형을 무너뜨리기"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/LST_Stacking",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
+    },
+    {
+     "url": "https://four.lol/methods/fractal",
+     "title": "Fractal (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "relationship"
+     ],
+     "note": "Fractal 위에 Fractal을 쌓는 방식이 LST Stacking이라는 서술(독립 페이지는 못 찾음)."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "LST Stacking",
+   "legacy": {
+    "full_name": "LST Stacking",
+    "category": "midgame",
+    "bag": 0,
+    "attack": "연속 TSD",
+    "output_lines": 4,
+    "requirement": "L/S/T 조합",
+    "coverage": "any",
+    "tier": "SS",
+    "ref": "https://harddrop.com/wiki/LST_Stacking",
+    "ref_check": {
+     "status": "missing",
+     "found_at": null,
+     "note": "harddrop.com/wiki/LST_Stacking는 404, 위키 검색에서도 동일 제목 없음, four.lol/methods/lst-stacking도 404. 독립 출처 미발견: 개념 설명은 four.lol Fractal 절에서만 확인.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "imperial-cross",
+   "names": [
+    "Imperial Cross"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@zgC8BeE8RpCeXpAeVphlCenlAellJeAgH2gA8AeAAD?eRaglBewSTaTeyhAe1hJeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/imperial-cross",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 2
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "T + overhang"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD x2",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "S"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "+ 모양 T-Spin 셋업. 안정적인 TSD 생성.",
+    "strengths_ko": "안정적, 직관적 형태",
+    "weaknesses_ko": "특정 지형에서만 가능",
+    "counters_ko": "지형을 불규칙하게 만들기"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Imperial_Cross",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://tetris.wiki/Imperial_Cross_setups",
+     "title": "Imperial Cross setups (Tetris Wiki)",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "variants"
+     ],
+     "note": "본문 확인: 두 번째 TSD를 TST로 바꿀 수 있고 그 경우 Triple Double Attack으로 이어질 수 있다고 서술.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://four.lol/methods/imperial-cross",
+     "title": "Imperial Cross (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "TSD→TSD 셋업, Fractal과 오버행 위치만 다르고 더 느림. flat top TKI 후속으로 인기."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "Imperial Cross",
+   "legacy": {
+    "full_name": "Imperial Cross",
+    "category": "midgame",
+    "bag": 0,
+    "attack": "TSD",
+    "output_lines": 4,
+    "requirement": "T + overhang",
+    "coverage": "any",
+    "tier": "S",
+    "ref": "https://harddrop.com/wiki/Imperial_Cross",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/Imperial_Cross",
+     "note": "페이지 실재(200).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "fractal",
+   "names": [
+    "Fractal"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@pgglIeglIehlCeC8BeA8CeH8AeI8AeG8JeAgHVgQ4I?eR4IeQ4DfAAAtgg0Ieg0Heh0seAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/fractal",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "안정적 지형 + T피스"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD x2",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "expert",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "X"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "무한 T-Spin Double 반복 패턴. 프렉탈 구조.",
+    "strengths_ko": "이론적 무한 공격",
+    "weaknesses_ko": "실전 유지 극난",
+    "counters_ko": "대량 가비지로 구조 파괴"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Fractal",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://four.lol/methods/fractal",
+     "title": "Fractal (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "TSD→TSD 셋업(일본어 ダブルダガー), 기존 TSD 위에 쌓는 방법 등 4가지."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "Fractal",
+   "legacy": {
+    "full_name": "Fractal (연속 T-Spin)",
+    "category": "midgame",
+    "bag": 0,
+    "attack": "무한 TSD",
+    "output_lines": 4,
+    "requirement": "안정적 지형 + T피스",
+    "coverage": "any",
+    "tier": "X",
+    "ref": "https://harddrop.com/wiki/Fractal",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/Fractal",
+     "note": "페이지 실재(200). legacy의 \"이론적 무한 공격/실전 유지 극난\"은 출처에서 확인 못 함(출처는 높이 쌓기 가능과 드문 사용을 언급).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "4-wide",
+   "names": [
+    "4-wide"
+   ],
+   "name_ko": null,
+   "category": "combo",
+   "phase": {
+    "bag": 0,
+    "stage": "any"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "안정적 쌓기"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "B+"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "combo",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "4열을 비우고 나머지에 쌓으며 연속 콤보 생성. 대량 가비지.",
+    "strengths_ko": "대량 가비지, 초보~중급에서 강력",
+    "weaknesses_ko": "구축 중 무방비, 상급자에게 쉽게 카운터 당함",
+    "counters_ko": "쌓는 동안 빠르게 2~3줄 보내면 구조 붕괴"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Combo",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/4-Wide_Setups",
+     "title": "4-Wide Setups (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "4열 콤보 셋업 페이지(가장 어렵고 위험하지만 가장 긴 콤보)."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "4-wide",
+   "legacy": {
+    "full_name": "4-Wide Combo",
+    "category": "strategy",
+    "bag": 0,
+    "attack": "연속 콤보",
+    "output_lines": "10+",
+    "requirement": "안정적 쌓기",
+    "coverage": "any",
+    "tier": "B+",
+    "ref": "https://harddrop.com/wiki/Combo",
+    "ref_check": {
+     "status": "ok",
+     "found_at": "https://harddrop.com/wiki/Combo",
+     "note": "/wiki/Combo 실재(200, 제목 Combo). 4-wide는 /wiki/4-Wide_Setups에 별도 페이지가 있음.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "6-3-stacking",
+   "names": [
+    "6-3 Stacking"
+   ],
+   "name_ko": null,
+   "category": "stacking",
+   "phase": {
+    "bag": 0,
+    "stage": "any"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "I피스"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "easy",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "quad",
+    "stacking",
+    "beginner_friendly"
+   ],
+   "text": {
+    "summary_ko": "6열 쌓기 + 3열 Quad 웰. 안정적인 다운스택 형태.",
+    "strengths_ko": "안정적, 초보자도 사용 가능",
+    "weaknesses_ko": "T-Spin 활용 어려움",
+    "counters_ko": "T-Spin 사용자에게 효율에서 밀림"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/6-3_Stacking",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
+    },
+    {
+     "url": "https://four.lol/openers/mko",
+     "title": "MKO (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "relationship"
+     ],
+     "note": "MKO 이후 6-3 스태킹으로 이행 가능하다는 서술(독립 페이지는 못 찾음)."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "6-3 Stacking",
+   "legacy": {
+    "full_name": "6-3 Stacking",
+    "category": "strategy",
+    "bag": 0,
+    "attack": "Quad",
+    "output_lines": 4,
+    "requirement": "I피스",
+    "coverage": "any",
+    "tier": "all",
+    "ref": "https://harddrop.com/wiki/6-3_Stacking",
+    "ref_check": {
+     "status": "missing",
+     "found_at": null,
+     "note": "harddrop.com/wiki/6-3_Stacking는 404, 위키 검색에 동일 제목 없음. 독립 출처 미발견.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "downstacking",
+   "names": [
+    "Downstacking"
+   ],
+   "name_ko": null,
+   "category": "defense",
+   "phase": {
+    "bag": 0,
+    "stage": "any"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "none"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "defense",
+    "beginner_friendly"
+   ],
+   "text": {
+    "summary_ko": "가비지 라인을 효율적으로 제거하는 수비 기술.",
+    "strengths_ko": "생존력 향상, 역전 가능",
+    "weaknesses_ko": "공격 전환 타이밍 어려움",
+    "counters_ko": "연속 공격으로 다운스택할 시간 주지 않기"
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Downstacking",
+     "title": null,
+     "accessed": null,
+     "kind": "legacy",
+     "claims": [],
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": "Downstacking",
+   "legacy": {
+    "full_name": "Downstacking",
+    "category": "defense",
+    "bag": 0,
+    "attack": "라인 클리어",
+    "output_lines": "variable",
+    "requirement": "none",
+    "coverage": "any",
+    "tier": "all",
+    "ref": "https://harddrop.com/wiki/Downstacking",
+    "ref_check": {
+     "status": "missing",
+     "found_at": null,
+     "note": "harddrop.com/wiki/Downstacking는 404. 위키 검색에는 \"Downstacking Guide\"가 있어 대체 후보(내용 미확인).",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "cheese-race",
+   "names": [
+    "Cheese Race"
+   ],
+   "name_ko": null,
+   "category": "defense",
+   "phase": {
+    "bag": 0,
+    "stage": "any"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": "none"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "medium",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": [
+     "B"
+    ],
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "defense"
+   ],
+   "text": {
+    "summary_ko": "쓰레기 줄 제거에 특화된 플레이 스타일.",
+    "strengths_ko": "쓰레기 제거 속도 향상",
+    "weaknesses_ko": "공격보다 수비에 치우침",
+    "counters_ko": "공격 전환 시 지형이 불안정"
+   },
+   "sources": [],
+   "status": "unverified",
+   "legacy_ref": "Cheese Race",
+   "legacy": {
+    "full_name": "Cheese Race Style",
+    "category": "defense",
+    "bag": 0,
+    "attack": "라인 클리어",
+    "output_lines": "variable",
+    "requirement": "none",
+    "coverage": "any",
+    "tier": "B",
+    "ref": "",
+    "ref_check": {
+     "status": "no_ref",
+     "found_at": null,
+     "note": "legacy ref가 비어 있고 출처 미발견.",
+     "checked": "2026-11-30"
+    }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "gamushiro-stacking",
+   "names": [
+    "Gamushiro Stacking",
+    "ガムシロ積み"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@7gglAeQ4FewhglAeR4Dewwwhhlg0Q4AeBtxwwhRpi0?AeBtwwwhRpJeAgHVgwhGeRpwhGeRpwhh0Eehlwhg0DeR4g0?glwhg0wwBtS4g0glxhxwBtQpQ4h0glwhwwBtRpQ4xwilAeB?tQpQ4xwJeAgHzgQ4g0zhhlxwQ4i0R4AtglxwQ4hlR4Btglh?0Q4glywAtxhAeg0CewwPeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/gamushiro",
+    "note": "four.lol Gamushiro 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "J",
+       "S"
+      ],
+      "order": [
+       [
+        "J",
+        "S"
+       ]
+      ]
+     },
+     {
+      "pieces": [
+       "L",
+       "Z"
+      ],
+      "order": [
+       [
+        "L",
+        "Z"
+       ]
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": true,
+    "note": "위키: J가 S보다 먼저(거울형은 L이 Z보다 먼저). L은 홀드에 둔다."
+   },
+   "coverage": {
+    "value": 1.0,
+    "kind": "published",
+    "basis": "거울형을 함께 쓸 때 모든 첫 백에서 구성 가능(출처 서술).",
+    "source": "https://four.lol/openers/gamushiro",
+    "verified": false,
+    "computed": 1.0,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→TSD→PC",
+    "sequence": [
+     "TST",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.9909,
+     "basis": "필드의 모든 해법을 외웠을 때(대표 6개 해법만으로는 78.35%)",
+     "source": "https://four.lol/openers/gamushiro",
+     "verified": false
+    }
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dpc-setups",
+    "4-wide-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tst",
+    "tsd",
+    "tetrio_meta"
+   ],
+   "text": {
+    "summary_ko": "TST 후 TSD(또는 TSS), 이어서 PC를 노리는 오프너. 첫 백 요건이 J가 S보다 먼저(거울형은 L이 Z보다 먼저)뿐이라 거울까지 쓰면 어떤 첫 백이든 쌓을 수 있다.",
+    "strengths_ko": "첫 백 커버리지가 매우 높고 PC 연결이 가능하다.",
+    "weaknesses_ko": "두 번째 백이 항상 같은 모양이 되지는 않아(약 66.7%) 대안 형태를 알아야 하고, 해법이 많다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/gamushiro",
+     "title": "Gamushiro (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "coverage",
+      "pc_chance",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "TST→TSD(TSS)→PC, 제작자 KMGZ, 둘째 백 스태킹 확률과 PC 확률 서술."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Gamushiro_Stacking",
+     "title": "Gamushiro Stacking (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires"
+     ],
+     "note": "위키: Triple Double Attack 오프너, 요건은 J가 S보다 먼저. 제작자는 위키가 Mr. Goods, four.lol이 KMGZ로 서술해 불일치(미확정)."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [
+    {
+     "field": "origin",
+     "claims": [
+      {
+       "value": "Mr. Goods",
+       "basis": null,
+       "source": "https://harddrop.com/wiki/Gamushiro_Stacking"
+      },
+      {
+       "value": "KMGZ",
+       "basis": null,
+       "source": "https://four.lol/openers/gamushiro"
+      }
+     ],
+     "note": "제작자 표기가 출처마다 다르다(미확정)."
+    }
+   ],
+   "warnings": []
+  },
+  {
+   "id": "dot-cannon",
+   "names": [
+    "Dot Cannon",
+    "Seven Seas Stacking",
+    "ドット砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": true,
+    "note": "위키: 표준형만이면 첫 백의 91.67% 구성 가능, 거울형과 합치면 100%. 표준형 불가 큐는 SLJO/LSJO 순."
+   },
+   "coverage": {
+    "value": 0.9167,
+    "kind": "published",
+    "basis": "표준형만 사용 시 첫 백 구성률 4620/5040(거울형 병용 시 100%).",
+    "source": "https://harddrop.com/wiki/Dot_Cannon",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "C-Spin→PC",
+    "sequence": [
+     "C-Spin",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.8524,
+     "basis": "세 번째 백, 주요 형태 5 minimals",
+     "source": "https://harddrop.com/wiki/Dot_Cannon",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dpc-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tetrio_meta"
+   ],
+   "text": {
+    "summary_ko": "C-Spin으로 시작해 PC로 이어지는 오프너. Gamushiro보다 단순하며 주요 형태는 5개 minimal로 세 번째 백 PC 확률이 85.24%다.",
+    "strengths_ko": "경로가 단순해 외울 해법이 적다.",
+    "weaknesses_ko": "PC 확률이 가장 높은 형태가 아니라 PC 실패 시 경로를 알아야 하고, 중반으로 이어가기는 쉽지 않다고 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Dot_Cannon",
+     "title": "Dot Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "coverage",
+      "pc_chance",
+      "sequence"
+     ],
+     "note": "위키: C-Spin→PC 오프너, Gamushiro보다 간결, 첫 백 구성률과 PC 확률 수치 제시."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "ms2",
+   "names": [
+    "MS2",
+    "Mountainous Stacking 2"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": "hard",
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "stray-cannon"
+   ],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tetrio_meta",
+    "high_memorization"
+   ],
+   "text": {
+    "summary_ko": "TDPC 계열 빌드를 하나로 묶은 개념으로 소개되는 오프너. Dot Cannon은 이것의 단순화판으로 설명된다. TETR.IO S1에서 널리 쓰였다는 서술이 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/MS2",
+     "title": "MS2 (학습 노트)",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "family"
+     ],
+     "note": "검색 스니펫만 확인, 본문 미확인.",
+     "accessed": "2026-11-30"
+    },
+    {
+     "url": "https://sites.google.com/view/iverhang/articles/top-openers-for-tetr-io-s1",
+     "title": "Top openers for TETR.IO S1",
+     "kind": "doc",
+     "claims": [
+      "meta"
+     ],
+     "note": "검색 스니펫만 확인, 본문 미확인.",
+     "accessed": "2026-11-30"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "stray-cannon",
+   "names": [
+    "Stray Cannon",
+    "迷走砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "위키: S 또는 Z를 홀드에 둔다."
+   },
+   "coverage": {
+    "value": 0.75,
+    "kind": "published",
+    "basis": "S/Z를 홀드할 때 첫 백 구성률(거울 포함 90%).",
+    "source": "https://harddrop.com/wiki/Stray_Cannon",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TD→PC",
+    "sequence": [
+     "TD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tetrio_meta",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "TD 계열 오프너. S 또는 Z를 홀드에 두면 첫 백을 75%(거울 포함 90%) 쌓을 수 있고, 두 번째 백의 세 경로를 합치면 세 번째 백 PC를 100% 커버한다. 제작자는 kuimono_hoshiii.",
+    "strengths_ko": "세 경로를 합치면 둘째 백 PC 커버가 100%.",
+    "weaknesses_ko": "위키 페이지가 작성 중 상태다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Stray_Cannon",
+     "title": "Stray Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "coverage",
+      "requires"
+     ],
+     "note": "위키: TD 오프너, 구성률과 경로별 PC 확률 서술."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "breakerspin",
+   "names": [
+    "Breakerspin",
+    "Fairy Cannon",
+    "Seal Spin"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "위키: I와 Z가 J 뒤(거울형은 I와 S가 L 뒤)에 오는 첫 백 의존성."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→TSS/TSD→PC",
+    "sequence": [
+     "TSS",
+     "TSS/TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "trinity"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "Claramay가 만든 오프너. TSS로 시작해 TSS 또는 TSD를 거쳐 PC를 노리고 높은 확률로 TSD가 하나 더 나온다. 둘째 백 이후는 PC보다 T-Spin 이어붙이기가 현실적이라는 서술이 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "PC 경로의 minimal 수가 많아 PC 쪽은 실용성이 낮다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Breakerspin",
+     "title": "Breakerspin (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "followups",
+      "weaknesses"
+     ],
+     "note": "위키: 별칭, 제작자, T-Spin 이어가기와 Trinity 연결."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "eagle-sp",
+   "names": [
+    "Eagle SP",
+    "イーグルSP"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": 0.4333,
+    "kind": "published",
+    "basis": "첫 백 구성률: 한쪽만 43.33%, 양쪽 모두 57.22%.",
+    "source": "https://harddrop.com/wiki/Eagle_SP",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TSD",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "첫 백에서 공중 TSD를 내는 오프너. 둘째 백도 TSD로 마무리하며 O와 Z의 순서에 따라 오른쪽 모양이 바뀐다. cerulean이 고안하고 Sasa가 발전시켰다.",
+    "strengths_ko": "두 번째 백까지 간단한 경로 분기로 공격이 쉽다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Eagle_SP",
+     "title": "Eagle SP (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "coverage",
+      "sequence"
+     ],
+     "note": "위키: 첫 백 공중 TSD, 구성률 수치 제시."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sdt-cannon",
+   "names": [
+    "SDT Cannon",
+    "SDT砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": true,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": 0.2429,
+    "kind": "published",
+    "basis": "첫 백 구성률(거울 미사용). 거울 병용 시 35.16%.",
+    "source": "https://harddrop.com/wiki/SDT_Cannon",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→DT Cannon",
+    "sequence": [
+     "TSS",
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tspin",
+    "tsd",
+    "tst"
+   ],
+   "text": {
+    "summary_ko": "Yuu가 만든 오프너로 T-Spin Single 뒤에 DT Cannon이 이어진다. 거울 병용 시 첫 백 구성률 35.16%, 단독 24.29%. 둘째 백은 두 경로가 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "위키 페이지가 작성 중이고 일부 경로는 지형이 많이 울퉁불퉁해진다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/SDT_Cannon",
+     "title": "SDT Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "coverage",
+      "sequence"
+     ],
+     "note": "위키: TSS 다음 DT Cannon, 구성률 제시, 작성 중."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "okey-cannon",
+   "names": [
+    "Okey Cannon",
+    "Okey-Cannon"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": null,
+    "note": "위키: L+T로 시작하면 첫 형태, L/J/O로 시작하면 둘째 형태가 항상 가능."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tsd",
+    "tst",
+    "tspin",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "Okey_Dokey가 고안한 DT Cannon 변형. 첫 3백 안에 TSD 다음 TST가 나오고 두 백 뒤 지형이 평평하다. Z는 반드시 소프트드롭해야 하고 T는 홀드에 둔다.",
+    "strengths_ko": "두 번째 백 이후 필드가 평평하다.",
+    "weaknesses_ko": "Z를 소프트드롭해야 한다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Okey-Cannon",
+     "title": "Okey-Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "requires",
+      "weaknesses"
+     ],
+     "note": "위키: DT Cannon 변형의 구성과 요건 서술."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "두 번째 백에서 Z를 소프트드롭하며 회전해야 하는 경우가 있다고 서술.",
+    "source": "https://harddrop.com/wiki/Okey-Cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "bt-cannon",
+   "names": [
+    "BT Cannon",
+    "BT砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gilEeQ4AeglRpAewwCeR4g0RpywAeBtQ4i0zhAeBt?JeAgH9gCtGewhAeQpAewSEewSAeQaxSEeSLAeCtMeAgH9gQ?LxSGegWAewSGegWQpIeywPeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/bt-cannon",
+    "note": "four.lol BT Cannon 페이지에서 오프너 절의 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.6904761904761905,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "trinity",
+    "stsd",
+    "4-wide-setups",
+    "c-spin"
+   ],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tsd",
+    "tst",
+    "tspin",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "TCM-β가 고안한 TSD→TST 셋업으로 DT Cannon의 TSD 부분을 한 칸 옮긴 형태. 26_nameless의 BT Cannon→C-Spin→PC 루프가 오프너로 인기이며 T 5개로 TSD, TST, TST, TSD를 만든다. 3번째 백에서 두 경로로 갈라진다.",
+    "strengths_ko": "루프가 공격 효율이 좋다고 서술됨.",
+    "weaknesses_ko": "DT Cannon이나 Triple Double처럼 더 찾기 쉽고 만들기 쉬운 비슷한 셋업과 비교해 압도적인 이점이 없다는 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/bt-cannon",
+     "title": "BT Cannon (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요, 오프너 루프, 백별 경로."
+    },
+    {
+     "url": "https://harddrop.com/wiki/BT_Cannon",
+     "title": "BT Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "위키 페이지."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "ajanba-tsd",
+   "names": [
+    "Ajanba TSD"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "위키: 첫 O가 일찍 와야 한다. 둘째 백은 이른 S가 필요."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TSD→PC",
+    "sequence": [
+     "TSD",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.8214,
+     "basis": "위키의 PC 경로(8 minimals)",
+     "source": "https://harddrop.com/wiki/Ajanba_TSD",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "TKI-3와 비슷하지만 I가 한 칸 오른쪽에 놓인다. 첫 O가 일찍 와야 하며 두 백 안에 TSD 2회 후 6줄 뒤 PC 기회가 있다. PC 경로는 PC율 82.14%, 8개 minimal.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Ajanba_TSD",
+     "title": "Ajanba TSD (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "pc_chance"
+     ],
+     "note": "위키: TKI-3 유사, 구성 요건과 PC 경로 수치."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "blue-dire-mondo",
+   "names": [
+    "Blue Dire Mondo"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→PC",
+    "sequence": [
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 1.0,
+     "basis": "세 번째 백 PC율 100%(위키 서술)",
+     "source": "https://harddrop.com/wiki/Blue_Dire_Mondo",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "pc",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "cerulean이 고안. 첫 백은 한쪽에서 항상 쌓을 수 있고 두 번째 백 TSD는 항상 가능하며 O/J/L은 서로 바꿔 놓을 수 있다. 세 번째 백 PC율 100%, 이론상 PC 루프가 무한히 이어진다고 서술된다.",
+    "strengths_ko": "TSD가 항상 가능하고 PC율이 100%로 서술됨.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Blue_Dire_Mondo",
+     "title": "Blue Dire Mondo (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "pc_chance"
+     ],
+     "note": "위키: 백별 설명과 PC율, 변형(LightBlue 등) 존재."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sdpc-spin",
+   "names": [
+    "SDPC Spin",
+    "SDPC-Spin"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "SDPC 계열",
+    "sequence": [
+     "TSS",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "6-3-stacking",
+    "dt-cannon"
+   ],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tspin",
+    "tetrio_meta"
+   ],
+   "text": {
+    "summary_ko": "Ecchou가 고안한 오프너. 첫 백은 SDPC와 같게 쌓고 Stickspin과 같은 공격량이지만 세 번째 백이 더 단순하다. 세 번째 백은 항상 가능한 방식과 더 평평한 방식 두 가지가 있다.",
+    "strengths_ko": "세 번째 백이 단순하다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/SDPC_Spin",
+     "title": "SDPC Spin (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence"
+     ],
+     "note": "위키: 제작자와 구성 설명."
+    },
+    {
+     "url": "https://sites.google.com/view/iverhang/articles/top-openers-for-tetr-io-s1",
+     "title": "Top openers for TETR.IO S1",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "meta"
+     ],
+     "note": "차단된 도메인, 검색 스니펫만 확인(본문 미확인)."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "rainfall-stacking",
+   "names": [
+    "Rainfall Stacking"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "Perfect Clear 셋업 목록에 Gamushiro와 함께 올라 있는 스태킹.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Perfect_Clear_Setups",
+     "title": "Perfect Clear Setups (Hard Drop)",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "category"
+     ],
+     "note": "검색 스니펫만 확인, 본문 미확인.",
+     "accessed": "2026-11-30"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "grace-system",
+   "names": [
+    "Grace System",
+    "グレースシステム"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gili0DeglAtRpQ4g0DeBtRpR4DeAtzhQ4NeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/grace-system",
+    "note": "four.lol Grace System 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "T"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": null,
+    "note": "four.lol: T를 홀드. 세로 T면 PCO와 같은 모양."
+   },
+   "coverage": {
+    "value": 0.2,
+    "kind": "published",
+    "basis": "four.lol의 \"약 5번에 1번\"(근사).",
+    "source": "https://four.lol/perfect-clears/grace-system",
+    "verified": false,
+    "computed": 0.12857142857142853,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Perfect Clear",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.8857,
+     "basis": "T를 홀드에 둔 경우(위키 26.19%는 조건 상이)",
+     "source": "https://four.lol/perfect-clears/grace-system",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "T를 홀드에 두고 나머지 6피스로 6x4 직사각형을 만드는 PC 오프너. 이어지는 4피스로 PC 확률은 약 88.6%(four.lol 88.57%, 위키 88.6%)이며 약 5번에 1번 쌓을 수 있다. 대전보다 PC 연습용이고 4x4 해법 학습에 좋다.",
+    "strengths_ko": "4x4 해법 학습에 좋다.",
+    "weaknesses_ko": "대전에서는 잘 쓰이지 않는다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/perfect-clears/grace-system",
+     "title": "Grace System (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "pc_chance",
+      "coverage",
+      "fumen"
+     ],
+     "note": "확률과 사용처 서술."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Grace_System",
+     "title": "Grace System (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "pc_chance",
+      "requires"
+     ],
+     "note": "위키: T를 첫 백 내내 홀드, 6x4 사각형, PC 확률 88.6%."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "dpc-setups",
+   "names": [
+    "DPC",
+    "DPC Setups",
+    "3巡パフェ後テンプレ"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@0gAtHeBtGewhAtCehlRpg0whB8AeR4glRpg0whB8R4?AeglAeh0whJeAgWKAPq78AQPUABDHBAAIhywHewwaeAAAIh?AtHeBtGeQ4BexhAeg0AehlQ4JeAAPOAPqDfETYk2ARYcRAy?fAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/dpc",
+    "note": "four.lol DPC 페이지 첫 fumen(Extra O, J O 패턴)",
+    "page_count": 3
+   },
+   "variants": [
+    {
+     "id": "kuruma",
+     "name": "Kuruma",
+     "fumen": null,
+     "condition": null
+    },
+    {
+     "id": "pelican",
+     "name": "Pelican",
+     "fumen": null,
+     "condition": null
+    },
+    {
+     "id": "drawbridge",
+     "name": "Drawbridge",
+     "fumen": null,
+     "condition": null
+    },
+    {
+     "id": "out-of-order",
+     "name": "Out of Order",
+     "fumen": null,
+     "condition": null
+    }
+   ],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.8333333333333333,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→PC",
+    "sequence": [
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "8높이 PC 직후 남는 1개 미노로 TSD→PC를 만드는 셋업 모음. 성공하면 빈 필드와 새 백이 되어 같은 루프를 반복한다. Hachispin, Gamushiro, SDPC, TTPC 등 뒤에 사용하며 절반 정도가 Yuu가 찾은 것이다. 위키에는 Kuruma 등 변형이 있다.",
+    "strengths_ko": "PC 연속(루프)을 가능하게 한다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/perfect-clears/dpc",
+     "title": "DPC (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "requires",
+      "fumen"
+     ],
+     "note": "개요, 8높이 PC 후 사용, 발견자."
+    },
+    {
+     "url": "https://harddrop.com/wiki/DPC_Setups",
+     "title": "DPC Setups (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "variants"
+     ],
+     "note": "위키: 변형 이름."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "pc-spin",
+   "names": [
+    "PC-Spin"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→TSD→PC",
+    "sequence": [
+     "TST",
+     "TSD/TSS",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "pc",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "Aitch가 고안한 Triple Double 오프너. TST로 시작해 TSD 또는 TSS를 거쳐 6줄 또는 8줄 뒤 PC로 끝난다. 이름은 PC와 C-Spin의 합성어이며 6줄 PC용과 8줄 PC용 두 가지 셋업이 같은 이름으로 불린다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "제작자가 첫 백이 잘 나오지 않는 것이 큰 단점이라 했고, 첫 백 의존도가 가장 큰 오프너 중 하나로 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/PC-Spin",
+     "title": "PC-Spin (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "fumen"
+     ],
+     "note": "위키: 두 가지 셋업과 이름의 유래."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "trinity",
+   "names": [
+    "Trinity"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD x3",
+    "sequence": [
+     "TSD",
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dt-cannon"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "TSD 3회(또는 STD: Single, Triple, Double)를 가능하게 하는 T-Spin 셋업. 더 일찍 T-Spin을 낼 수 있으면 그쪽이 낫지만 T가 안 보일 때 투자한다. 오버행 방향에 따라 TSD 대신 S/Z-Spin Triple이 될 수 있다.",
+    "strengths_ko": "T가 없을 때 쌓아 두기 좋다.",
+    "weaknesses_ko": "일찍 T-Spin이 가능하면 굳이 만들 필요가 없다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Trinity",
+     "title": "Trinity (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence",
+      "weaknesses"
+     ],
+     "note": "위키: 기본 셋업, 빈 필드 셋업, 중반 셋업."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "anchor-set",
+   "names": [
+    "Anchor Set",
+    "アンカーセット"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@hgH8CeI8AeH8BeH8ywH8wwI8AeG8JeAgHJhwwHexwI?ewwQeAAAIhg0Ieg0Heh0ReAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/anchor-set",
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Tetris(B2B 유지)",
+    "sequence": [
+     "Tetris"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "quad",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "B2B 유지를 위해 쓰는 드문 기법. TST 뒤 코너에 남는 오버행에 J를 닻처럼 얹고 기부 Tetris를 쌓는다. DT Cannon 직후 같은 상황에서 쓰며, L을 밀어 넣는 방식보다 한 줄 더 쌓아야 한다.",
+    "strengths_ko": "소프트드롭 없이 오버행을 정리한다.",
+    "weaknesses_ko": "4줄을 더 쌓아야 해서 한 번 선택하면 되돌리기 어렵다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/anchor-set",
+     "title": "Anchor Set (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "개요, 사용 상황, L 슬라이드와 비교."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "tsd-upgrade",
+   "names": [
+    "TSD upgrade"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "c-spin"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tst"
+   ],
+   "text": {
+    "summary_ko": "남은 TSD 셋업을 TST로 키우는 기법. 결과가 C-spin이 된다는 서술이 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/TSD_upgrade",
+     "title": "TSD upgrade (학습 노트)",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "검색 스니펫만 확인, 본문 미확인.",
+     "accessed": "2026-11-30"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "4-wide-setups",
+   "names": [
+    "4-Wide setups",
+    "4-Wide Combo"
+   ],
+   "name_ko": null,
+   "category": "combo",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": null,
+    "note": "위키: 홀드가 있어야 제대로 동작."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "combo",
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "combo",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "4열 콤보 셋업. 가장 어렵고 위험하지만 가장 긴 콤보와 큰 공격이 가능하다. 한 칸 구멍 또는 인접한 2~3칸 구멍이 남도록 줄을 지워야 S/Z/O가 콤보를 끊지 않는다. 홀드가 있어야 제대로 동작한다고 서술.",
+    "strengths_ko": "가장 긴 콤보와 큰 공격.",
+    "weaknesses_ko": "유지가 어렵고 위험하다.",
+    "counters_ko": "DT Cannon 후속(DT-REN, DT-PC)이 4-wide 오프너의 최고 카운터 중 하나로 꼽힌다는 위키 서술."
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/4-Wide_Setups",
+     "title": "4-Wide Setups (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires",
+      "strengths",
+      "weaknesses"
+     ],
+     "note": "위키: 4열 콤보 셋업 설명."
+    },
+    {
+     "url": "https://tetris.wiki/TETR.IO",
+     "title": "TETR.IO (Tetris Wiki)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "rules"
+     ],
+     "note": "본문 확인: TETR.IO 기본 콤보 규칙(Multiplier)이 4-wide를 크게 약화하고 Quad/T-Spin 마무리 콤보에 큰 스파이크를 준다고 서술."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Double_Triple_Cannon_Opener",
+     "title": "Double Triple Cannon Opener (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "counters"
+     ],
+     "note": "본문 확인: DT-REN/DT-PC가 4-wide 오프너의 최고 카운터로 꼽힌다는 서술."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "combo-setups",
+   "names": [
+    "Combo setups",
+    "2-wide",
+    "3-wide"
+   ],
+   "name_ko": null,
+   "category": "combo",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "combo",
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "4-wide-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "combo",
+    "beginner_friendly"
+   ],
+   "text": {
+    "summary_ko": "라운드 시작에 긴 콤보를 세팅하는 방법 모음으로 2열·3열·4열 세 가지 변형이 있다. 열이 넓을수록 어렵고 최대 콤보가 길어진다. 가장 쉬운 방식은 2열을 비우는 2-wide.",
+    "strengths_ko": "2-wide는 가장 쉽다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Combo_Setups",
+     "title": "Combo Setups (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "위키: 2/3/4열 콤보 세팅 개요."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "9-0-stacking",
+   "names": [
+    "9-0 stacking"
+   ],
+   "name_ko": null,
+   "category": "stacking",
+   "phase": {
+    "bag": 0,
+    "stage": "any"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": null,
+    "sequence": null,
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "stacking"
+   ],
+   "text": {
+    "summary_ko": "학습 노트에 별도 항목이 있는 스태킹 방식. 내용은 아직 확인하지 못했다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/9-0_stacking",
+     "title": "9-0 stacking (학습 노트)",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "검색 스니펫만 확인, 본문 미확인.",
+     "accessed": "2026-11-30"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "mountainous-stacking",
+   "names": [
+    "Mountainous Stacking",
+    "Mountain Stacking",
+    "ITO Cannon"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "L"
+      ]
+     },
+     {
+      "pieces": [
+       "I",
+       "J"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "위키: 초반 I와 L/J 시작에 사용, J(거울형 L)를 홀드."
+   },
+   "coverage": {
+    "value": 0.3333,
+    "kind": "published",
+    "basis": "홀드·소프트드롭 허용 시 일반형만 33.33%, 거울형 포함 53.33%.",
+    "source": "https://harddrop.com/wiki/Mountainous_Stacking",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→PC",
+    "sequence": [
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "pc",
+    "tst",
+    "tetrio_meta",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "Triple Double 오프너. 두 번째 백에서 TST, 세 번째 백에서 PC 기회(또는 TSD 후 PC)를 만든다. 초반 I와 L/J 시작에 쓰며 J(거울형은 L)는 홀드에 둔다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "일부 방법은 TST 뒤에 L을 놓아야 하거나 L/S를 늦게 받고 S를 계속 홀드해야 하는 등 조립이 까다롭다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Mountainous_Stacking",
+     "title": "Mountainous Stacking (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires",
+      "coverage",
+      "sequence"
+     ],
+     "note": "위키: 별칭과 첫 백 구성률, TST 후 PC 경로 서술."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sailboat",
+   "names": [
+    "Sailboat",
+    "SSTシップ"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@AhhlDewhDeglRpBewhBtAeg0glRpR4whAeBti0R4Ae?whJeAgHIhywHewwaeAAAKhh0DeQ4AeSpg0xwBeQ4AeBtilx?hAeQ4JeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/sailboat",
+    "note": "four.lol Sailboat 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.8555555555555555,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→TSS→TST",
+    "sequence": [
+     "TSS",
+     "TSS",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "3d-cannon",
+    "fractal",
+    "stmb-cave"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tst",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "ゆう가 만든 TSS→TSS→TST 오프너. 셋째 백의 T 위치에 따라 3D Cannon, SMBC, Jinius Tower, Fractal, RJ Special 등으로 이어가는 흐름도가 있다.",
+    "strengths_ko": "이어붙이기 선택지가 다양하다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/sailboat",
+     "title": "Sailboat (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "followups",
+      "fumen",
+      "names",
+      "sequence",
+      "warnings"
+     ],
+     "note": "개요와 후속 흐름도. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Sailboat",
+     "title": "Sailboat (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "followups",
+      "names"
+     ],
+     "note": "본문 확인: 다양한 첫 백에서 성립해 대전에서 PC에 대한 대응으로 쓸 수 있고, TST 이후 STMB Cave 등 여러 후속이 있다고 서술."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/sailboat"
+    }
+   ]
+  },
+  {
+   "id": "new-dt-cannon",
+   "names": [
+    "New DT Cannon",
+    "新DT砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 3,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@3gwwHeywwhGeR4whBtAeRpAeR4glwhg0BtRpAeilwh?i0JeAg0gAlfrHBiYxwClv1RBTrDfETIs9Blvs2AW0DfETYO?6ALhwSQaAegWQpDexSAtAeAPRpCeglBtAeBPwhJeAAe3gQp?HeSpQ4GeAtglQ4g0whAexwAeBtglQ4g0xhxwAeAthlQ4h0w?hJeAAAhghlQ4BeAtEeglR4BtAewhh0AeglAeQ4AtRpwhg0F?eRpwhg0ywEewhBewwaeAAA1gh0whBeAtEeg0xhBtAeQ4hlA?eg0AewhAtxwQ4glFexwQ4TeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/new-dt-cannon",
+    "note": "four.lol New DT Cannon 페이지 첫 fumen",
+    "page_count": 5
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.5666666666666667,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "5백 루프",
+    "sequence": [
+     "TSD",
+     "TST",
+     "TSD",
+     "Tetris",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "kaidan",
+    "anchor-set"
+   ],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tsd",
+    "tst",
+    "pc",
+    "quad"
+   ],
+   "text": {
+    "summary_ko": "KMGZ가 찾은 TSD→TST→TSD→Tetris→PC 5백 루프를 가리키는 이름이며 원조 DT Cannon의 신버전이 아니다. 실전 PC는 어렵지만 4번째 백에서 기부 TSD를 약 80%로 만들 수 있다.",
+    "strengths_ko": "4번째 백 기부 TSD 성공률이 높다(약 80%).",
+    "weaknesses_ko": "실전 대전에서 PC까지 가기는 어렵다고 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/new-dt-cannon",
+     "title": "New DT Cannon (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "coverage",
+      "weaknesses",
+      "followups",
+      "fumen"
+     ],
+     "note": "5백 루프, Kaidan/Anchor Set 경로, PC 확률 66.5%·53.3% 등."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "black-tea-cannon",
+   "names": [
+    "Black Tea Cannon",
+    "紅茶砲"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gh0EeQ4Beg0RpDeR4Aeg0RpBtCeQ4glzhBtAeilJe?AgHWhywHewwMeAAARhhlEewhBeglxwDexhKeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/black-tea-cannon",
+    "note": "four.lol Black Tea Cannon 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": 0.3333,
+    "kind": "published",
+    "basis": "출처가 첫 TSD 세팅 가능률을 \"약 3번 중 1번\"이라 서술(근사).",
+    "source": "https://four.lol/openers/black-tea-cannon",
+    "verified": false,
+    "computed": 0.3658730158730158,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TSD→PC",
+    "sequence": [
+     "TSD",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 1.0,
+     "basis": "두 번째 TSD 후 필드(8높이 PC 경로)",
+     "source": "https://four.lol/openers/black-tea-cannon",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "pc",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "TSD→TSD→PC 오프너. 의존성이 많아 첫 TSD를 세팅할 수 있는 경우가 3번 중 1번 정도이며 체감은 더 낮다. 두 번째 TSD 후 필드는 PC 확률이 100%다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "첫 TSD 세팅 성공률이 낮다(약 1/3).",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/black-tea-cannon",
+     "title": "Black Tea Cannon (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "coverage",
+      "fumen",
+      "names",
+      "pc_chance",
+      "sequence",
+      "warnings"
+     ],
+     "note": "개요, 6높이/8높이 PC 경로. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "두 번째 백 스태킹에서 자주 소프트드롭이 필요하다고 서술.",
+    "source": "https://four.lol/openers/black-tea-cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/black-tea-cannon"
+    }
+   ]
+  },
+  {
+   "id": "viper",
+   "names": [
+    "Viper"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gwhFeBtAewhglRpQ4CeBtwhglRpR4Aei0whhlBeQ4?Ceg0JeAgHMhywHewwWeAAARhQ4FeBtAeQ4h0BewhCeglJeA?AA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/viper",
+    "note": "four.lol Viper 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.5277777777777778,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→PC",
+    "sequence": [
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.99999,
+     "basis": "첫 TSD 이후 이론 확률",
+     "source": "https://four.lol/openers/viper",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "pc",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "TSD 후 PC로 이어지는 오프너. 첫 TSD 이후 PC 확률이 이론상 99.999%이고 실패 시퀀스는 둘뿐이다(OITZSJLST, IOTZSJLST). J가 늦게 오면 TSD로 이어갈 수도 있다. pwn_by_numbers의 setup-finder로 발견.",
+    "strengths_ko": "첫 TSD 후 PC 확률이 사실상 100%.",
+    "weaknesses_ko": "J가 늦으면 PC가 어렵다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/viper",
+     "title": "Viper (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "names",
+      "pc_chance",
+      "sequence",
+      "warnings"
+     ],
+     "note": "개요와 실패 시퀀스. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/viper"
+    }
+   ]
+  },
+  {
+   "id": "mr-tspin-std",
+   "names": [
+    "Mr. T-Spin's STD"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@pgwhIewhDeglDewhDeglDewhAeQ4BehlBeg0RpR4Bt?ywg0RpAeQ4AeBtwwh0JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/mr-tspin",
+    "note": "four.lol Mr. T-Spin STD 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 초반 O, S, Z가 필요한 시작."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.8460317460317462,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→TST→TSD",
+    "sequence": [
+     "TSS",
+     "TST",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "stsd"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tst",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "TSS→TST→TSD 오프너. 초반 O/S/Z로 시작할 때 쓰며 처음 두 T-Spin을 소프트드롭 없이 세팅할 수 있다. TSD 뒤 STSD로 이어가거나 のそみ砲(TSS→DT Cannon)로 변형 가능.",
+    "strengths_ko": "첫 두 T-Spin에 소프트드롭이 필요 없다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/mr-tspin",
+     "title": "Mr. T-Spin's STD (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요와 Nosomi Cannon 변형."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": false,
+    "note": "처음 두 T-Spin을 세팅할 때 소프트드롭이 필요 없다고 서술.",
+    "source": "https://four.lol/openers/mr-tspin"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sd-pc",
+   "names": [
+    "Single Double PC",
+    "SDPC",
+    "SDパフェ"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@0gAtHeBtGewhAtFehlwhRpAeR4i0glwhRpR4Ceg0gl?whJeAgHIhywHewwaeAgH+gAtHeBtGeQ4AtSpCeh0Q4xwxhC?eglg0Q4JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/sd-pc",
+    "note": "four.lol SDPC 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: 요건은 초반 O."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.75,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSS→TSD→PC",
+    "sequence": [
+     "TSS",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.9718,
+     "basis": "PC 단계 확률(첫 피스 T일 때 100%)",
+     "source": "https://four.lol/openers/sd-pc",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dpc-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tsd",
+    "pc",
+    "beginner_friendly",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "ゆう가 초보자용으로 권하는 TSS→TSD→(TSS→)PC 오프너. 요건은 초반 O뿐이고 TSD 뒤 지형이 깨끗하지만 소프트드롭이 많아 느리다. PC 확률 97.18%(첫 피스가 T면 100%).",
+    "strengths_ko": "첫 TSD 뒤 지형이 깨끗해 PC 실패 시 이어가기 쉽다.",
+    "weaknesses_ko": "소프트드롭이 많아 느려 대전에서는 PC가 어렵다고 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/sd-pc",
+     "title": "Single Double PC (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "names",
+      "pc_chance",
+      "requires",
+      "sequence",
+      "warnings",
+      "weaknesses"
+     ],
+     "note": "개요, 확률, 약점. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "TSS와 TSD를 세팅할 때 소프트드롭이 자주 필요(TSD 백에서 최대 3회)해 공격이 느리다고 서술.",
+    "source": "https://four.lol/openers/sd-pc"
+   },
+   "audience": {
+    "level": null,
+    "note": "제작자 권장(초보자용)과 사이트의 초보자 비권장 경고가 상충해 값을 정하지 않음.",
+    "source": null
+   },
+   "conflicts": [
+    {
+     "field": "audience",
+     "claims": [
+      {
+       "value": "제작자가 초보자용으로 권장",
+       "basis": "페이지 본문 서술",
+       "source": "https://four.lol/openers/sd-pc"
+      },
+      {
+       "value": "기타 분류: 초보자는 다른 셋업을 먼저 배우라는 사이트 경고",
+       "basis": "페이지 상단 경고 문구",
+       "source": "https://four.lol/openers/sd-pc"
+      }
+     ],
+     "note": "같은 페이지 안에서 대상 수준 서술이 엇갈려 audience.level은 null로 두고 둘 다 병기(추천 엔진은 경고를 우선 적용)."
+    }
+   ],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/sd-pc"
+    }
+   ]
+  },
+  {
+   "id": "tt-pc",
+   "names": [
+    "Triple Triple PC",
+    "TTパフェ"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@8gwhGeRpwhglQ4BewwBeRpwhglR4xwg0AeBtwhhlQ4?Aewwi0BtJeAgHcgRpg0whFeRpg0whEeBth0whQ4EeBtAewh?R4ilFeQ4gljeAAADhwwHexwIewwWeAAAvhAAAAzgzhGeQ4I?eR4AeBtFeQ4BeBtWeAAAKhwwIexwHewwPeAAAvhAAAAVhgl?RpEeilRpMeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/openers/tt-pc",
+    "note": "four.lol TTPC 페이지 첫 fumen",
+    "page_count": 8
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "S",
+       "O"
+      ],
+      "order": [
+       [
+        "S",
+        "O"
+       ]
+      ]
+     },
+     {
+      "pieces": [
+       "Z",
+       "O"
+      ],
+      "order": [
+       [
+        "Z",
+        "O"
+       ]
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "four.lol: S 또는 Z가 O보다 먼저인 첫 백에 사용."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.8333333333333333,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→PC",
+    "sequence": [
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dpc-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "pc",
+    "beginner_friendly",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "ゆう가 초보자용으로 권하는 TST→(TSS/TSD/TST→)PC 오프너. 첫 백에서 O보다 S 또는 Z가 먼저 올 때 쓰며, 3백째 PC 후 Double PC로 이어가는 길과 5백 PC 길이 있다.",
+    "strengths_ko": "PC 후 빈 필드와 새 백으로 다시 오프너를 이어갈 수 있다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/openers/tt-pc",
+     "title": "Triple Triple PC (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "names",
+      "requires",
+      "sequence",
+      "warnings"
+     ],
+     "note": "개요와 두 경로(3백째 PC, 5백 PC). 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": "제작자 권장(초보자용)과 사이트의 초보자 비권장 경고가 상충해 값을 정하지 않음.",
+    "source": null
+   },
+   "conflicts": [
+    {
+     "field": "audience",
+     "claims": [
+      {
+       "value": "제작자가 초보자용으로 권장",
+       "basis": "페이지 본문 서술",
+       "source": "https://four.lol/openers/tt-pc"
+      },
+      {
+       "value": "기타 분류: 초보자는 다른 셋업을 먼저 배우라는 사이트 경고",
+       "basis": "페이지 상단 경고 문구",
+       "source": "https://four.lol/openers/tt-pc"
+      }
+     ],
+     "note": "같은 페이지 안에서 대상 수준 서술이 엇갈려 audience.level은 null로 두고 둘 다 병기(추천 엔진은 경고를 우선 적용)."
+    }
+   ],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/tt-pc"
+    }
+   ]
+  },
+  {
+   "id": "luna-special",
+   "names": [
+    "Luna Special"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "콤보→Tetris",
+    "sequence": [
+     "4-wide combo",
+     "Tetris"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "pco"
+   ],
+   "tags": [
+    "combo",
+    "quad",
+    "tetrio_meta",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "TETR.IO용으로 Luna가 만든 PCO 후속. PC가 안 나올 때 이어가며 콤보 후 Tetris 마무리로 30~50줄의 큰 스파이크를 노린다. 상대가 느리거나 가비지를 받길 기다릴 때 유효하다고 서술.",
+    "strengths_ko": "TETR.IO 멀티플라이어 규칙을 이용한 큰 스파이크.",
+    "weaknesses_ko": "느린 상대에게만 잘 통한다는 전제.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Luna_special",
+     "title": "Luna special (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "strengths",
+      "weaknesses"
+     ],
+     "note": "위키: TETR.IO 전용 PCO 후속 설명."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "3d-cannon",
+   "names": [
+    "3D Cannon"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 2,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD x3",
+    "sequence": [
+     "TSD",
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "DT Cannon과 비슷하지만 첫 TSD 이후 STSD가 나오는 셋업으로 보통 TSD 3회가 나온다. 셋째 백은 TSD, TST, Imperial Cross 방향의 여러 형태가 있다. 위키 페이지는 작성 중.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/3D_Cannon",
+     "title": "3D Cannon (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "위키: 작성 중 문서, TSD 3회 구성."
+    },
+    {
+     "url": "https://four.lol/openers/sailboat",
+     "title": "Sailboat (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "relationship"
+     ],
+     "note": "Sailboat의 DT Cannon STSD 후속으로 3D Cannon 소개."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "rabbit-stacking",
+   "names": [
+    "Rabbit Stacking"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O",
+       "J",
+       "I",
+       "L"
+      ],
+      "order": [
+       [
+        "O",
+        "I"
+       ],
+       [
+        "O",
+        "L"
+       ]
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "위키: O와 J로 시작, O가 I와 L보다 먼저."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→PC",
+    "sequence": [
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.9425,
+     "basis": "가장 선호되는 첫 번째 경로(15 minimals)",
+     "source": "https://harddrop.com/wiki/Rabbit_Stacking",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "pc",
+    "tetrio_meta"
+   ],
+   "text": {
+    "summary_ko": "Agent RO가 2020년 3월에 만든 Triple Double 오프너. 두 번째 백에서 TST, 세 번째 백에서 보통 PC가 나온다. O와 J로 시작하고 O가 I와 L보다 먼저 와야 한다. 경로별 PC율은 94.25%, 79.13%, 73.77% 등.",
+    "strengths_ko": "경로에 따라 PC율이 높다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Rabbit_Stacking",
+     "title": "Rabbit Stacking (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "requires",
+      "pc_chance"
+     ],
+     "note": "위키: 구성과 경로별 PC율."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "honey-cup",
+   "names": [
+    "Honey Cup"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "O",
+       "J",
+       "I",
+       "L"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "위키 서술: 첫 백에서 O가 J와 I보다 먼저, 그 뒤 L(순서 해석 미확정)."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→TSD→PC",
+    "sequence": [
+     "TST",
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.9,
+     "basis": "위키 서술의 PC율",
+     "source": "https://harddrop.com/wiki/Honey_Cup",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "dpc-setups"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "tsd",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "TST 후 TSD로 이어지는 오프너. PC율은 약 90%이고 셋째 백 T가 일찍 오면 먼저 TSD를 낼 수 있다. 첫 백에서 O가 J, I, L보다 먼저 와야 한다. 위키에는 변형인 OJI Honey Cup도 있다.",
+    "strengths_ko": "표준 형태의 셋째 백 PC율 96%(T가 처음 두 피스면 100%).",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Honey_Cup",
+     "title": "Honey Cup (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires",
+      "pc_chance",
+      "sequence"
+     ],
+     "note": "위키: 구성과 확률 서술."
+    },
+    {
+     "url": "https://harddrop.com/wiki/OJI_Honey_Cup",
+     "title": "OJI Honey Cup (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "variants"
+     ],
+     "note": "변형 페이지."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "pelican-opener",
+   "names": [
+    "Pelican Opener"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "S",
+       "J",
+       "L",
+       "O"
+      ],
+      "order": [
+       [
+        "J",
+        "L"
+       ],
+       [
+        "J",
+        "O"
+       ]
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": "위키: S 시작이면 J가 L과 O보다 먼저일 때 항상 가능."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tst",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "Albatross와 비슷한 한 백 오프너. 플랫폼 TSD 뒤 보통 TST가 이어진다. S로 시작하고 J가 L, O보다 먼저 오면 항상 가능하다. 두 번째 백에서 TST를 마치면 셋째 백에서 TSD 후 PC 기회가 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Pelican_Opener",
+     "title": "Pelican Opener (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "requires",
+      "sequence"
+     ],
+     "note": "위키: Albatross 계열 설명."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "fast-dt",
+   "names": [
+    "Fast DT",
+    "ファーストDT"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tst"
+   ],
+   "text": {
+    "summary_ko": "Yuu가 만든 첫 백 TSD 기반 Double Triple 오프너. 같은 계열 중 첫 TSD 뒤 TST를 만들 확률이 73.33%로 높다. 첫 백은 Castle Top TKI와 같은 의존성이며 OL이 오른쪽으로 이동한 형태.",
+    "strengths_ko": "TSD 후 TST 구성 확률이 높다(73.33%).",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Fast_DT",
+     "title": "Fast DT (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "coverage"
+     ],
+     "note": "위키: 확률과 구성 설명."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "perfect-dt",
+   "names": [
+    "Perfect DT",
+    "パーフェクトDT"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST→PC",
+    "sequence": [
+     "TSD",
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tst",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "Yuu가 만든 TKI-3 유사 셋업. L을 S 위에 세로로 놓아 날개 모양이 되며 T를 낭비하지 않고 TSD 후 TST, 8줄째 PC까지 간다. 14줄 뒤 PC도 가능.",
+    "strengths_ko": "T를 낭비하지 않고 8줄째 PC까지 가능.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Perfect_DT",
+     "title": "Perfect DT (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "sequence",
+      "fumen"
+     ],
+     "note": "위키: 제작자, 구성, PC 시점."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sbsd",
+   "names": [
+    "SBSD",
+    "Super Beta Spin Double"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": null,
+    "note": "위키: 늦은 T를 전제로 첫 백 T를 홀드. 첫 백 요건은 MKO와 같음."
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TSD/STSD",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "Wertj가 만든 TSD 2회 또는 TSD 후 STSD로 이어지는 오프너. 첫 백 요건이 MKO와 같아 교체해 쓸 수 있고, 첫 백의 T를 홀드해 둘째 백으로 위층을 만든다.",
+    "strengths_ko": "MKO와 호환되는 첫 백.",
+    "weaknesses_ko": "둘째 백 변형이 까다롭다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/SBSD",
+     "title": "SBSD (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "origin",
+      "requires",
+      "sequence",
+      "fumen"
+     ],
+     "note": "위키: 제작자와 MKO 호환성."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "dt-cannon-2",
+   "names": [
+    "Double Triple Cannon 2",
+    "DT Cannon 2",
+    "DT2"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TST",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "c-spin"
+   ],
+   "prereqs": [
+    "dt-cannon"
+   ],
+   "tags": [
+    "tsd",
+    "tst",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "DT Cannon의 변형. TSD와 TST를 하나의 큰 노치가 아니라 서로 다른 노치에서 처리하며, TSD 노치는 오버행과 같은 쪽에 있다. 벽-오버행 변형이 권장 형태다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Double_Triple_Cannon_2",
+     "title": "Double Triple Cannon 2 (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "위키: 변형 개요."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "air-tsd",
+   "names": [
+    "Air TSD",
+    "Floating TSD",
+    "Sky TSD"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Air TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "albatross"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "한 백으로 공중에 뜬 T-Spin을 만드는 오프너 계열. 좋은 TSD 후속이 많고 성공률이 높다고 서술되며 Albatross가 이 방식으로 시작한다.",
+    "strengths_ko": "후속 선택지가 많고 성공률이 높다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Air_TSD",
+     "title": "Air TSD (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "위키: 개요와 외부 링크 목록."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "hajin-stacking",
+   "names": [
+    "Hajin Stacking"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [],
+    "verified": false,
+    "source": null
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "위키: J를 홀드(거울형 L)."
+   },
+   "coverage": {
+    "value": 0.365,
+    "kind": "published",
+    "basis": "첫 백 구성률 일반형 36.5%(거울 포함 65.6%).",
+    "source": "https://harddrop.com/wiki/Hajin_Stacking",
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST→PC",
+    "sequence": [
+     "TST",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 0.666,
+     "basis": "4줄 PC 확률",
+     "source": "https://harddrop.com/wiki/Hajin_Stacking",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "pc",
+    "hold_dependent"
+   ],
+   "text": {
+    "summary_ko": "TST 후 PC로 이어지는 오프너. 4줄 PC 기회도 높다. J를 홀드(거울형은 L)하고 첫 백 구성률은 거울 포함 65.6%, 일반형 36.5%. 4줄 PC 확률은 66.6%.",
+    "strengths_ko": "4줄 PC 가능성이 높다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://harddrop.com/wiki/Hajin_Stacking",
+     "title": "Hajin Stacking (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "coverage",
+      "pc_chance",
+      "requires",
+      "fumen"
+     ],
+     "note": "위키: 구성률과 PC 확률."
+    }
+   ],
+   "status": "partial",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "donation",
+   "names": [
+    "Donation",
+    "ドネイト"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@wgB8AeA8CeA8CeC8RpAeB8AeD8RpAeB8AeI8AeI8Ae?C8JeAgHfgQ4IeR4IeQ4hlAeywEeglBewwFegljeAAAwgB8A?ewhi0A8ywB8whAPQpg0B8wwBeA8CegWjeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/mid-game/donation",
+    "note": "four.lol Donation 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD 기부",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "kaidan",
+    "parapet"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "아래 열을 임시로 덮었다가 B2B를 유지하는 방법(예: TSD)으로 덮개를 열어 줄을 지우는 기법. 미노 배치 선택지가 늘고 아래 줄을 보존하며 T-Spin 모양을 만드는 데 필요한 미노가 줄지만 잘못 쓰면 스택이 나빠진다.",
+    "strengths_ko": "아래 줄을 보존하고 스택 배치를 유연하게 한다.",
+    "weaknesses_ko": "잘못 쓰면 스택이 나빠진다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/mid-game/donation",
+     "title": "Donation (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "strengths",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "기부 기법 개요와 하위 기법 소개."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "kaidan",
+   "names": [
+    "Kaidan",
+    "階段積み"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gE8Q4DeF8Q4CeG8Q4BeH8Q4KeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/kaidan",
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD 기부",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "donation"
+   ],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "가장자리가 계단처럼 보이는 TSD 기부 셋업. T-Spin 모양은 항상 S 또는 Z로 만든다. 스택 홀수/짝수(parity)를 고치는 데 유용하며 SZ prop의 한 갈래로 볼 수 있다.",
+    "strengths_ko": "parity 교정에 유용.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/kaidan",
+     "title": "Kaidan (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요, parity, SZ prop과의 관계."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "parapet",
+   "names": [
+    "Parapet",
+    "欄干"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@jgR4Beg0AeC8R4Ceg0G8Aeh0H8AeI8AeI8AeI8AeB8?JeAglugywHeww0eAAAvhAAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/parapet",
+    "note": "four.lol Parapet 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD/TSS 기부",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "donation"
+   ],
+   "tags": [
+    "tsd",
+    "tspin",
+    "quad"
+   ],
+   "text": {
+    "summary_ko": "J가 구멍을 덮는 모양이 난간 같아 붙은 이름의 기부 TSD/TSS 기법. 아래 줄을 보존해 곧바로 Tetris로 이어갈 수 있고, J가 없는 큐에서도 스택 대안이 된다.",
+    "strengths_ko": "아래 4줄을 보존해 Tetris로 바로 이어갈 수 있다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/parapet",
+     "title": "Parapet (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요와 예시."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "polymer-tspin",
+   "names": [
+    "Polymer T-Spins"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@zgA8zhEeR4HeA8R4GeB8BeI8AeF8JeAgligQ4GeBtR?4FewhRpg0EewhQLIeRLkeAAAqgBPIehWQeh0keAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/polymer-tspin",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD 변형",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "Iso-, Neo-, Fin-TSD 중 둘 이상으로 이루어진 T-Spin 셋업을 부르는 말. NTSD는 T를 2행 아래로 킥하며 부피가 커 정리가 어렵다. Iso-TSD는 T로 쉽게 만들 수 있다.",
+    "strengths_ko": null,
+    "weaknesses_ko": "NTSD는 정리가 어려워 대전에서 쓰기 힘들다고 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/polymer-tspin",
+     "title": "Polymer T-Spins (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "개요와 하위 유형."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "shachiku-train",
+   "names": [
+    "Shachiku Train",
+    "社畜トレイン"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@xgD8FeF8AeR4AeF8R4BeI8AeI8AeB8JeAgH5ghlIeg?lIeglfeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/shachiku-train",
+    "note": "four.lol 페이지의 4번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 2
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→TSD",
+    "sequence": [
+     "TSD",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "donation"
+   ],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "기부 TSD→TSD 기법. 2x4 빈 공간과 높이 2의 벽, S 또는 Z를 놓을 블록 하나가 있을 때 쓰며 S/Z 위에 L을 걸어 오버행을 만든다. 두 번째 오버행은 거의 항상 Z로 만든다(거울형은 S).",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/shachiku-train",
+     "title": "Shachiku Train (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "requires",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요와 요건."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "stmb-cave",
+   "names": [
+    "STMB Cave",
+    "STMBケイブ"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@ngQ4IeR4D8BtCeQ4E8BtAeG8CeG8CeG8CeB8JeAgH5?gywHewwpeAAAvhAAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/stmb",
+    "note": "four.lol STMB Cave 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.14285714285714285,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "공중 TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "fractal"
+   ],
+   "prereqs": [
+    "donation"
+   ],
+   "tags": [
+    "tsd",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "S 또는 Z를 3칸 폭 열 위에 걸어 공중 TSD를 만드는 기법. 같은 높이의 두 열 사이 3칸 빈 공간을 찾으면 된다. 기부라 아래 줄에 영향을 주지 않고 Fractal을 만드는 데도 쓰인다.",
+    "strengths_ko": "아래 줄에 영향이 없다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/stmb",
+     "title": "STMB Cave (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요와 구성법."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "triple-double",
+   "names": [
+    "Triple Double",
+    "TD"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@pgB8h0FeB8g0GeB8g0AehlG8BeglG8AeA8glH8AeE8?JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/triple-double",
+    "note": "four.lol 페이지의 4번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.14285714285714285,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": 12,
+    "kind": "TST→TSD",
+    "sequence": [
+     "TST",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": true,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "tsd",
+    "tspin",
+    "b2b"
+   ],
+   "text": {
+    "summary_ko": "TST→TSD를 내는 중반 셋업. B2B 상태에서 DT Cannon처럼 12줄을 보낸다고 서술된다. TST와 거의 같은 방식으로 만들며 아래에 특정 위치의 빈 열이 있다. 노치와 두 단 계단을 단서로 찾는다.",
+    "strengths_ko": "B2B 상태에서 큰 공격.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/triple-double",
+     "title": "Triple Double (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "output",
+      "fumen"
+     ],
+     "note": "개요, 만드는 법, 노치와 계단 패턴."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "tst-setups",
+   "names": [
+    "T-Spin Triple",
+    "TST setups"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@zgA8ilFeA8glHeC8AeI8BeH8AeF8JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/tspin-triple",
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TST",
+    "sequence": [
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [
+    "triple-double"
+   ],
+   "prereqs": [],
+   "tags": [
+    "tst",
+    "tspin"
+   ],
+   "text": {
+    "summary_ko": "중반에 TST를 만드는 4가지 방법을 정리한 문서. 노치와 두 단 계단이 대표적이며 L/J 외의 조합이 스택을 더 깔끔하게 만들 때도 있다. 노치를 보면 반사적으로 TST를 만들지 말고 STMB Cave 등도 비교하라는 조언.",
+    "strengths_ko": null,
+    "weaknesses_ko": "Double TST는 스파이크용이지만 중반에 만들기에는 위험하다고 서술.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/tspin-triple",
+     "title": "T-Spin Triple (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "TST 셋업과 만드는 법."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "yoshihiro-sd",
+   "names": [
+    "Yoshihiro SD",
+    "よしひろ積み"
+   ],
+   "name_ko": null,
+   "category": "midgame",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@CgB8GeC8hlDeE8glCeF8glAeI8AeI8AeI8AeI8AeI8?AeI8AeD8JeAgHQgwwIexwHewwJfAAAvhAAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/yoshihiro",
+    "note": "four.lol 페이지의 6번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSM→TSD",
+    "sequence": [
+     "TSM",
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "tspin",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "TSM→TSD 기법. Tetris DS 시절 TSM이 TSS로 쳐질 때 만들어졌고 지금은 T가 많이 올 때 쓸 곳이 없으면 활용한다. J/L 모양을 찾으면 쉽고 공중에서 만드는 Air Yoshihiro도 있다. TSS→TSM으로 B2B를 잇는 Purple Rain도 소개.",
+    "strengths_ko": "T가 많을 때 활용처가 된다.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/methods/yoshihiro",
+     "title": "Yoshihiro SD (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "sequence",
+      "fumen"
+     ],
+     "note": "개요, 변형(Air Yoshihiro, Purple Rain)."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "sakanas-tsd-pc",
+   "names": [
+    "Sakana's TSD→PC"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@pgRpzhDeRpilEeBtglQ4BtDeglBtR4BtCeglywQ4i0?Rphlwwzhg0RpJeAgHpgRpzhDeRpilEeyhywDeQawhilg0Q4?CegWwhQpgWBeR4RpAegWwhhHxSQ4RpJeAgHpgRpzhDeRpil?Eeyhhlg0DeQawhglxhR4CegWAeglSaQ4i0AegWBewhQLgHx?hg0JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/sakanas-tsd-pc",
+    "note": "four.lol Sakana TSD→PC 페이지 첫 fumen",
+    "page_count": 3
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD→PC",
+    "sequence": [
+     "TSD",
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 1.0,
+     "basis": "출처가 모든 패턴을 100%로 서술",
+     "source": "https://four.lol/perfect-clears/sakanas-tsd-pc",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "tki"
+   ],
+   "tags": [
+    "tsd",
+    "pc",
+    "beginner_warning"
+   ],
+   "text": {
+    "summary_ko": "Sakana가 찾은 시작 TSD 뒤 PC 패턴 모음. 모든 패턴이 TSD 이후 PC 확률 100%이며 첫 TSD부터 네 번째 TSD까지 TKI 이후 따라올 TSD별로 정리돼 있다.",
+    "strengths_ko": "TSD 이후 PC 확률 100%.",
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/perfect-clears/sakanas-tsd-pc",
+     "title": "Sakana's TSD → PC (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "names",
+      "pc_chance",
+      "warnings"
+     ],
+     "note": "개요와 TSD 단계별 패턴. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/perfect-clears/sakanas-tsd-pc"
+    }
+   ]
+  },
+  {
+   "id": "ilsz-pc",
+   "names": [
+    "ILSZ"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gwhilFewhglAtGewhBtR4EewhAtR4PeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/ILSZ",
+    "note": "four.lol ILSZ 페이지 첫 fumen",
+    "page_count": 1
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.16666666666666666,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 5,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Perfect Clear",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": {
+     "value": 1.0,
+     "basis": "출처의 \"100% 1st PC 패턴\"",
+     "source": "https://four.lol/perfect-clears/ILSZ",
+     "verified": false
+    }
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "첫 PC 100% 패턴이지만 매우 풀기 어렵다(22개 minimal 해법). 초보자는 PCO나 Grace System을 권한다. ILOSZ에서 O를 가장 오른쪽에 놓으면 92.26%, 둘째 백 앞 3피스 안에 O가 있으면 100%.",
+    "strengths_ko": "1st PC 100% 패턴.",
+    "weaknesses_ko": "풀기 매우 어렵다.",
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/perfect-clears/ILSZ",
+     "title": "ILSZ (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "pc_chance",
+      "weaknesses",
+      "fumen"
+     ],
+     "note": "개요와 하위 패턴 확률."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "풀기가 매우 어렵고 초보자는 PCO나 Grace System을 권한다고 서술.",
+    "source": "https://four.lol/perfect-clears/ILSZ"
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "pc-2nd",
+   "names": [
+    "2nd PC patterns"
+   ],
+   "name_ko": null,
+   "category": "pc",
+   "phase": {
+    "bag": 0,
+    "stage": "mid"
+   },
+   "fumen": {
+    "pages": [
+     "v115@GhwwDeg0CexwDei0BtwwDezhBtJeAgHGhAPDeQaCew?hAPDeRawhQpglAPDeAth0wwglwSJeAAALhwSIewSAehWFew?SQLgWMeAAAPhQaFeRaAeQaGeQagWQaKeAAAGhQpDeQpCeQa?QpDeQpwhQpglQawhDeQpwwQpgWwSwhJeAAA"
+    ],
+    "verified": true,
+    "source": "https://four.lol/perfect-clears/2nd",
+    "note": "four.lol 2nd PC 페이지 첫 fumen",
+    "page_count": 5
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": null,
+    "note": null
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": 0.12380952380952381,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 5,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "Perfect Clear",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [
+    "pco"
+   ],
+   "tags": [
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "첫 PC(PCO나 Grace System 가정) 뒤 두 번째 PC를 만드는 패턴 모음. 시작 피스 조합별로 99.76%, 97.14%, 100% 등 확률이 정리돼 있다. MKO 일부 PC 해법은 이 2nd PC 패턴과 연결된다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://four.lol/perfect-clears/2nd",
+     "title": "2nd PC Patterns (four.lol)",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "names",
+      "pc_chance",
+      "fumen"
+     ],
+     "note": "두 번째 PC 패턴 개요."
+    }
+   ],
+   "status": "verified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  }
+ ],
+ "tier_recommendations": {
+  "C": [
+   "6-3 Stacking",
+   "Downstacking"
+  ],
+  "B": [
+   "6-3 Stacking",
+   "TKI",
+   "4-wide"
+  ],
+  "B+": [
+   "TKI",
+   "4-wide",
+   "PCO"
+  ],
+  "A": [
+   "TKI",
+   "STSD",
+   "DT Cannon"
+  ],
+  "A+": [
+   "TKI",
+   "DT Cannon",
+   "STSD",
+   "PCO"
+  ],
+  "S": [
+   "TKI",
+   "DT Cannon",
+   "Hachispin",
+   "STSD",
+   "LST Stacking"
+  ],
+  "S+": [
+   "TKI",
+   "DT Cannon",
+   "PCO",
+   "Hachispin",
+   "STSD",
+   "Imperial Cross"
+  ],
+  "SS": [
+   "TKI",
+   "DT Cannon",
+   "Hachispin",
+   "Albatross",
+   "LST Stacking",
+   "C-Spin"
+  ],
+  "U": [
+   "TKI",
+   "DT Cannon",
+   "Albatross",
+   "Hachispin",
+   "LST Stacking",
+   "Fractal"
+  ],
+  "X": [
+   "Albatross",
+   "TKI",
+   "DT Cannon",
+   "Hachispin",
+   "LST Stacking",
+   "Fractal"
+  ],
+  "X+": [
+   "Albatross",
+   "Hachispin",
+   "LST Stacking",
+   "Fractal",
+   "TKI",
+   "DT Cannon"
+  ]
+ },
+ "candidates": []
+}

@@ -1,0 +1,608 @@
+{
+ "schema": "parity_fixture/1",
+ "suite": "qa_rules_attack",
+ "cases": [
+  {
+   "id": "plain-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 1,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "plain-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 2,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 1
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "plain-3",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 3,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 2
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "plain-4",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-full-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 1,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 2
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-full-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-full-3",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 3,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-mini-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 1,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-mini-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 2,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 1
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-full-0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 0,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "t-mini-0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 0,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "b2b-minus1-no-bonus",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] b2b -1 보너스 없음",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "b2b-1-bonus",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 b2b==1 보너스 +1",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 0,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tst-b2b",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TST 6 + b2b 1",
+   "in": {
+    "lines": 3,
+    "spin": "full",
+    "piece": "T",
+    "b2b": 0,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 7
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  },
+  {
+   "id": "tsd-combo-pre0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 combo 1: 4*1.25 (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": 0,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "tsd-combo-pre1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 combo 2: 4*1.5 (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": 1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 2회째(락 후 b2b=1) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 0,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak3",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 3회째(락 후 b2b=2) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak4",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 4회째(락 후 b2b=3) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 2,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak8",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 8회째(락 후 b2b=7) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 6,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak9",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 9회째(락 후 b2b=8) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 7,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 7
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak24",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 24회째(락 후 b2b=23) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 22,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 7
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "b2b-chaining-quad-streak25",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[doc] Quad(4) + chaining 추가 줄: 연속 25회째(락 후 b2b=24) (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 23,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_chaining": true,
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 8
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "pc-single-explicit-5",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] pc 보너스는 옵션 pc.garbage(여기선 5) 로 가산",
+   "in": {
+    "lines": 1,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": true,
+    "rules": {
+     "b2b_charging": null,
+     "pc_garbage": 5
+    }
+   },
+   "out": {
+    "attack": 5
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
+  }
+ ]
+}

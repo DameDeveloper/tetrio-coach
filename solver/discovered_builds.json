@@ -1,0 +1,695 @@
+{
+ "schema": "builds/1",
+ "generator": {
+  "tool": "solver.discover",
+  "version": "d1",
+  "max_nodes": 400000
+ },
+ "note": "unreviewed candidates; verified:false means computed by solver, not that the build is good play",
+ "stats": {
+  "stacks": 386,
+  "tsd_stacks": 122,
+  "dup_existing": 4,
+  "dup_self": 68,
+  "truncated": false,
+  "nodes": 1637,
+  "candidates": 50,
+  "search_s": 0.9,
+  "finalize_s": 12.3,
+  "rejected": 0,
+  "scored_ge_min": 38,
+  "existing_builds": 68
+ },
+ "builds": [
+  {
+   "id": "disc-67c5ff4b",
+   "names": [
+    "Discovered 67c5ff4b"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@Chi0BeglBeBtAeQ4g0BeglCeBtR4RphlAezhQ4RpJe?AgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "도해의 피스들(T 제외)이 모두 필요. 마무리 T는 요구하지 않음"
+   },
+   "coverage": {
+    "value": 0.6333333333333334,
+    "kind": "computed",
+    "basis": "solver.coverage exact_dp mirror_union, hold 1, full preview, slack 0, fumen page 0 pieces only",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.6333333333333334,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    },
+    "report": {
+     "method": "exact_dp",
+     "k": 6,
+     "values": {
+      "standard": 0.4333333333333333,
+      "mirror_union": 0.6333333333333334,
+      "mirror_union_harddrop_only": 0.26111111111111107,
+      "mirror_union_no_hold": 0.06428571428571428,
+      "first_bag_skip": 0.4333333333333333,
+      "first_bag_skip_mirror_union": 0.6333333333333334
+     },
+     "cross_check": {
+      "enumerated": 0.6333333333333334,
+      "matches_dp": true,
+      "enumerated_ok": 3192,
+      "of": 5040
+     },
+     "caveats": []
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TSD을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-7c34ce98",
+   "names": [
+    "Discovered 7c34ce98"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@Ehi0BeglBeBtAeQ4g0RpglCeBtR4RphlAezhQ4JeAg?WPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "도해의 피스들(T 제외)이 모두 필요. 마무리 T는 요구하지 않음"
+   },
+   "coverage": {
+    "value": 0.6333333333333334,
+    "kind": "computed",
+    "basis": "solver.coverage exact_dp mirror_union, hold 1, full preview, slack 0, fumen page 0 pieces only",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.6333333333333334,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    },
+    "report": {
+     "method": "exact_dp",
+     "k": 6,
+     "values": {
+      "standard": 0.4333333333333333,
+      "mirror_union": 0.6333333333333334,
+      "mirror_union_harddrop_only": 0.26111111111111107,
+      "mirror_union_no_hold": 0.06428571428571428,
+      "first_bag_skip": 0.4333333333333333,
+      "first_bag_skip_mirror_union": 0.6333333333333334
+     },
+     "cross_check": {
+      "enumerated": 0.6333333333333334,
+      "matches_dp": true,
+      "enumerated_ok": 3192,
+      "of": 5040
+     },
+     "caveats": []
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TSD을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-4e199efe",
+   "names": [
+    "Discovered 4e199efe"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@AhQ4AeBtCeglBeR4AeBtBeglCeQ4i0RphlAezhg0Rp?JeAgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "도해의 피스들(T 제외)이 모두 필요. 마무리 T는 요구하지 않음"
+   },
+   "coverage": {
+    "value": 0.5722222222222223,
+    "kind": "computed",
+    "basis": "solver.coverage exact_dp mirror_union, hold 1, full preview, slack 0, fumen page 0 pieces only",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.5722222222222223,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    },
+    "report": {
+     "method": "exact_dp",
+     "k": 6,
+     "values": {
+      "standard": 0.43333333333333324,
+      "mirror_union": 0.5722222222222223,
+      "mirror_union_harddrop_only": 0.36111111111111116,
+      "mirror_union_no_hold": 0.05238095238095238,
+      "first_bag_skip": 0.43333333333333324,
+      "first_bag_skip_mirror_union": 0.5722222222222223
+     },
+     "cross_check": {
+      "enumerated": 0.5722222222222223,
+      "matches_dp": true,
+      "enumerated_ok": 2884,
+      "of": 5040
+     },
+     "caveats": []
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TSD을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-fdfcc2dd",
+   "names": [
+    "Discovered fdfcc2dd"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@Ehi0glBeBtAeQ4Beg0glCeBtR4RphlAezhQ4RpJeAg?WPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "도해의 피스들(T 제외)이 모두 필요. 마무리 T는 요구하지 않음"
+   },
+   "coverage": {
+    "value": 0.5412698412698412,
+    "kind": "computed",
+    "basis": "solver.coverage exact_dp mirror_union, hold 1, full preview, slack 0, fumen page 0 pieces only",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.5412698412698412,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    },
+    "report": {
+     "method": "exact_dp",
+     "k": 6,
+     "values": {
+      "standard": 0.43333333333333324,
+      "mirror_union": 0.5412698412698412,
+      "mirror_union_harddrop_only": 0.3,
+      "mirror_union_no_hold": 0.05555555555555556,
+      "first_bag_skip": 0.43333333333333324,
+      "first_bag_skip_mirror_union": 0.5412698412698412
+     },
+     "cross_check": {
+      "enumerated": 0.5412698412698412,
+      "matches_dp": true,
+      "enumerated_ok": 2728,
+      "of": 5040
+     },
+     "caveats": []
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TSD을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-d394335d",
+   "names": [
+    "Discovered d394335d"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@Dhi0AeglBeBtAeQ4Aeg0AeglCeBtR4RphlAezhQ4Rp?JeAgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "도해의 피스들(T 제외)이 모두 필요. 마무리 T는 요구하지 않음"
+   },
+   "coverage": {
+    "value": 0.5277777777777778,
+    "kind": "computed",
+    "basis": "solver.coverage exact_dp mirror_union, hold 1, full preview, slack 0, fumen page 0 pieces only",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.5277777777777778,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    },
+    "report": {
+     "method": "exact_dp",
+     "k": 6,
+     "values": {
+      "standard": 0.3611111111111111,
+      "mirror_union": 0.5277777777777778,
+      "mirror_union_harddrop_only": 0.3,
+      "mirror_union_no_hold": 0.05158730158730159,
+      "first_bag_skip": 0.3611111111111111,
+      "first_bag_skip_mirror_union": 0.5277777777777778
+     },
+     "cross_check": {
+      "enumerated": 0.5277777777777778,
+      "matches_dp": true,
+      "enumerated_ok": 2660,
+      "of": 5040
+     },
+     "caveats": []
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "TSD",
+    "sequence": [
+     "TSD"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "tsd"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TSD을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  }
+ ]
+}

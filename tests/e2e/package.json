@@ -1,0 +1,9 @@
+{
+  "name": "tetrio-coach-e2e",
+  "private": true,
+  "description": "Build Lab 헤드리스 브라우저 테스트 (개발 전용, 런타임 의존성 아님). P2부터 run_e2e.mjs 추가.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

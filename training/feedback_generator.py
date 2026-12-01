@@ -211,6 +211,11 @@ def _estimate_tier(p: PlayerProfile) -> str:
     return best_tier
 
 
+def estimate_tier(profile: PlayerProfile) -> str:
+    """공개 래퍼: PPS/APM/VS 최근접 중심 기준 추정 티어('C'~'X+')."""
+    return _estimate_tier(profile)
+
+
 def _section_training_plan(top_weaknesses: list[WeaknessReport], p: PlayerProfile) -> str:
     lines = ['[맞춤 훈련 플랜]']
 

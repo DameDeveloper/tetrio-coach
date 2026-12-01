@@ -1053,6 +1053,10 @@ class TetrioCoachAppModern(tk.Tk):
         self.btn_report.pack(fill='x', padx=16, pady=(0, 8))
         self.btn_report.config(state='disabled')
 
+        # Build Lab: 로컬 웹앱(비교 재생/연습/빌드 추천)을 서버로 띄워 브라우저로 연다
+        self.btn_lab = _btn(sidebar, t('lab.btn_open'), self._open_lab, secondary=True)
+        self.btn_lab.pack(fill='x', padx=16, pady=(0, 8))
+
         log_frame = tk.Frame(sidebar, bg=C['panel'])
         log_frame.pack(fill='x', padx=16)
         self._step_labels = {}
@@ -1188,6 +1192,7 @@ class TetrioCoachAppModern(tk.Tk):
         )
         if not records:
             raise ValueError(t('err.no_data.body'))
+        self._lab_records = records  # Build Lab 비교 분석용 원본 (lab_bridge 가 임시 파일로 저장)
 
         self._set_step('parse', t('status.parsing_api'), C['yellow'])
         all_rounds, match_summaries, errors = [], [], []
@@ -1254,6 +1259,7 @@ class TetrioCoachAppModern(tk.Tk):
                 return
 
             agg = compute_aggregates_v2(my_rounds)
+            self._remember_for_lab(agg, username, source)
             filenames_raw = ', '.join(sorted({r.get('match_label') or r.get('source_file') for r in my_rounds if r.get('match_label') or r.get('source_file')}))
             filenames = _summarize_source_label(filenames_raw)
             self._set_step('parse', t('status.done_rounds', count=len(my_rounds)), C['green'])
@@ -1326,6 +1332,26 @@ class TetrioCoachAppModern(tk.Tk):
         self.txt_roadmap.insert("end", text)
         self.txt_roadmap.config(state="disabled")
         self.nb.select(self.tab_roadmap)
+
+    def _remember_for_lab(self, agg: dict, username: str, source: str):
+        # 분석 스레드에서 호출. Build Lab 연동 실패가 분석 흐름을 막지 않게 모든 예외를 삼킨다.
+        try:
+            import lab_bridge
+            lab_bridge.remember(
+                agg, username,
+                local_files=list(self._files) if source == 'local' else None,
+                online_records=getattr(self, '_lab_records', None) if source == 'online' else None,
+            )
+        except Exception:
+            pass
+
+    def _open_lab(self):
+        # GUI 스레드: 서버 기동/브라우저 열기만 하고(빠름), 무거운 비교 분석은 lab_bridge 의 daemon 스레드에서 돈다.
+        try:
+            import lab_bridge
+            lab_bridge.open_lab(get_language(), _open_url)
+        except Exception as e:
+            messagebox.showerror(t('lab.err.open_failed.title'), t('lab.err.open_failed.body', error=str(e)))
 
     def _open_profile(self):
         username_raw = self.var_user.get().strip()

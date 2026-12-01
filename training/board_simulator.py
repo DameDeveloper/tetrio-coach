@@ -1,328 +1,62 @@
 """
-Phase 2: ttrm 리플레이 → 보드 상태 시뮬레이터 (DAS/ARR 지원)
+ttrm 리플레이 -> 배치 시뮬레이터 (호환 레이어).
 
-ttrm 파일의 keydown/keyup 이벤트 + DAS/ARR 핸들링을 정확히 재현하여
-매 배치마다의 10x40 보드 상태를 출력한다.
+실제 로직은 core/ 패키지(규칙 엔진 + 리플레이 추출)로 이전되었다. 이 모듈은 기존 공개 함수
+`simulate_round`, `simulate_ttrm`, `extract_features`와 CLI만 유지한다.
 
-좌표계: TETR.IO와 동일 — y=0이 상단, y=39가 바닥.
+기존 대비 의도된 동작 변경 (core 기준):
+  * T-Spin 판정: 마지막 동작이 회전 + 3코너 + Mini/Fin/TST 규칙. `tspin`은 spin != none (Mini 포함, 클리어 없는 스핀 포함).
+  * SRS+ 킥/180도 킥/I 킥, 락 딜레이, 중력, 가비지 큐(상쇄/탱크), 공격량 계산, 시드->큐(Park-Miller 7-bag)가 core 기준.
+  * 반환 dict의 `x, y, r`은 core 회전 상태 기준의 외곽 박스 좌상단(y-down 40행)이며 기존 표와 다르다. `piece`는 소문자.
+  * 기존 `Board` 클래스는 삭제됨(외부 사용처 없음).
+상태: 프레임 층은 실제 리플레이로 검증되지 않음(UNVERIFIED).
 """
 
 import json
+import sys
 from pathlib import Path
 
-PIECES = {
-    'i': {0:[(0,1),(1,1),(2,1),(3,1)], 1:[(2,0),(2,1),(2,2),(2,3)], 2:[(0,2),(1,2),(2,2),(3,2)], 3:[(1,0),(1,1),(1,2),(1,3)]},
-    'o': {0:[(0,0),(1,0),(0,1),(1,1)], 1:[(0,0),(1,0),(0,1),(1,1)], 2:[(0,0),(1,0),(0,1),(1,1)], 3:[(0,0),(1,0),(0,1),(1,1)]},
-    't': {0:[(0,0),(1,0),(2,0),(1,1)], 1:[(1,0),(1,1),(2,1),(1,2)], 2:[(1,0),(0,1),(1,1),(2,1)], 3:[(1,0),(0,1),(1,1),(1,2)]},
-    's': {0:[(1,0),(2,0),(0,1),(1,1)], 1:[(1,0),(1,1),(2,1),(2,2)], 2:[(1,1),(2,1),(0,2),(1,2)], 3:[(0,0),(0,1),(1,1),(1,2)]},
-    'z': {0:[(0,0),(1,0),(1,1),(2,1)], 1:[(2,0),(1,1),(2,1),(1,2)], 2:[(0,1),(1,1),(1,2),(2,2)], 3:[(1,0),(0,1),(1,1),(0,2)]},
-    'l': {0:[(0,0),(1,0),(2,0),(0,1)], 1:[(1,0),(2,0),(2,1),(2,2)], 2:[(2,1),(0,2),(1,2),(2,2)], 3:[(0,0),(0,1),(0,2),(1,2)]},
-    'j': {0:[(0,0),(1,0),(2,0),(2,1)], 1:[(2,0),(2,1),(1,2),(2,2)], 2:[(0,1),(0,2),(1,2),(2,2)], 3:[(0,0),(1,0),(0,1),(0,2)]},
-}
-KICK_NORMAL = {
-    (0,1):[(0,0),(-1,0),(-1,-1),(0,2),(-1,2)], (1,0):[(0,0),(1,0),(1,1),(0,-2),(1,-2)],
-    (1,2):[(0,0),(1,0),(1,-1),(0,2),(1,2)], (2,1):[(0,0),(-1,0),(-1,1),(0,-2),(-1,-2)],
-    (2,3):[(0,0),(1,0),(1,-1),(0,2),(1,2)], (3,2):[(0,0),(-1,0),(-1,1),(0,-2),(-1,-2)],
-    (3,0):[(0,0),(-1,0),(-1,-1),(0,2),(-1,2)], (0,3):[(0,0),(1,0),(1,1),(0,-2),(1,-2)],
-}
-KICK_I = {
-    (0,1):[(0,0),(-2,0),(1,0),(-2,1),(1,-2)], (1,0):[(0,0),(2,0),(-1,0),(2,-1),(-1,2)],
-    (1,2):[(0,0),(-1,0),(2,0),(-1,-2),(2,1)], (2,1):[(0,0),(1,0),(-2,0),(1,2),(-2,-1)],
-    (2,3):[(0,0),(2,0),(-1,0),(2,-1),(-1,2)], (3,2):[(0,0),(-2,0),(1,0),(-2,1),(1,-2)],
-    (3,0):[(0,0),(1,0),(-2,0),(1,2),(-2,-1)], (0,3):[(0,0),(-1,0),(2,0),(-1,-2),(2,1)],
-}
-WIDTH, HEIGHT = 10, 40
-SPAWN = {'i':(3,0),'o':(4,0),'t':(3,0),'s':(3,0),'z':(3,0),'l':(3,0),'j':(3,0)}
+if __package__ in (None, ""):  # `python training/board_simulator.py file.ttrm`
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core.board import Board as _Board  # noqa: E402
+from core.pieces import HEIGHT  # noqa: E402
+from core.replay import extract_rounds  # noqa: E402
 
 
-def _cells(piece: str, r: int) -> list[tuple[int,int]]:
-    return PIECES[piece][r % 4]
-
-
-class Board:
-    def __init__(self):
-        self.grid = [[None]*WIDTH for _ in range(HEIGHT)]
-        self.combo = -1
-        self.b2b = -1
-
-    def occupied(self, x: int, y: int) -> bool:
-        if x < 0 or x >= WIDTH or y >= HEIGHT: return True
-        if y < 0: return False
-        return self.grid[y][x] is not None
-
-    def fits(self, pc: str, x: int, y: int, r: int) -> bool:
-        return all(not self.occupied(x+dx, y+dy) for dx,dy in _cells(pc, r))
-
-    def place(self, pc: str, x: int, y: int, r: int) -> dict:
-        for dx, dy in _cells(pc, r):
-            bx, by = x+dx, y+dy
-            if 0 <= bx < WIDTH and 0 <= by < HEIGHT:
-                self.grid[by][bx] = pc
-        cleared = self._clear()
-        tspin = self._tspin_check(pc, x, y, r)
-        if cleared > 0:
-            self.combo += 1
-            if tspin or cleared >= 4: self.b2b += 1
-            else: self.b2b = -1
-        else:
-            self.combo = -1
-        ac = all(self.grid[HEIGHT-1][c] is None for c in range(WIDTH))
-        return {'lines': cleared, 'tspin': tspin, 'combo': max(self.combo,0), 'b2b': max(self.b2b,0), 'allclear': ac}
-
-    def _clear(self) -> int:
-        new = [r for r in self.grid if not all(c is not None for c in r)]
-        n = HEIGHT - len(new)
-        self.grid = [[None]*WIDTH for _ in range(n)] + new
-        return n
-
-    def _tspin_check(self, pc, x, y, r) -> bool:
-        if pc != 't': return False
-        cx, cy = x+1, y+1
-        return sum(1 for cx2,cy2 in [(cx-1,cy-1),(cx+1,cy-1),(cx-1,cy+1),(cx+1,cy+1)] if self.occupied(cx2,cy2)) >= 3
-
-    def add_garbage(self, lines: int, hole_x: int):
-        self.grid = self.grid[lines:] + [[(None if c==hole_x else 'g') for c in range(WIDTH)] for _ in range(lines)]
-
-    def height_map(self) -> list[int]:
-        h = []
-        for x in range(WIDTH):
-            for y in range(HEIGHT):
-                if self.grid[y][x] is not None:
-                    h.append(HEIGHT-y); break
-            else:
-                h.append(0)
-        return h
-
-    def hole_count(self) -> int:
-        holes = 0
-        for x in range(WIDTH):
-            found = False
-            for y in range(HEIGHT):
-                if self.grid[y][x] is not None: found = True
-                elif found: holes += 1
-        return holes
-
-    def snapshot(self) -> list[list[str|None]]:
-        top = HEIGHT
-        for y in range(HEIGHT):
-            if any(self.grid[y][x] is not None for x in range(WIDTH)):
-                top = y; break
-        return [r[:] for r in self.grid[max(0,top-2):]]
-
-    def bumpiness(self) -> int:
-        hm = self.height_map()
-        return sum(abs(hm[i]-hm[i+1]) for i in range(len(hm)-1))
-
-    def aggregate_height(self) -> int:
-        return sum(self.height_map())
-
-
-def _kick(board, pc, x, y, rf, rt):
-    table = KICK_I if pc == 'i' else KICK_NORMAL
-    for dx,dy in table.get((rf,rt),[(0,0)]):
-        if board.fits(pc, x+dx, y+dy, rt): return (x+dx, y+dy, rt)
-    return None
-
-
-def _rng(seed):
-    t = seed % (2**32)
-    while True:
-        t = (t + 0x6D2B79F5) % (2**32)
-        r = t; r = ((r^(r>>15))*(r|1))%(2**32); r = (r^((r^(r>>7))*(r|61)))%(2**32); r = (r^(r>>14))%(2**32)
-        yield r / (2**32)
-
-
-def _gen_bag(rng):
-    b = list('itoszlj')
-    for i in range(len(b)-1, 0, -1):
-        j = int(next(rng)*(i+1)); b[i],b[j] = b[j],b[i]
-    return b
+def _legacy(i: int, p: dict) -> dict:
+    xs = [c[0] for c in p["cells"]]
+    ys = [c[1] for c in p["cells"]]
+    b = _Board(p["rows_after"])
+    heights = p["heights"]
+    return {
+        'i': i, 'frame': p["frame"], 'piece': p["piece"].lower(),
+        'x': min(xs), 'y': HEIGHT - 1 - max(ys), 'r': p["r"],
+        'hold': (p["hold_piece"] or '').lower() or None,
+        'lines': p["lines"], 'tspin': p["spin"] != 'none',
+        'combo': max(p["combo"], 0), 'b2b': max(p["b2b"], 0), 'allclear': p["pc"],
+        'heights': heights, 'holes': p["holes"],
+        'bumpiness': sum(abs(heights[k] - heights[k + 1]) for k in range(len(heights) - 1)),
+        'queue': [q.lower() for q in p["next"]],
+    }
 
 
 def simulate_round(events: list[dict], seed: int) -> list[dict]:
-    board = Board()
-    placements = []
-    rng = _rng(seed)
-    cur = None
-    cx = cy = cr = 0
-    hold = None
-    hold_locked = False
-    bag: list[str] = []
-    last_kick_used = False
-
-    # DAS/ARR state
-    arr = 0.5
-    das = 6.5
-    left_held = False
-    right_held = False
-    left_das_timer = 0.0
-    right_das_timer = 0.0
-    last_frame = 0
-
-    def _refill():
-        while len(bag) < 14:
-            bag.extend(_gen_bag(rng))
-
-    def _spawn(pc):
-        nonlocal cx, cy, cr, last_kick_used
-        sx, sy = SPAWN.get(pc, (3,0))
-        cx, cy, cr = sx, sy, 0
-        last_kick_used = False
-
-    def _move_left():
-        nonlocal cx
-        if board.fits(cur, cx-1, cy, cr): cx -= 1
-
-    def _move_right():
-        nonlocal cx
-        if board.fits(cur, cx+1, cy, cr): cx += 1
-
-    def _process_das(frame):
-        nonlocal left_das_timer, right_das_timer
-        if cur is None: return
-        elapsed = frame - last_frame
-        if elapsed <= 0: return
-
-        if left_held and not right_held:
-            left_das_timer += elapsed
-            if left_das_timer >= das:
-                if arr <= 0 or arr < 1:
-                    while board.fits(cur, cx-1, cy, cr):
-                        _move_left()
-                else:
-                    moves = int((left_das_timer - das) / arr)
-                    for _ in range(moves):
-                        _move_left()
-        elif right_held and not left_held:
-            right_das_timer += elapsed
-            if right_das_timer >= das:
-                if arr <= 0 or arr < 1:
-                    while board.fits(cur, cx+1, cy, cr):
-                        _move_right()
-                else:
-                    moves = int((right_das_timer - das) / arr)
-                    for _ in range(moves):
-                        _move_right()
-
-    for ev in events:
-        t = ev.get('type', '')
-
-        if t == 'full':
-            game = ev['data'].get('game', {})
-            f = game.get('falling', {})
-            cur = f.get('type')
-            cx, cy, cr = f.get('x',0), f.get('y',0), f.get('r',0)
-            bag.clear()
-            bag.extend(game.get('bag', []))
-            _refill()
-            h = game.get('hold', {})
-            if isinstance(h, dict):
-                hold, hold_locked = h.get('piece'), h.get('locked', False)
-            hdl = game.get('handling', {})
-            if isinstance(hdl, dict):
-                arr = hdl.get('arr', 0.5)
-                das = hdl.get('das', 6.5)
-            continue
-
-        if t == 'ige':
-            ige = ev.get('data',{}).get('data',{})
-            if ige.get('type') == 'garbage':
-                amt = ige.get('amt',0) or ige.get('lines',0)
-                if amt > 0: board.add_garbage(amt, ige.get('x',0))
-            continue
-
-        if t not in ('keydown', 'keyup') or cur is None:
-            continue
-
-        frame = ev.get('frame', 0)
-        subframe = ev.get('data',{}).get('subframe', 0)
-        eff_frame = frame + subframe
-
-        _process_das(eff_frame)
-        last_frame = eff_frame
-
-        if t == 'keyup':
-            key = ev.get('data',{}).get('key','')
-            if key == 'moveLeft': left_held = False; left_das_timer = 0
-            elif key == 'moveRight': right_held = False; right_das_timer = 0
-            continue
-
-        key = ev.get('data',{}).get('key','')
-
-        if key == 'moveLeft':
-            left_held = True
-            left_das_timer = 0
-            _move_left()
-        elif key == 'moveRight':
-            right_held = True
-            right_das_timer = 0
-            _move_right()
-        elif key == 'rotateCW':
-            k = _kick(board, cur, cx, cy, cr, (cr+1)%4)
-            if k:
-                cx, cy, cr = k
-                last_kick_used = (k[0] != cx or k[1] != cy)
-        elif key == 'rotateCCW':
-            k = _kick(board, cur, cx, cy, cr, (cr+3)%4)
-            if k:
-                cx, cy, cr = k
-                last_kick_used = (k[0] != cx or k[1] != cy)
-        elif key == 'rotate180':
-            nr = (cr+2)%4
-            if board.fits(cur, cx, cy, nr): cr = nr
-        elif key == 'softDrop':
-            while board.fits(cur, cx, cy+1, cr): cy += 1
-        elif key == 'hardDrop':
-            while board.fits(cur, cx, cy+1, cr): cy += 1
-            res = board.place(cur, cx, cy, cr)
-            placements.append({
-                'i': len(placements), 'frame': frame,
-                'piece': cur, 'x': cx, 'y': cy, 'r': cr,
-                'hold': hold,
-                'lines': res['lines'], 'tspin': res['tspin'],
-                'combo': res['combo'], 'b2b': res['b2b'], 'allclear': res['allclear'],
-                'heights': board.height_map(), 'holes': board.hole_count(),
-                'bumpiness': board.bumpiness(),
-                'queue': bag[:5],
-            })
-            _refill()
-            cur = bag.pop(0)
-            _spawn(cur)
-            hold_locked = False
-            left_held = right_held = False
-            left_das_timer = right_das_timer = 0
-        elif key == 'hold':
-            if not hold_locked:
-                if hold is None:
-                    hold = cur; _refill(); cur = bag.pop(0)
-                else:
-                    hold, cur = cur, hold
-                _spawn(cur)
-                hold_locked = True
-                left_held = right_held = False
-                left_das_timer = right_das_timer = 0
-
-    return placements
+    entry = {'replay': {'events': events, 'options': {'seed': seed}}}
+    recs = extract_rounds({'replay': {'rounds': [[entry]]}})
+    if not recs:
+        return []
+    return [_legacy(i, p) for i, p in enumerate(recs[0].placements)]
 
 
 def simulate_ttrm(filepath: str) -> list[dict]:
-    raw = json.loads(Path(filepath).read_text(encoding='utf-8'))
-    rounds_raw = raw.get('replay',{}).get('rounds',[])
     results = []
-    for rd_idx, scoreboard in enumerate(rounds_raw):
-        if not isinstance(scoreboard, list): continue
-        for entry in scoreboard:
-            if not isinstance(entry, dict): continue
-            er = entry.get('replay',{})
-            if not isinstance(er, dict): continue
-            evts = er.get('events',[])
-            sd = er.get('options',{}).get('seed',0)
-            if evts:
-                pls = simulate_round(evts, sd)
-                results.append({
-                    'round': rd_idx+1, 'username': entry.get('username',''),
-                    'seed': sd, 'placements': pls, 'total_pieces': len(pls),
-                })
+    for rec in extract_rounds(filepath):
+        if not rec.placements:
+            continue
+        pls = [_legacy(i, p) for i, p in enumerate(rec.placements)]
+        results.append({'round': rec.source['round'], 'username': rec.source['player'], 'seed': rec.source['seed'],
+                        'placements': pls, 'total_pieces': len(pls)})
     return results
 
 
@@ -369,7 +103,6 @@ def extract_features(placements: list[dict]) -> dict:
 
 
 if __name__ == "__main__":
-    import sys
     if len(sys.argv) < 2:
         print("Usage: python board_simulator.py <ttrm_path>"); sys.exit(1)
     rounds = simulate_ttrm(sys.argv[1])
