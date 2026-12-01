@@ -115,3 +115,20 @@
 2. **브랜치**: `claude/tetrio-coach-build-lab-n2np01`. push/PR은 사용자가 요청할 때만.
 3. **리플레이**: 사용자가 `.ttrm` 5~10개를 `samples/my_replays/`(gitignore 등록됨, 커밋 금지)에 제공 예정. 도착 전에는 `sample_replay.ttrm`과 **합성 큐**로 개발.
 4. **Windows**: 사용자가 직접 확인. 대신 (a) 경로·인코딩(`encoding='utf-8'`, `pathlib`)·서버 포트(임시 포트, 127.0.0.1) 크로스플랫폼 유지, (b) Linux에서 pytest + Node 엔진 테스트 + **헤드리스 브라우저(Playwright) 웹앱 테스트** 통과, (c) `docs/WINDOWS_CHECKLIST.md`(PyInstaller 빌드, Build Lab 버튼, 키 입력 지연, 4개 언어 표시 등 명령·확인 항목) 작성(소유: qa, P4 최종화).
+
+## 9. P1 계획 승인 시 리드 결정 (팀원 5명 보고서 반영)
+
+**공통**
+- 좌표/스키마: `docs/SCHEMA.md` 확정. 외부 `(x,y,r)`은 fumen 피벗 규약 + 모든 placement에 `cells` 병기(D1). 선택 필드 `t, frame, pc, heights, holes, garbage_in` 허용.
+- 리플레이 층(DAS/ARR/중력/락/가비지 타이밍)은 **Python 전용**, JS는 규칙 층(placement 수준)만 동치 구현(D2). 완료 게이트는 둘로 분리: (G1) 수제 케이스+오라클 일치, (G2) 사용자 리플레이 통계 일치. G2 전에는 프레임 층·큐 일치를 `unverified`로 표기.
+- 검증 등급: `V-replay / V-source / V-hand / V-parity / UNVERIFIED` (qa 정의). 엔진 규칙은 현재 `ref-match`(triangle.js 소스 기준)까지만, 공식 문서 대조 불가 항목은 `docs/RULES.md`에 미검증.
+- 오라클(D3): `tools/oracle/`(engine 소유, 개발 전용)에서 npm 패키지 `@haelp/teto`(triangle.js, MIT)·`tetris-fumen`(MIT)을 **사양 참조·차분 오라클로만** 사용. 코드 복사 금지, **TETR.IO 서버 연결 기능은 절대 호출 금지**. 생성된 JSON만 커밋, `node_modules`는 gitignore. THIRD_PARTY_NOTICES에 "사양 참조/오라클"로 기재(리드).
+- 기존 16개 빌드는 **삭제하지 않는다**(feedback 출력 불변). 출처 불명은 `status:"unverified"`로 이전, 제거 여부는 사용자 결정으로 보류.
+- `training/feedback_generator.py`: researcher가 **공개 래퍼 `estimate_tier(profile)` 추가만** 허용(기존 출력 불변, 골든으로 확인).
+- 골든(qa): ML 비활성 기준 필수, sklearn 있을 때만 선택 테스트. `tetrio_coach.py` 소스는 건드리지 않고 conftest에서 tkinter 스텁. 골든 갱신은 리드 승인 필수.
+- `solver.compare.build_replay_compare(source, player, round_idx, progress_cb, cancel_event) -> dict(replay_compare/1)`는 **solver 소유**. 기본 프로파일 `fast`(진행률·취소 지원), CLI 기본은 `default`.
+- 설정은 서버 `settings.json`에 저장(localStorage 미사용). 영상 내보내기: 브라우저 MediaRecorder(WebM) + 시스템 ffmpeg 있을 때만 GIF/MP4 변환 (Pillow 불필요). 빌드 텍스트는 ko 단일(+ `text_i18n` 확장 여지, P4 결정).
+- PyInstaller `datas/hiddenimports`는 P2 시작 시 리드가 선반영해 조기에 서빙을 확인. 이 샌드박스에는 tkinter가 없어 PyInstaller 실제 빌드는 불가할 수 있음 → datas 정적 검증 + `lab_server` 기동 테스트로 대체하고 나머지는 WINDOWS_CHECKLIST.
+- `deviates()`(이탈 판정)는 webui가 JS 마스크 비교로 직접 구현(공유 필요 시 이후 engine으로 이관).
+- 추천 엔진 ML 신호는 sklearn 없을 때 규칙 기반 폴백이 기본.
+- 발굴 결과는 `solver/discovered_builds.json` 별도 유지, 승격은 researcher가 수행.

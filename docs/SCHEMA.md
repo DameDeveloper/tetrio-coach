@@ -1,0 +1,64 @@
+# Build Lab JSON 스키마 (리드 관리 — 변경은 리드에게 요청)
+
+버전: P1 확정판 (모든 파일에 `"schema": "<name>/<n>"`). 필드 추가는 하위호환이면 버전을 올리지 않는다.
+
+## 좌표 규약 (D1 확정)
+- 보드: **y=0이 바닥**, x=0이 왼쪽 열. 행 마스크는 `bit x = 열 x`, `rows[0]`이 바닥 행.
+- 회전 r: 0=스폰, 1=R(CW), 2=180, 3=L(CCW). 피스: 대문자 `I O T S Z L J`.
+- placement의 `(x, y, r)`는 **fumen 피벗 규약**(tetris-fumen과 동일). I/O 피스에서 박스 중심과 다를 수 있으므로 **모든 placement에 `cells`(절대 칸 4개)를 병기**하며, 소비자는 `cells`를 신뢰한다.
+- 기존 `training/board_simulator.py` 호환 레이어만 소문자 피스·y-down을 유지하고 내부에서 변환한다.
+
+## placement
+```jsonc
+{ "piece":"T", "x":4, "y":1, "r":2, "cells":[[x,y],[x,y],[x,y],[x,y]],
+  "hold":false,              // 이 피스를 홀드에서 꺼내 썼는가 / 홀드 교환 후 배치했는가
+  "spin":"none|mini|full", "lines":2, "attack":4, "b2b":1, "combo":0, "pc":false,
+  // 선택 필드
+  "t": 1234,                 // 라운드 시작 후 ms (내 플레이 재생 타이밍, 리플레이 전용)
+  "frame": 77,               // 리플레이 프레임 (리플레이 전용)
+  "heights":[...], "holes":0, "garbage_in":0 }
+```
+
+## replay_compare/1  (소유: solver 생성, webui 소비)
+```jsonc
+{ "schema":"replay_compare/1",
+  "source":{"file":"my.ttrm","round":1,"player":"name","seed":123,"queue_source":"bag|seed"},
+  "generator":{"tool":"solver","version":"..","weights_version":"..","params":{},"seed":0},
+  "queue":["T","I",...],                       // 홀드 전 원본 큐
+  "garbage_events":[{"piece_index":12,"lines":3,"hole_x":4}],
+  "mine":[<placement>...],
+  "bot":[<placement>...],                      // (A) 고스트런
+  "bot_policy":{"garbage":"inject_by_piece_index|none"},   // 근사임을 명시
+  "bot_info":{"engine":"beam|coldclear","width":60,"lookahead":6,"time_budget_ms":500,"weights_version":".."},
+  "eval":{"mine":[{"value":0.0,"features":{}}],"bot":[...]},   // 피스별 "상태 평가값"(누적 아님)
+  "bot_hints":[{"index":12,"placement":<placement>,"value_best":0.0,"value_mine":0.0}], // (B) 내 상태 기준
+  "divergence":[{"index":12,"gain":3.4,"tags":["hole_created"],"contrib":{},
+                 "mine":<placement>,"best":<placement>,"alternatives":[],
+                 "board_before":[rows...],"severity":"low|mid|high","note":".."}],
+  "summary":{"mine":{},"bot":{}} }
+```
+
+## builds/1  (소유: researcher)
+- 단일 `data/builds/builds.json`로 시작(2MB 초과 시 `data/builds/fumen/<id>.json` 분리).
+- 핵심 필드: `id, names[], name_ko, category(opener|midgame|pc|combo|stacking|defense), phase{bag,stage},`
+  `fumen{pages[],verified,source}, variants[], mirror, requires{pieces_any,first_n,hold_needed,note},`
+  `coverage{value|null,kind(published|computed|none),basis,source,verified,computed,assumptions},`
+  `output{attack_lines|null,kind,sequence,pc,b2b_after}, difficulty(easy|medium|hard|expert),`
+  `memorization(1-5,basis), rating{tier_hint,source:"editorial"}, followups[], prereqs[], tags[],`
+  `text{summary_ko,strengths_ko,weaknesses_ko,counters_ko}(각 400자 이하 요약), sources[{url,title,accessed,kind,claims[],note}],`
+  `status(verified|partial|unverified), legacy_ref`.
+- 규칙: 출처 없는 항목 금지(기존 16개 legacy는 예외로 `status:"unverified"`, 텍스트 그대로 이전해 기존 피드백 출력 불변). `coverage.value`가 있으면 `source`와 `basis` 필수. WebFetch로 얻은 fumen은 `verified:false`.
+
+## coverage_report/1, build_path/1, discovered_builds/1  (소유: solver)
+solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHEMA.md` 변경 요청으로 확정).
+
+## practice_session/1  (소유: webui)
+```jsonc
+{ "schema":"practice_session/1","mode":"replay_queue|build|random","queue":[...],"seed":123,
+  "target":{"build_id":"tki-3","fumen":"v115@..","guide_pieces":[<placement>...],"alternatives":[]},
+  "handling":{"das":6.5,"arr":0,"sdf":40},
+  "result":{"success":true,"time_ms":0,"mistakes":[{"index":4,"expected":<placement>,"actual":<placement>}]} }
+```
+
+## recommendation/1  (소유: researcher)
+`items[{build_id,rank,score,reasons[{code,text,evidence{field,value,threshold}}],caveats[]}], learning_order[], inputs_used{}, inputs_missing[]` — 근거 문장은 템플릿 + 실제 값 주입으로만 생성한다.
