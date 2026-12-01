@@ -5,15 +5,15 @@
 ## 현재 실행 결과
 | 스위트 | 명령 | 결과 | 환경 |
 |---|---|---|---|
-| Python 전체 | `python -m pytest -q` | **3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip)** | Windows(사용자 실행, 테스트 이식성 수정 후). 이전 Linux 기준은 3779 pass/3 skip |
+| Python 전체 | `python -m pytest -q` | **3809 passed / 6 skipped** (2026-12-01 재측정, Windows 3.12). skip 6 = G2 리플레이 2(samples/my_replays 없음), oracle 교차검증 1(tools/oracle/node_modules 없음), playwright 3(미설치). samples/my_replays에 G2 리플레이가 있으면 G2 2건 실행 | Windows(qa 재측정) |
 | solver/recommender | `python -m pytest solver recommender -q` | 64 passed (solver 48 포함) | Windows(qa 재실행) |
-| JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail | Linux 기준 |
+| JS 엔진 | `node --test tests/js/*.test.mjs` | 3663 pass, 0 fail | Windows 재측정(2026-12-01) + CI(ubuntu) |
 | e2e (Playwright) | `run_e2e.mjs` / `run_e2e_p4.mjs` / `run_e2e_practice.mjs` | 29 / 17 / 30 ok, 0 failed | Linux 기준 |
 | 골든 B (sklearn) | `python -m pytest -q -m needs_sklearn` | 선택(allow-failure), sklearn 1.9.1에서 통과 | Linux 기준 |
 
 skip 2건은 G2 대기 항목이다(실제 리플레이가 필요한 결함7 시드→큐, solver 출력 합법성 검증의 리플레이 입력). 이전 보고의 골든 B skip은 sklearn이 설치된 환경에서는 실행된다.
 
-Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 닫으면 Windows에서 연결 RST가 나는데, 해당 테스트는 재시도로 흡수한다(서버 결함으로 판정하지 않음). 병렬로 다른 테스트가 서버를 쓰는 중 연결 오류가 보이면 그 파일만 단독으로 다시 실행해 구분한다. JS/e2e는 Windows에서 실행되지 않았다(미검증).
+Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 닫으면 Windows에서 연결 RST가 나는데, 해당 테스트는 재시도로 흡수한다(서버 결함으로 판정하지 않음). 병렬로 다른 테스트가 서버를 쓰는 중 연결 오류가 보이면 그 파일만 단독으로 다시 실행해 구분한다. JS는 Windows에서 실행·통과했다. e2e는 이 PC에서 미실행(playwright 미설치, 설치는 사용자 승인 대기: UNVERIFIED, CI e2e 잡 결과로 대체).
 
 ## 게이트 상태
 - **G1 (수제 케이스 + 오라클 + Py/JS 동치): 충족, 단 등급은 V-hand + ref-match + 일부 V-source.** 독립 수제 케이스 77건 중 45건이 공개 문서와 대조된 V-source, 나머지 32건은 triangle.js 소스(사양 참조) 기준 ref-match. 엔진 불일치 0건.
@@ -27,7 +27,7 @@ Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 
 - coverage 계산 지원 범위: 49개 중 지원 21개, 나머지는 `unsupported`(애매한 도해, 피스 수 초과, fumen 없음).
 - **Cold Clear 어댑터는 실제 DLL로 한 번도 실행된 적이 없다**(`solver/tests/test_cold_clear.py`는 가짜 DLL 계약 테스트). Windows에서도 미검증. DLL은 저장소/설치본에 포함되지 않고 라이선스도 확인하지 않았다.
 - 빌드 DB의 `verified`는 "출처 본문 요약 + 출처에서 fumen을 수집해 디코드·왕복 성공"이며 정확성 독립 검증이 아니다. (verified 24 / partial 25 / unverified 19)
-- **Windows에서 미검증**: PyInstaller 번들 실행, Tk "Build Lab 열기" 실제 창, 60fps/키 입력 지연, WebM 다운로드, 방화벽, cp949 콘솔, 4개 언어 글꼴 표시(`docs/WINDOWS_CHECKLIST.md` 참조). Python 3.10과 GitHub Actions 실제 실행도 미검증.
+- **Windows에서 미검증**: PyInstaller 번들 실행, Tk "Build Lab 열기" 실제 창, 60fps/키 입력 지연, WebM 다운로드, 방화벽, cp949 콘솔, 4개 언어 글꼴 표시(`docs/WINDOWS_CHECKLIST.md` 참조). (Python 3.10 ubuntu / 3.13 ubuntu·windows / js / e2e 잡은 GitHub Actions에서 실제 실행되어 2026-12-01 기준 master와 PR #3/#4 최신 실행이 전부 success.)
 - **ffmpeg GIF/MP4 변환은 선택 기능이며 UNVERIFIED**(ffmpeg 필요, 구현 후 qa가 실행 검증하지 않음).
 - en/ja/zh는 초벌 번역(원어민 검수 전), 추천 문구는 한국어만. 설문 없이 추천을 실행하면 약점이 없을 때 빈 목록이 나오는 것이 의도인지 UX 확인 필요.
 
@@ -120,3 +120,43 @@ Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 
 
 ## 남은 리스크 (전체)
 위 "알려진 한계"를 참조. 오라클(triangle.js)과 엔진이 같은 사양을 공유하므로 문서 대조 불가 항목(기본 공격표 값, 180 킥, 올클리어)은 "TETR.IO와 동일"이라고 단정할 수 없다. 위 "중요 발견" 0번(`garbage_events.piece_index` 규약)은 현재 HANDOFF 기준 "k번째 락 직후(0-기반)"로 정리됐으나, 소비자(webui `gamefacade.js`)가 그에 맞게 고쳐졌는지는 이 문서에서 재확인하지 않았다(리드 확인 필요).
+
+## botport 솔버 JS 포팅 재현 검증 (qa, 2026-12-01)
+환경: Windows 11, Python 3.12, Node(로컬), 다른 무거운 작업 없음. 골든/솔버 파일은 아직 미추적(untracked) 상태에서 검증.
+| 주장 | 재현 결과 | 판정 |
+|---|---|---|
+| `solver_identity.test.mjs` 50/50 | 50 pass / 0 fail | 확인됨 |
+| 골든 재생성이 결정적 | `gen_solver_golden.py` 약 71초, 재생성 전후 `solver_golden.json` sha256 동일(e6d83863...ea6). 파일이 미추적이라 git diff 대신 해시 비교 | 확인됨 |
+| 노드 수 / 공격량 | 3회 x (시드1,2,3 x rep2) 전부 JS·Python 일치: 469,102 / 477,511 / 464,919, 공격 25 / 32 / 23 | 확인됨 |
+| 속도 약 8배 | JS 0.71~1.07s(중앙값 약 0.87s), Python 5.3~8.2s(중앙값 약 7.2s) -> 약 8.3배. rep0이 rep1보다 빠른 경향(JS 0.75 vs 1.0s, 열/부하 추정) | 확인됨(약 8배, 단일 PC 한정) |
+| 골든 메타 sha256 불일치 시 실패 | 코드 읽기만: `test('golden is fresh')`가 `G.hashes`의 각 파일을 sha256으로 재계산해 `assert.equal`, 불일치 시 메시지와 함께 실패. 실제 변조 실행은 하지 않음 | 코드상 확인(실행 UNVERIFIED) |
+주의: 속도는 이 PC 한 대 측정. 노드 수 동일은 동일성의 강한 증거이나 실제 TETR.IO와의 일치는 아님. 골든/솔버 신규 파일은 커밋 전이라 CI 결과는 UNVERIFIED.
+
+### botport 정식 수치 재현 (qa, 2026-12-01, 동일 PC/Python 3.12)
+| 항목 | 결과 | 판정 |
+|---|---|---|
+| garbage 모드(fast, 100피스, 시드1~3, rep1) | JS/Python 노드 438,743 / 435,535 / 456,984, 공격 37 / 41 / 43 전부 일치, dead 없음. 시간 JS 2.20s vs Python 19.7s = 약 8.9배(주장 8.3배; 시드별 7.5~10배, 1회 측정) | 일치 확인(배수는 8~9배 범위) |
+| heavy 모드 | 노드 411,510 / 266,547 / 182,794, 공격 67 / 33 / 23, dead_at 96 / 66 / 45 JS=Python 일치. 시간 JS 2.78s vs Python 30.0s = 약 10.8배(주장 9~10배보다 약간 큼) | 일치 확인 |
+| tier_scenarios.json 재생성 | `gen_scenarios.py` 재생성 전후 sha256 동일(6a76312d...10d) | 확인됨 |
+| 티어 수치 (`solver_tier.mjs fast,default,deep`, 40피스, 20시드/세트) | fast A 0.375/B 0.3975, default A 0.455/B 0.500, deep A 0.4425/B 0.495 전부 주장과 일치. 사망 0. seed_sd 0.08~0.12 | 확인됨(JS 재현). 총 4분 18초 |
+| Python default 독립 재현 (시나리오 A 앞 8시드, 40피스) | 공격 22/21/14/20/14/18/16/25(시드 11,23,37,41,53,67,71,89)가 JS와 노드 수까지 8/8 일치. Python 시드당 10~15초 | 확인됨(8시드, 나머지 12시드 UNVERIFIED) |
+시드 분산 해석: 세트 평균의 표준오차는 약 0.10/sqrt(20)=0.023~0.027인데 default-deep 차는 A 0.0125, B 0.005로 노이즈 이내다. 즉 "default가 deep보다 높다"는 통계적으로 유의하지 않고, deep가 더 낫다는 증거도 없다(deep는 A에서 평균 구멍이 1.95로 default 1.1보다 많음). 티어 매핑은 합성 시나리오 기준이며 실제 리플레이 기준이 아니다.
+
+### Windows e2e / oracle 실행 (qa, 2026-12-01, 사용자 승인 후 설치)
+설치: `tools/oracle` npm ci, `tests/e2e` npm install + playwright chromium(headless shell 153, 114.6MiB). 설치 파일은 gitignore 대상(node_modules).
+| 항목 | 결과 |
+|---|---|
+| `python -m pytest -q` | **3813 passed / 2 skipped** (skip 2 = G2 리플레이만; oracle 교차검증 1, e2e 3 해소) |
+| `run_e2e.mjs` | 50 ok / 0 failed |
+| `run_e2e_p4.mjs` | 32 ok / 0 failed |
+| `run_e2e_practice.mjs` | 30 ok / 0 failed |
+이전 e2e 수치(29/17/30, Linux)보다 시나리오가 늘었다(50/32/30, Windows). JS 엔진이 이 PC에서 처음으로 브라우저 e2e로 검증됨. 실패 없음. 실제 키 입력 지연/60fps는 여전히 UNVERIFIED.
+
+### G2 재확인: samples/my_replays 13개 `.ttrm` (qa, 2026-12-02)
+- `python -m pytest -q`: **3821 passed / 0 skipped** (G2 리플레이 2건 포함, 실패 없음).
+- G2 통계 재확인(`core.replay.extract_rounds`로 13파일 순회, 9개 통계 비교 + 큐 검사; 임시 스크립트, 레포 미포함): **210 라운드 중 204 정확 일치, 통계 1861/1890, 큐(`full.bag` == `generate_queue(seed)[:7]`) 210/210 match.** 최종 보드/홀드/next 비교는 이번 스크립트에 넣지 않았다(통계·큐만; 보드 일치는 UNVERIFIED, 기존 pytest 하네스 범위 밖).
+- 이전 ln 세트와의 관계: 13개 중 10개는 이전 ln_* 세트와 라운드 수·실패 통계가 파일 단위로 동일해(149/162, 122/126, 150/162 등) 같은 경기로 보인다(파일명 해시화로 확정은 못 함, UNVERIFIED). 나머지 3개(12/12, 18/18, 18/18 = 48 라운드)는 새 경기로 보이며 48/48 정확 일치. 즉 신규 독립 증거는 48라운드.
+- 불일치 6 라운드(전부 이전과 같은 유형, 새 유형 없음):
+  - 장기전 드리프트 4건: 461~521피스, 12.5k~14.1k프레임. 내 piecesplaced가 ttrm보다 큼(468 vs 417, 461 vs 372, 508 vs 450, 521 vs 441), lines/garbage가 크게 어긋남. 기존 "후반 중력 구간 UNVERIFIED"와 동일 계열.
+  - garbage 소폭 오차 2건(345/380피스, 약 12k프레임): piecesplaced·lines 등 일치, garbage_sent/attack만 +2~+4(예 139 vs 137, 100 vs 96). 이전 ln_10 R1과 같은 유형으로 추정. 원인은 미확인(UNVERIFIED), 장기전 가비지 증가(`garbageincrease` 10800프레임 이후) 영향 가능성만 가설.
+- 새 경기 3개는 최근 날짜(2026-11-28~30)이나 규칙 변경 징후 없음(옵션 관련 불일치 0). 닉네임은 기록하지 않음.

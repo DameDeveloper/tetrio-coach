@@ -41,3 +41,9 @@ four.lol 각 오프너 페이지의 첫 이미지(첫 bag 완성 모양)를 hard
 | MKO | four.lol fumen은 모두 회색(X) 모양. m115 page 0: 24칸 `X__X_____X / X__XX___XX / XXXXX___XX / XXXXXX_XXX`(위에서 아래), page 1은 Z 추가해 28칸. 현재 fumen과 발자국이 다름(현재는 6피스 24칸). 피스 종류를 알 수 없어 교체 불가 | 후보만 |
 | TKI | harddrop TKI_3_Opening 9p fumen(앞 7p만 해독됨; 코멘트 "45,6 % : OJZSLI" 형태)은 TKI 이후 6높이 PC 후속 셋업이며 회색 기반이 현재 fumen과 다름. 기본 첫 bag 모양 아님. four.lol도 d115 3개 모두 후속(PC) 셋업 | 후보 아님/미확인 |
 | STSD | harddrop STSD m115(20p): J,O,L 3피스 후 T 스핀 시연 + 회색. 완성 첫 bag 모양 아님. four.lol/methods/stsd와 tetris.wiki STSD_setups, Mountainous_Stacking에는 fumen 문자열 없음 | 미확인 |
+
+## 3차 조사 (2026-12-01): 6-3 Stacking / MS2 / LST
+- 6-3 Stacking: harddrop /wiki/6-3_Stacking은 404(용어집 /wiki/6-3만 존재), four.lol에는 페이지 없음, avergrove 6-3_stacking 페이지에 fumen 문자열 없음 -> fumen 미발견, 비워 둠(출력은 용어집 근거로 Quad만 기록).
+- MS2: avergrove MS2 페이지의 fumen 6개는 Stray Cannon 8L 풀이 등 PC 해(7행, 회색 포함)이고 MS2 첫 bag 완성 모양이 아니며, harddrop MS2 페이지는 fumen 문자열 0개 -> 비워 둠.
+- LST Stacking: four.lol /stacking/lst에서 "Basics" 패턴 fumen(LSJZ 반복 예시, 첫 bag 모양 아님)을 수집해 반영. C-Spin: four.lol Triple Double "Opening C-Spin" fumen 반영(TKI/C-Spin 이름 혼용 conflict가 남아 status=partial).
+- four.lol의 fumen은 정적 HTML이 아니라 /page-data/<경로>/page-data.json에 있다.

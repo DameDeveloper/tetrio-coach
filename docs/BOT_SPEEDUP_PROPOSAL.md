@@ -93,3 +93,9 @@
 
 가장 가까운 티어(tier_benchmarks_all.json의 APM/(PPS*60) 환산): 0.365 = A, 0.412 = A+, 0.314 = B+. 세트 A 한정으로는 w24/n5500/margin 40이 +0.021(기준 +0.02 충족, 시간 +2%)이었으나 새 시드 B에서는 0.3613으로 현행(0.3975)보다 낮아 재현되지 않았다. 시드 분산(약 +-0.02~0.04)이 후보 간 차이보다 커서 어떤 후보도 일관된 개선이 아니다. margin은 시간을 줄이지만 같은 비율로 공격도 깎는다(합성 평가에서 마진 밖 노드가 나중에 좋아지는 경우가 있음).
 결론: 기준(공격/피스 +0.02 이상 AND 시간 20% 이내)을 일관되게 만족하는 프로파일이 없어 **기본 프로파일, `weights.json` 버전/`bot_level`, analysis_version, mock은 바꾸지 않았다.** 옵트인 프로파일 `fast_prune`(--profile fast_prune)만 추가: 현행 fast보다 CPU 약 30% 절감, 공격/피스 -0.01~-0.04. 실제 TETR.IO/리플레이 성능과의 동등성은 주장하지 않는다.
+
+## 7. JS 웹워커 포팅 결과 (botport, 2026-12-01~02, 합성 데이터, UNVERIFIED 표기 유지)
+- 구현: `webapp/js/solver/`(bits/evaluate/movegen/beam/ghost/service), 워커 `webapp/js/workers/botworker.js`. Python이 정답이며 `tests/golden_solver/gen_solver_golden.py`로 골든을 만들고 `node --test tests/js/solver_identity.test.mjs`로 비교한다(검색 단계 692개, 값은 float64 비트 단위 일치, 골든에 solver 소스 해시 기록).
+- 속도(Windows 11, Python 3.12.2, Node 24.22.3, `fast` 100수, 시드 1,2,3, 노드 수/공격량 동일): 빈 보드 약 8.2배, 가비지 약 8.3배, 높은 스택(heavy) 약 9~10배. 명령: `node tests/js/solver_speed.mjs fast 100 1,2,3 2 <none|garbage|heavy>` / `python tests/golden_solver/bench_py.py fast 100 1,2,3 2 <mode>`. 브라우저(V8 워커) 속도는 UNVERIFIED.
+- 같은 시간에 넓힌 탐색(`node tests/js/solver_tier.mjs fast,default,deep`; 시나리오 `python tests/golden_solver/gen_scenarios.py`, 합성 40피스, 세트 A=tune 시드 20개, 세트 B=1000+37i 20개): fast 0.375(A)/0.3975(A+), default 0.455/0.500(둘 다 S 근처), deep 0.4425/0.495. 시드 간 표준편차 약 0.1(표준오차 약 0.02). Python default를 시드 2개에서 직접 돌려 JS와 같은 공격량(22, 21)을 확인했다.
+- 실제 리플레이 e2e(samples/my_replays, 파일 3개, 라운드 16개): 브라우저 봇 경로가 끝까지 동작하고 서버가 앞쪽 2수를 Python으로 재검증했다. 라운드당 워커 시간은 4~37초(50~468피스). 실제 리플레이에서의 봇 수준은 UNVERIFIED(공격/피스 0.37~0.93 범위가 관측됐으나 라운드 길이·가비지가 달라 티어 환산 근거가 아니다).

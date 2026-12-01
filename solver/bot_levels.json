@@ -1,0 +1,6 @@
+{
+  "default": {
+    "attack_per_piece": 0.4775,
+    "basis": "빔서치 default 프로파일(폭60/노드16000), 합성 시드 40개(세트 A 20 + 세트 B 20) x 40피스 평균 공격/피스: A 0.455, B 0.500. 합성 데이터 기준, 실제 리플레이 UNVERIFIED (docs/BOT_SPEEDUP_PROPOSAL.md 7절)"
+  }
+}

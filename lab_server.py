@@ -37,6 +37,7 @@ MIME = {
     '.woff2': 'font/woff2',
 }
 MAX_BODY = 1_000_000
+BOT_RESULT_MAX = 8_000_000  # /api/bot_commit (웹워커 봇 결과: 고스트 수열 + 수마다 힌트 노드)
 UPLOAD_MAX = 16 * 1024 * 1024  # /api/upload 상한 (실제 리그 리플레이는 0.3~3 MB)
 MAX_VIDEO = 64_000_000  # /api/convert 입력(WebM) 상한
 CONVERT_TIMEOUT = 120
@@ -303,6 +304,13 @@ def _make_handler(srv_ref: list):
                 return self._upload((query.get('name') or [''])[0])
             if path == '/api/analyze' and method == 'POST':
                 return self._analyze(self._parse_obj(self._read_body()))
+            if path.startswith('/api/bot_input/') and method == 'GET':
+                return self._bot(lambda: lab_upload.bot_input(self.lab, path[len('/api/bot_input/'):]))
+            if path.startswith('/api/bot_commit/') and method == 'POST':
+                body = self._parse_obj(self._read_body(BOT_RESULT_MAX))
+                if body is None:
+                    return self._err(400, 'bad json')
+                return self._bot(lambda: lab_upload.bot_commit(self.lab, path[len('/api/bot_commit/'):], body))
             if path == '/api/cache' and method == 'GET':
                 return self._json(200, lab_upload.cache_stats(self.lab))
             if path == '/api/cache/clear' and method == 'POST':
@@ -337,6 +345,10 @@ def _make_handler(srv_ref: list):
                 if ev is None:
                     return self._err(404, 'no such job')
                 ev.set()
+                with self.lab.jobs_lock:  # 브라우저 봇 경로: 작업 스레드가 없어 취소 상태를 여기서 확정한다
+                    job = self.lab.jobs.get(path[len('/api/jobs/'):-len('/cancel')])
+                    if job and job.get('state') == 'awaiting_client':
+                        job['state'] = 'cancelled'
                 return self._json(200, {'ok': True})
             if path == '/api/recommend/status' and method == 'GET':
                 return self._json(200, self._agg_status())
@@ -376,12 +388,19 @@ def _make_handler(srv_ref: list):
                 return self._err(500, f'save failed: {e}')
             self._json(200, out)
 
+        def _bot(self, fn) -> None:
+            import lab_upload
+            try:
+                self._json(200, fn())
+            except lab_upload.AnalyzeError as e:
+                self._err(e.code, str(e))
+
         def _analyze(self, body) -> None:
             import lab_upload
             if body is None:
                 return self._err(400, 'bad json')
             try:
-                out = lab_upload.start_analysis(self.lab, body.get('ids'), body.get('player'))
+                out = lab_upload.start_analysis(self.lab, body.get('ids'), body.get('player'), engine=body.get('engine') or 'python')
             except lab_upload.AnalyzeError as e:
                 return self._err(e.code, str(e))
             self._json(200, out)

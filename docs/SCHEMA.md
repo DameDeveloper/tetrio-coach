@@ -52,7 +52,8 @@
 
 ## coverage_report/1, build_path/1, discovered_builds/1  (소유: solver)
 solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHEMA.md` 변경 요청으로 확정).
-- `discovered_builds.json`(solver.discover, 하위호환 추가): 각 `builds[]` 항목에 `family`("tsd"|"tst", UI 그룹용)와 `generator{id,tool}`(재현용), 최상위에 `dt_probe[]`(builds 아님: `{family:"dt",c,stack_key,fumen,coverage:null,output{kind:"DT",sequence},note}`; TSD->TST 시뮬레이션 확인만, 커버리지 없음)와 `generator.families`. id: tsd `disc-<해시>`, tst `disc-tst-<해시>`. `requires.pieces_any[0].pieces`는 같은 피스를 개수만큼 반복(TST는 중복 가능).
+- `discovered_builds.json`(solver.discover, 하위호환 추가): 각 `builds[]` 항목에 `family`("tsd"|"tst"|"pc", UI 그룹용)와 `generator{id,tool}`(재현용), 최상위에 `dt_probe[]`(builds 아님: `{family:"dt",c,stack_key,fumen,coverage:null,output{kind:"DT",sequence},note}`; TSD->TST 시뮬레이션 확인만, 커버리지 없음)와 `generator.families`. id: tsd `disc-<해시>`, tst `disc-tst-<해시>`. `requires.pieces_any[0].pieces`는 같은 피스를 개수만큼 반복(TST는 중복 가능).
+- **PC 항목(`family:"pc"`, 모양 고정 모델)**: `coverage.value`는 "첫 bag 7피스 모양(28칸, 줄 제거 없음)으로 4줄 PC(10피스)에 도달 가능한 큐의 비율"(7-bag 앞 11피스, 홀드 1, 완전 정보, 거울 합집합)이며 제한 없는 PC율이 아니고 공개 PC 수치와 같은 양이 아니다. `coverage.report.method:"pc_shape_dp"`, `cross_check`는 `matches_dp` 대신 `{kind,exhaustive:false,n,mismatches,dp_hits,independent_hits,seed,hole_piece_multisets}`(표본 일치이며 전수 일치 아님). 소비자는 `matches_dp` 부재를 허용해야 한다.
 
 ## practice_session/1  (소유: webui)
 ```jsonc
@@ -97,6 +98,12 @@ placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0
 - `bot_level{attack_per_piece,tier,tier_attack_per_piece,basis,verified}`: 비교 봇의 수준. 수치는 `solver/weights.json`의 `bot_level.attack_per_piece`(단일 출처, 재보정 시 여기만 갱신), `tier`는 `training/models/tier_benchmarks_all.json`의 티어별 APM/(PPS*60)에서 가장 가까운 티어(생성 시 계산). 합성 데이터 기준이라 `verified:false`. 없을 수 있음.
 - `user_ahead[]`: 같은 피스 인덱스에서 `eval.mine[i].value >= eval.bot[i].value`인 인덱스. 이 구간은 개선 제안을 하지 않는다. 없으면 소비자가 `eval`에서 직접 계산한다.
 - `divergence[]`(분기점)는 이전과 같이 봇 최선수 평가가 내 수보다 `min_gain` 이상 높은 곳만 담는다(사용자가 봇 이상인 곳은 분기점이 아니다).
+
+## replay_compare/1 추가 필드 (botport P2, 하위호환)
+- `bot_info.runtime`: `"js"`(브라우저 웹워커가 탐색, 서버가 재검증/재생) | `"python"`(서버 빔서치). `bot_info.solver_version`: weights.json + beam/evaluate/bits/movegen 소스 sha256 앞 12자리. js일 때만 `bot_info.worker_ms`(워커 탐색 시간)와 `bot_info.verified_steps`(Python이 다시 확인한 앞쪽 수; 고스트/힌트 각각)가 있다. js 문서의 `bot_info.nodes`는 워커 보고값이고 `cache_hits/misses`는 0이다.
+- `generator.params.profile`/`bot_info.profile`: js 경로는 `default`(폭60/노드16000), 서버 Python 폴백은 `fast`(Python default는 100수 약 93초라 너무 느림).
+- `bot_level`: 프로파일별 표시값은 `solver/bot_levels.json`(weights.json 밖: 골든 해시와 solver 영향 없음)에서 읽고, 없으면 기존처럼 `weights.json`의 `bot_level`. default = 0.4775(합성 40시드 평균, 티어 S 근처), 항상 `verified:false`(합성 데이터, 실제 리플레이 UNVERIFIED).
+- 서버 API(토큰 필요): `GET /api/bot_input/<round_id>`(워커 입력: 큐/규칙/가비지/힌트 단계/weights와 sha256), `POST /api/bot_commit/<round_id>`(워커 결과, 8MB 상한; 검증 실패는 422 = 클라이언트가 서버 Python 분석으로 폴백). `POST /api/analyze` 본문에 `engine: "python"|"js"`(기본 python). js 작업은 `state:"awaiting_client"`와 `pending[]`를 거쳐 마지막 commit에서 `done`이 된다. 설정 `bot_engine`: `auto`(브라우저 봇, 실패 시 서버) | `js` | `python`.
 
 ## builds/1 `completeness` (파생값, 저장하지 않음)
 UI/로더가 계산한다. `fumen.pages` 비어있지 않음(F), `difficulty != null`(D), `output.attack_lines != null` 또는 `output.sequence` 비어있지 않음(O) 세 조건 중: 3개 충족 = `"full"`, 1~2개 = `"partial"`, 0개 = `"empty"`. 현재 68개 중 full 10 / partial 53 / empty 5(2026-12-01). `coverage.computed`가 null이어도 completeness와 무관하다(computed는 솔버 지원 여부).

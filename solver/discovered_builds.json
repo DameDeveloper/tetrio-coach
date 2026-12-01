@@ -7,7 +7,8 @@
   "families": {
    "tsd": "discover.tsd-slot.v1",
    "tst": "discover.tst-slot.v1",
-   "dt": "discover.dt-probe.v1"
+   "dt": "discover.dt-probe.v1",
+   "pc": "discover.pc-shape.v1"
   }
  },
  "note": "unreviewed candidates; verified:false means computed by solver, not that the build is good play",
@@ -19,29 +20,41 @@
   "truncated": false,
   "nodes": 1637,
   "candidates": 50,
-  "search_s": 1.2,
-  "finalize_s": 29.0,
+  "search_s": 0.5,
+  "finalize_s": 8.0,
   "rejected": 0,
   "scored_ge_min": 38,
   "existing_builds": 68,
-  "tst_stacks": 87748,
+  "tst_stacks": 92079,
   "tst_spin_stacks": 29,
   "tst_dup_existing": 0,
   "tst_dup_self": 0,
-  "tst_truncated": true,
-  "tst_nodes": 319836,
+  "tst_truncated": false,
+  "tst_nodes": 345809,
   "tst_candidates": 29,
-  "tst_search_s": 240.0,
-  "tst_finalize_s": 110.4,
+  "tst_search_s": 38.8,
+  "tst_finalize_s": 16.5,
   "tst_rejected": 0,
   "tst_scored_ge_min": 6,
   "dt_probed": 232,
   "dt_sequences": 0,
   "dt_from_tsd_candidates": 50,
   "dt_from_tsd_found": 0,
-  "dt_s": 2.2,
-  "total_s": 382.8,
-  "pc": "not attempted (see README)"
+  "dt_s": 0.4,
+  "pc_hole_sets": 701158,
+  "pc_tile_tried": 40000,
+  "pc_tiled": 1412,
+  "pc_dup_existing": 0,
+  "pc_dup_self": 82,
+  "pc_tail_low": 0,
+  "pc_truncated": false,
+  "pc_candidates": 1373,
+  "pc": "shape-fixed model (see README)",
+  "pc_search_s": 36.3,
+  "pc_finalize_s": 171.8,
+  "pc_rejected": 8,
+  "pc_xcheck_n": 300,
+  "total_s": 272.3
  },
  "builds": [
   {
@@ -1127,6 +1140,570 @@
    ],
    "text": {
     "summary_ko": "solver.discover가 탐색으로 찾은 미검토 후보. 도해 스택 위에서 T가 TST을 낼 수 있음을 core 규칙으로 확인했을 뿐, 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-f11e30b7",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-shape.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered PC f11e30b7"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gwhDeBti0whRpCeBtQ4g0whRpglCewwR4whilBeyw?Q4JeAgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "7피스(I,O,T,S,Z,L,J 각 1개)가 모두 필요하고 이어서 임의 3피스로 PC를 마무리해야 한다"
+   },
+   "coverage": {
+    "value": 0.32579365079365086,
+    "kind": "computed",
+    "basis": "solver.pc 모양 고정 모델: 이 7피스 모양으로 PC(4줄, 10피스)에 도달 가능한 큐의 비율. 제한 없는 PC율이 아니며 공개 PC 수치와 같은 양이 아니다. 7-bag 앞 11피스, 홀드 1, 완전 정보, slack 0, 거울 합집합, 모양 7피스 뒤 임의 3피스(core.reachable+줄 제거)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.32579365079365086,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "scope": "7-piece shape (no line clear) + any 3 pieces to a 4-line PC; NOT the unrestricted PC rate"
+    },
+    "report": {
+     "method": "pc_shape_dp",
+     "k": 7,
+     "values": {
+      "standard": 0.20206349206349208,
+      "mirror_union": 0.32579365079365086
+     },
+     "cross_check": {
+      "kind": "sampled_independent_dfs",
+      "exhaustive": false,
+      "hole_piece_multisets": 4,
+      "n": 300,
+      "dp_hits": 86,
+      "independent_hits": 86,
+      "mismatches": 0,
+      "seed": 5
+     },
+     "caveats": [
+      "표본 교차검증이며 전수 일치가 아니다",
+      "후보 모양이 표준 PC 오프너인지는 UNVERIFIED"
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 PC 모양 후보. 이 7피스 모양으로 PC에 도달 가능한 큐의 비율을 계산했을 뿐 제한 없는 PC율이 아니며 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-212ff224",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-shape.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered PC 212ff224"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gRpzhBehlRpR4AtDeglg0R4BtCewwgli0AtCeywJe?AgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "7피스(I,O,T,S,Z,L,J 각 1개)가 모두 필요하고 이어서 임의 3피스로 PC를 마무리해야 한다"
+   },
+   "coverage": {
+    "value": 0.19667800453514736,
+    "kind": "computed",
+    "basis": "solver.pc 모양 고정 모델: 이 7피스 모양으로 PC(4줄, 10피스)에 도달 가능한 큐의 비율. 제한 없는 PC율이 아니며 공개 PC 수치와 같은 양이 아니다. 7-bag 앞 11피스, 홀드 1, 완전 정보, slack 0, 거울 합집합, 모양 7피스 뒤 임의 3피스(core.reachable+줄 제거)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.19667800453514736,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "scope": "7-piece shape (no line clear) + any 3 pieces to a 4-line PC; NOT the unrestricted PC rate"
+    },
+    "report": {
+     "method": "pc_shape_dp",
+     "k": 7,
+     "values": {
+      "standard": 0.10442932728647016,
+      "mirror_union": 0.19667800453514736
+     },
+     "cross_check": {
+      "kind": "sampled_independent_dfs",
+      "exhaustive": false,
+      "hole_piece_multisets": 6,
+      "n": 300,
+      "dp_hits": 56,
+      "independent_hits": 56,
+      "mismatches": 0,
+      "seed": 5
+     },
+     "caveats": [
+      "표본 교차검증이며 전수 일치가 아니다",
+      "후보 모양이 표준 PC 오프너인지는 UNVERIFIED"
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 PC 모양 후보. 이 7피스 모양으로 PC에 도달 가능한 큐의 비율을 계산했을 뿐 제한 없는 PC율이 아니며 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-d9e6b618",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-shape.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered PC d9e6b618"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gilCeQ4CeglAtRpAewwR4BeBtRpxwg0Q4BeAtzhww?i0KeAgWPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "7피스(I,O,T,S,Z,L,J 각 1개)가 모두 필요하고 이어서 임의 3피스로 PC를 마무리해야 한다"
+   },
+   "coverage": {
+    "value": 0.19275510204081628,
+    "kind": "computed",
+    "basis": "solver.pc 모양 고정 모델: 이 7피스 모양으로 PC(4줄, 10피스)에 도달 가능한 큐의 비율. 제한 없는 PC율이 아니며 공개 PC 수치와 같은 양이 아니다. 7-bag 앞 11피스, 홀드 1, 완전 정보, slack 0, 거울 합집합, 모양 7피스 뒤 임의 3피스(core.reachable+줄 제거)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.19275510204081628,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "scope": "7-piece shape (no line clear) + any 3 pieces to a 4-line PC; NOT the unrestricted PC rate"
+    },
+    "report": {
+     "method": "pc_shape_dp",
+     "k": 7,
+     "values": {
+      "standard": 0.11145880574452002,
+      "mirror_union": 0.19275510204081628
+     },
+     "cross_check": {
+      "kind": "sampled_independent_dfs",
+      "exhaustive": false,
+      "hole_piece_multisets": 3,
+      "n": 300,
+      "dp_hits": 57,
+      "independent_hits": 57,
+      "mismatches": 0,
+      "seed": 5
+     },
+     "caveats": [
+      "표본 교차검증이며 전수 일치가 아니다",
+      "후보 모양이 표준 PC 오프너인지는 UNVERIFIED"
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 PC 모양 후보. 이 7피스 모양으로 PC에 도달 가능한 큐의 비율을 계산했을 뿐 제한 없는 PC율이 아니며 플레이 가치·후속 연결은 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-18a661a8",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-shape.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered PC 18a661a8"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gQ4CeBtzhR4CeBtilg0Q4DewwglRpi0BeywRpJeAg?WPAz38kEFcBmDptANE2I6CA"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "7피스(I,O,T,S,Z,L,J 각 1개)가 모두 필요하고 이어서 임의 3피스로 PC를 마무리해야 한다"
+   },
+   "coverage": {
+    "value": 0.1762207105064248,
+    "kind": "computed",
+    "basis": "solver.pc 모양 고정 모델: 이 7피스 모양으로 PC(4줄, 10피스)에 도달 가능한 큐의 비율. 제한 없는 PC율이 아니며 공개 PC 수치와 같은 양이 아니다. 7-bag 앞 11피스, 홀드 1, 완전 정보, slack 0, 거울 합집합, 모양 7피스 뒤 임의 3피스(core.reachable+줄 제거)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.1762207105064248,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "scope": "7-piece shape (no line clear) + any 3 pieces to a 4-line PC; NOT the unrestricted PC rate"
+    },
+    "report": {
+     "method": "pc_shape_dp",
+     "k": 7,
+     "values": {
+      "standard": 0.10751322751322752,
+      "mirror_union": 0.1762207105064248
+     },
+     "cross_check": {
+      "kind": "sampled_independent_dfs",
+      "exhaustive": false,
+      "hole_piece_multisets": 6,
+      "n": 300,
+      "dp_hits": 68,
+      "independent_hits": 68,
+      "mismatches": 0,
+      "seed": 5
+     },
+     "caveats": [
+      "표본 교차검증이며 전수 일치가 아니다",
+      "후보 모양이 표준 PC 오프너인지는 UNVERIFIED"
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 탐색으로 찾은 미검토 PC 모양 후보. 이 7피스 모양으로 PC에 도달 가능한 큐의 비율을 계산했을 뿐 제한 없는 PC율이 아니며 플레이 가치·후속 연결은 검토되지 않았다.",
     "strengths_ko": null,
     "weaknesses_ko": null,
     "counters_ko": null

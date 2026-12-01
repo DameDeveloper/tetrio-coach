@@ -52,6 +52,8 @@ def test_stored_candidates_are_complete_and_consistent():
         assert b["status"] == "unverified" and b["fumen"]["verified"] is False and b["coverage"]["verified"] is False
         assert b["coverage"]["kind"] == "computed" and b["coverage"]["source"] == "computed"
         assert b["sources"][0]["note"].startswith("discovered by solver.discover")
+        if b["family"] == "pc":  # PC는 test_pc.py가 따로 검증(T 포함, 모양 고정 모델)
+            continue
         r = b["coverage"]["report"]
         assert r["method"] == "exact_dp" and r["cross_check"]["matches_dp"] is True
         assert b["coverage"]["value"] == r["values"]["mirror_union"] >= (discover.TST_MIN_COVERAGE if b.get("family") == "tst" else discover.MIN_COVERAGE)
@@ -103,11 +105,11 @@ def _rows_from_fumen(fm):
 def test_every_stored_build_has_family_and_generator():
     doc = load_disc()
     fams = {b["family"] for b in doc["builds"]}
-    assert fams <= {"tsd", "tst"} and "tsd" in fams
+    assert fams <= {"tsd", "tst", "pc"} and "tsd" in fams
     for b in doc["builds"]:
         assert b["generator"]["id"] == discover.GENERATORS[b["family"]]
-        assert b["output"]["kind"] == {"tsd": "TSD", "tst": "TST"}[b["family"]]
-        assert b["id"].startswith("disc-tst-" if b["family"] == "tst" else "disc-")
+        assert b["output"]["kind"] == {"tsd": "TSD", "tst": "TST", "pc": "PC"}[b["family"]]
+        assert b["id"].startswith({"tst": "disc-tst-", "pc": "disc-pc-"}.get(b["family"], "disc-"))
         # 중복 피스(TST)는 개수만큼 반복되어 k와 맞는다
         assert len(b["requires"]["pieces_any"][0]["pieces"]) == b["coverage"]["report"]["k"]
     assert sum(1 for b in doc["builds"] if b["family"] == "tsd") >= 3

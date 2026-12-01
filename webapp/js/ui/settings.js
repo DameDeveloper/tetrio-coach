@@ -4,8 +4,10 @@ import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
 import { applyPalette } from '../render/theme.js';
 
+// 비교 봇 실행 위치: auto(브라우저 웹워커, 실패 시 서버 Python으로 폴백) | js(브라우저만) | python(서버만)
+export const DEFAULT_BOT_ENGINE = 'auto';
 export const DEFAULTS = {
-  lang: '', colorblind: false, showGhost: true,
+  lang: '', bot_engine: DEFAULT_BOT_ENGINE, colorblind: false, showGhost: true,
   handling: { das: 10, arr: 2, sdf: 6, lockDelay: 500 },
   keys: { left: 'ArrowLeft', right: 'ArrowRight', softDrop: 'ArrowDown', hardDrop: 'Space', cw: 'ArrowUp', ccw: 'KeyZ',
     r180: 'KeyA', hold: 'KeyC', undo: 'Backspace', restart: 'KeyR', hint: 'KeyH' },
@@ -56,6 +58,8 @@ export async function mount(root, ctx) {
       h('label', {}, t('lab.set.arr')), num('handling', 'arr', 0, 10, 0.5),
       h('label', {}, t('lab.set.sdf')), num('handling', 'sdf', 1, 100, 1),
       h('label', {}, t('lab.set.lockDelay')), num('handling', 'lockDelay', 100, 2000, 50),
+      h('label', {}, t('lab.set.bot_engine')), h('select', { 'aria-label': t('lab.set.bot_engine'), id: 'set-bot-engine', style: 'max-width:100%;min-width:0', onchange: (e) => { st.bot_engine = e.target.value; } },
+        ['auto', 'js', 'python'].map((v) => h('option', { value: v, selected: v === st.bot_engine }, t('lab.set.bot_engine.' + v)))),
       h('label', {}, t('lab.set.colorblind')), h('input', { type: 'checkbox', checked: st.colorblind, onchange: (e) => { st.colorblind = e.target.checked; applyPalette(st); } }),
       h('label', {}, t('lab.set.show_ghost')), h('input', { type: 'checkbox', checked: st.showGhost, onchange: (e) => { st.showGhost = e.target.checked; } })),
     h('h3', { style: 'margin-top:16px' }, t('lab.set.keys')),

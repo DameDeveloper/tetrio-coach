@@ -316,7 +316,9 @@ def cached_builder(srv, inner, shas: dict):
     return build
 
 
-def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) -> dict:
+def start_analysis(srv, ids, player, builder=None, start_thread: bool = True, engine: str = 'python') -> dict:
+    if engine not in ('python', 'js'):
+        raise AnalyzeError(400, 'bad engine')
     if not isinstance(ids, list) or not ids or len(ids) > 50 or not all(isinstance(i, str) for i in ids) or not isinstance(player, str) or not player.strip():
         raise AnalyzeError(400, 'bad request')
     files = []
@@ -367,7 +369,10 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) ->
                     j['title'] = f"{f['name']} · {pname} · R{j['round_idx'] + 1}"
                     jobs.append(j)
             jobs = jobs[-MAX_UPLOAD_ROUNDS:]
-            srv.set_job(UPLOAD_JOB, total=len(jobs), result_ids=[j['id'] for j in jobs])
+            srv.set_job(UPLOAD_JOB, total=len(jobs), result_ids=[j['id'] for j in jobs], engine=engine, pending=[])
+            if engine == 'js':  # 봇 탐색은 브라우저 웹워커가 한다: 캐시에 없는 라운드는 클라이언트가 bot_input/bot_commit 으로 채운다
+                _js_plan(srv, jobs, {f['path']: f['sha'] for f in files}, pname, errors)
+                return
             b = cached_builder(srv, builder or lab_bridge.default_builder, {f['path']: f['sha'] for f in files})
             lab_bridge.run_analysis(srv, jobs, pname, b, ev, job_id=UPLOAD_JOB, pre_errors=errors)
         except Exception as e:
@@ -375,4 +380,86 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) ->
 
     if start_thread:
         threading.Thread(target=work, name='lab-upload-analysis', daemon=True).start()
-    return {'job': UPLOAD_JOB, 'player': pname, 'files': len(files)}
+    return {'job': UPLOAD_JOB, 'player': pname, 'files': len(files), 'engine': engine}
+
+
+# --- 브라우저(웹워커) 봇 경로 -------------------------------------------------------------------
+_BOT_LOCK = threading.Lock()
+BOT_ID_RE = re.compile(r'^[A-Za-z0-9_.-]{1,120}$')
+ROUND_JS = 'roundjs'  # 웹워커 봇이 만든 라운드 문서 캐시 종류(서버 Python 'round' 와 분리: 프로파일이 다르다)
+
+
+def _publish(srv, job: dict, doc: dict) -> None:
+    """lab_bridge.run_analysis 와 같은 방식으로 문서와 index.json 을 기록한다."""
+    with _BOT_LOCK:
+        srv.write_data(f"replay_compare_{job['id']}.json", doc)
+        index = lab_bridge._read_index(srv.lab_dir)
+        index['items'] = [it for it in index['items'] if it.get('id') != job['id']] + [
+            {'id': job['id'], 'title': job['title'], 'source': Path(job['source']).name, 'round': job['round_idx'] + 1,
+             'created': time.strftime('%Y-%m-%d %H:%M:%S')}]
+        srv.write_data('index.json', index)
+
+
+def _js_plan(srv, jobs: list[dict], shas: dict, player: str, errors: list) -> None:
+    pending, cached = {}, 0
+    for j in jobs:
+        key = round_key(shas[j['source']], player, j['round_idx'])
+        doc = cache_get(srv, ROUND_JS, key)
+        if doc is not None and doc.get('schema') == 'replay_compare/1':
+            _publish(srv, j, doc)
+            cached += 1
+        else:
+            pending[j['id']] = {**j, 'player': player, 'key': key}
+    with _BOT_LOCK:
+        srv.bot_pending = pending
+    waiting = bool(pending)
+    srv.set_job(UPLOAD_JOB, state='awaiting_client' if waiting else 'done', stage='awaiting_client' if waiting else 'done',
+                progress=(len(jobs) - len(pending)) / max(len(jobs), 1), done=len(jobs) - len(pending), cached=cached,
+                pending=list(pending), errors=errors)
+
+
+def _bot_job(srv, rid: str) -> dict:
+    if not BOT_ID_RE.match(str(rid)):
+        raise AnalyzeError(404, 'no such round')
+    with srv.jobs_lock:
+        ev = srv.cancels.get(UPLOAD_JOB)
+    if ev is not None and ev.is_set():
+        srv.set_job(UPLOAD_JOB, state='cancelled')
+        raise AnalyzeError(409, 'cancelled')
+    info = (getattr(srv, 'bot_pending', None) or {}).get(rid)
+    if info is None:
+        raise AnalyzeError(404, 'no such pending round')
+    return info
+
+
+def bot_input(srv, rid: str) -> dict:
+    info = _bot_job(srv, rid)
+    from solver.compare import bot_input as _bi
+    try:
+        return _bi(info['source'], info['player'], info['round_idx'])
+    except Exception as e:
+        raise AnalyzeError(500, f'{type(e).__name__}: {e}') from None
+
+
+def bot_commit(srv, rid: str, result) -> dict:
+    """워커 결과를 검증/재생해 문서를 만든다. 검증 실패(BotMismatch)는 422 -> 클라이언트가 서버 Python 분석으로 폴백한다."""
+    info = _bot_job(srv, rid)
+    from solver.compare import BotMismatch, finish_compare
+    try:
+        doc = lab_bridge.sanitize_json(finish_compare(info['source'], info['player'], info['round_idx'], result))
+    except BotMismatch as e:
+        raise AnalyzeError(422, f'bot result rejected: {e}') from None
+    except Exception as e:
+        raise AnalyzeError(500, f'{type(e).__name__}: {e}') from None
+    _publish(srv, info, doc)
+    cache_put(srv, ROUND_JS, info['key'], doc)
+    with _BOT_LOCK:
+        pend = getattr(srv, 'bot_pending', {})
+        pend.pop(rid, None)
+        left = list(pend)
+    total = (srv.jobs.get(UPLOAD_JOB) or {}).get('total', 0) or 1
+    fields = {'pending': left, 'done': total - len(left), 'progress': (total - len(left)) / total}
+    if not left:
+        fields.update(state='done', stage='done', progress=1.0)
+    srv.set_job(UPLOAD_JOB, **fields)
+    return {'ok': True, 'left': len(left)}

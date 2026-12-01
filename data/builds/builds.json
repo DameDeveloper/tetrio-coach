@@ -806,7 +806,7 @@
     ],
     "verified": true,
     "source": "https://four.lol/openers/albatross",
-    "note": "four.lol Albatross 페이지 첫 fumen",
+    "note": "four.lol Albatross 페이지 첫 fumen 2026-12-01 재확인: page-data JSON의 fumen 문자열과 builds.json pages[0]이 완전 일치, core.fumen 왕복 성공.",
     "page_count": 1
    },
    "variants": [],
@@ -887,7 +887,7 @@
     {
      "url": "https://four.lol/openers/albatross",
      "title": "Albatross (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
       "names",
@@ -896,21 +896,21 @@
       "weaknesses",
       "fumen"
      ],
-     "note": "공중 TSD로 시작하는 새 계열 중 가장 널리 쓰임. 첫 백에서 소프트드롭이 잦은 점이 약점."
+     "note": "공중 TSD로 시작하는 새 계열 중 가장 널리 쓰임. 첫 백에서 소프트드롭이 잦은 점이 약점. 본문 재확인: Air-TSD→TST→TSD 새 오프너, 이른 O 필요, 첫 백 소프트드롭이 큰 약점, 2nd bag TST/TSD 후속."
     },
     {
      "url": "https://harddrop.com/wiki/Albatross_Special",
      "title": "Albatross Special (Hard Drop)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "wiki",
      "claims": [
       "names",
       "requires"
      ],
-     "note": "위키: T를 낭비하지 않고 TSD 뒤 TST가 이어짐, 이른 O 필요."
+     "note": "위키: T를 낭비하지 않고 TSD 뒤 TST가 이어짐, 이른 O 필요. 2026-12-01 재접속 200."
     }
    ],
-   "status": "unverified",
+   "status": "verified",
    "legacy_ref": "Albatross",
    "legacy": {
     "full_name": "Albatross SP (アルバトロスSP)",
@@ -1129,9 +1129,13 @@
     "stage": "opening"
    },
    "fumen": {
-    "pages": [],
-    "verified": false,
-    "source": null
+    "pages": [
+     "v115@pgh0Heg0Ieg0AeywEeglBewwQ4CeRpglAeBtR4BeRp?hlAeBtQ4zhJeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/methods/triple-double",
+    "note": "four.lol Triple Double 페이지 \"Opening C-Spin\" 절의 첫 fumen(1페이지, L/Z/S/T/J/O/I 7피스 28칸, ZST 코어). 정적 HTML이 아니라 page-data JSON에서 수집, core.fumen 왕복 성공.",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -1205,15 +1209,28 @@
     {
      "url": "https://four.lol/methods/triple-double",
      "title": "Triple Double (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
-      "names"
+      "names",
+      "fumen",
+      "sequence"
      ],
-     "note": "four.lol Triple Double 페이지에 C-Spin 오프닝 절이 있음."
+     "note": "four.lol Triple Double 페이지: \"Opening C-Spin\" 절이 TKI積み로 표기, TST→TSD 또는 TST 오프너, 나머지 블록은 자유 스택. 같은 페이지가 일본 커뮤니티는 TKI를 C-Spin이라 부른다고 주의 표기."
+    },
+    {
+     "url": "https://harddrop.com/wiki/C-Spin",
+     "title": "C-Spin (Hard Drop Tetris Wiki)",
+     "accessed": "2026-12-01",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "본문 확인: C-Spin(TKI積み)은 Triple Double Attack의 일종, TST 뒤 보통 3백 안에 TSD, ZST 코어가 가장 흔한 오프너, 초보자에게 어렵다고 서술. fumen 문자열은 페이지에 없음(이미지)."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "C-Spin",
    "legacy": {
     "full_name": "C-Spin",
@@ -1427,9 +1444,13 @@
     "stage": "mid"
    },
    "fumen": {
-    "pages": [],
-    "verified": false,
-    "source": null
+    "pages": [
+     "v115@FfglIeglIehlHeQ4CeAtE8R4AeBtE8glQ4AeAtg0E8?glCeg0E8hlAeh0E8Q4CeAtE8R4AeBtE8glQ4AeAtg0E8glC?eg0E8hlAeh0E8Q4CeAtE8R4AeBtF8Q4AeAtF8JeAgH"
+    ],
+    "verified": true,
+    "source": "https://four.lol/stacking/lst",
+    "note": "four.lol LST Stacking 페이지 \"Basics\" 절의 첫 fumen(1페이지, LSJZ 반복 패턴 예시, 16줄 높이). 첫 bag 완성 모양이 아니라 스택 패턴 예시이므로 solver 커버리지 대상 아님. page-data JSON에서 수집, core.fumen 왕복 성공.",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -1450,8 +1471,10 @@
    },
    "output": {
     "attack_lines": null,
-    "kind": null,
-    "sequence": null,
+    "kind": "TSD 반복",
+    "sequence": [
+     "TSD"
+    ],
     "pc": false,
     "b2b_after": null,
     "pc_chance": null
@@ -1496,9 +1519,21 @@
       "relationship"
      ],
      "note": "Fractal 위에 Fractal을 쌓는 방식이 LST Stacking이라는 서술(독립 페이지는 못 찾음)."
+    },
+    {
+     "url": "https://four.lol/stacking/lst",
+     "title": "LST Stacking (four.lol)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "names",
+      "sequence"
+     ],
+     "note": "본문 확인: LST는 versus/Ultra에서 쓰는 실용적 스태킹, LSJZ를 반복, \"Fractal 위에 Fractal\", flat top TKI의 세 번째 TSD부터 시작, 대체 피스 조합과 흔한 실수 절. harddrop.com/wiki/LST_Stacking은 2026-12-01 기준 404. output: Fractal(TSD→TSD) 위에 Fractal을 쌓는 방식이고 세 번째 TSD부터 이어 쌓으므로 TSD 반복으로만 기록(횟수·공격량은 출처에 없어 null)."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "LST Stacking",
    "legacy": {
     "full_name": "LST Stacking",
@@ -1547,7 +1582,7 @@
     ],
     "verified": true,
     "source": "https://four.lol/methods/imperial-cross",
-    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보) 2026-12-01 재확인: page-data JSON의 fumen 문자열과 builds.json pages[0]이 완전 일치, core.fumen 왕복 성공.",
     "page_count": 2
    },
    "variants": [],
@@ -1622,17 +1657,17 @@
     {
      "url": "https://four.lol/methods/imperial-cross",
      "title": "Imperial Cross (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
       "names",
       "sequence",
       "fumen"
      ],
-     "note": "TSD→TSD 셋업, Fractal과 오버행 위치만 다르고 더 느림. flat top TKI 후속으로 인기."
+     "note": "TSD→TSD 셋업, Fractal과 오버행 위치만 다르고 더 느림. flat top TKI 후속으로 인기. 본문 재확인: TSD→TSD 셋업, Fractal과 오버행 위치만 다름, 첫 TSD에 회전 5번이 필요할 수 있어 Fractal보다 느림, flat top TKI 후속으로 인기."
     }
    ],
-   "status": "unverified",
+   "status": "verified",
    "legacy_ref": "Imperial Cross",
    "legacy": {
     "full_name": "Imperial Cross",
@@ -1681,7 +1716,7 @@
     ],
     "verified": true,
     "source": "https://four.lol/methods/fractal",
-    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보) 2026-12-01 재확인: page-data JSON의 fumen 문자열과 builds.json pages[0]이 완전 일치, core.fumen 왕복 성공.",
     "page_count": 3
    },
    "variants": [],
@@ -1753,17 +1788,17 @@
     {
      "url": "https://four.lol/methods/fractal",
      "title": "Fractal (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
       "names",
       "sequence",
       "fumen"
      ],
-     "note": "TSD→TSD 셋업(일본어 ダブルダガー), 기존 TSD 위에 쌓는 방법 등 4가지."
+     "note": "TSD→TSD 셋업(일본어 ダブルダガー), 기존 TSD 위에 쌓는 방법 등 4가지. 본문 재확인: TSD→TSD 셋업(일본 커뮤니티에서 ダブルダガー), 기존 TSD 위에 쌓는 방법 등 4가지, LSJZ 반복이 LST Stacking의 기반."
     }
    ],
-   "status": "unverified",
+   "status": "verified",
    "legacy_ref": "Fractal",
    "legacy": {
     "full_name": "Fractal (연속 T-Spin)",
@@ -1830,7 +1865,7 @@
    },
    "output": {
     "attack_lines": null,
-    "kind": null,
+    "kind": "Combo",
     "sequence": null,
     "pc": false,
     "b2b_after": null,
@@ -1875,9 +1910,30 @@
       "names"
      ],
      "note": "4열 콤보 셋업 페이지(가장 어렵고 위험하지만 가장 긴 콤보)."
+    },
+    {
+     "url": "https://four.lol/stacking/4-wide",
+     "title": "4-Wide (four.lol)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "본문 확인: 4열을 비우고 잔여 블록 3개를 남겨 콤보를 잇는 스태킹, 가드라인 클라이언트에서 콤보 9부터 가비지 효율이 높아 악명, 미스드롭이 치명적, Center/Side 4-Wide 구분. fumen은 빈 필드 틀과 후속 예시뿐이라 대표 모양을 정하지 않아 채우지 않음."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Glossary",
+     "title": "Glossary (Hard Drop Tetris Wiki)",
+     "accessed": "2026-12-01",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "용어집 4-wide 항목: 4열을 열어 두고 잔여 블록으로 싱글을 반복해 높은 콤보를 내는 스태킹. 한쪽 끝(S4W) 또는 중앙(C4W)."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "4-wide",
    "legacy": {
     "full_name": "4-Wide Combo",
@@ -1944,8 +2000,10 @@
    },
    "output": {
     "attack_lines": null,
-    "kind": null,
-    "sequence": null,
+    "kind": "Quad",
+    "sequence": [
+     "Quad"
+    ],
     "pc": false,
     "b2b_after": null,
     "pc_chance": null
@@ -1988,9 +2046,30 @@
       "relationship"
      ],
      "note": "MKO 이후 6-3 스태킹으로 이행 가능하다는 서술(독립 페이지는 못 찾음)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Glossary",
+     "title": "Glossary (Hard Drop Tetris Wiki)",
+     "accessed": "2026-12-01",
+     "kind": "wiki",
+     "claims": [
+      "names",
+      "sequence"
+     ],
+     "note": "용어집 6-3 항목(/wiki/6-3 리다이렉트): 7번째 열을 Tetris(Quad)용으로 비워 6칸 스택과 3칸 스택으로 나누는 스태킹, 40 Lines에서 주로 사용. harddrop.com/wiki/6-3_Stacking은 2026-12-01 기준 404. 전용 fumen 출처는 찾지 못함."
+    },
+    {
+     "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/6-3_stacking",
+     "title": "6-3 Stacking (Avergrove 학습 노트)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "names"
+     ],
+     "note": "본문 확인: 6-3은 stacking의 사실상 표준, 스프린트에서 KPP가 적게 들고 VS에서는 3칸 쪽에 TSD 오버행을 모듈식으로 쌓는다는 서술, 하트(3x3 구멍 하나) 형태 강조. fumen 문자열 없음."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "6-3 Stacking",
    "legacy": {
     "full_name": "6-3 Stacking",
@@ -2090,9 +2169,19 @@
      "kind": "legacy",
      "claims": [],
      "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Downstack",
+     "title": "Downstack (Hard Drop Tetris Wiki)",
+     "accessed": "2026-12-01",
+     "kind": "wiki",
+     "claims": [
+      "names"
+     ],
+     "note": "본문 확인(짧은 문서): 스택 높이를 낮추려 필드의 블록을 지우는 행위, 멀티플레이에서는 주로 상대가 보낸 가비지를 지우는 것. 외부 링크로 Downstacking Guide 등. 기법·수치·fumen 서술은 없음. harddrop.com/wiki/Downstacking은 2026-12-01 기준 404."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "Downstacking",
    "legacy": {
     "full_name": "Downstacking",
@@ -2567,8 +2656,8 @@
       "names",
       "family"
      ],
-     "note": "검색 스니펫만 확인, 본문 미확인.",
-     "accessed": "2026-11-30"
+     "note": "2026-12-01 본문 확인: TDPC 계열 빌드(Gamushiro 등)를 하나로 묶은 오프너, VS에서 Dot Cannon은 MS2의 단순화판(Setup 2C Stray Cannon + 2E Compromise), 2C는 DPC·14L PC 가능, Blitz에서는 VS 풀이 재사용. 페이지 fumen 6개는 Stray Cannon 8L 풀이 등 PC 해이고 MS2 첫 bag 완성 모양이 아니라 fumen은 채우지 않음.",
+     "accessed": "2026-12-01"
     },
     {
      "url": "https://sites.google.com/view/iverhang/articles/top-openers-for-tetr-io-s1",
@@ -3141,7 +3230,7 @@
     "b2b_after": null,
     "pc_chance": null
    },
-   "difficulty": null,
+   "difficulty": "hard",
    "memorization": null,
    "memorization_basis": null,
    "rating": {
@@ -3173,15 +3262,16 @@
     {
      "url": "https://four.lol/methods/bt-cannon",
      "title": "BT Cannon (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
+      "difficulty",
+      "fumen",
       "names",
       "origin",
-      "sequence",
-      "fumen"
+      "sequence"
      ],
-     "note": "개요, 오프너 루프, 백별 경로."
+     "note": "개요, 오프너 루프, 백별 경로. 2026-12-01 본문 재확인(page-data): 복잡한 셋업 중 하나라 기회를 알아채기 어렵고 모양이 복잡해 셋업에 피스를 더 쓴다는 서술 -> difficulty=hard (출처의 난이도 라벨이 아니라 본문 서술 기반 해석)."
     },
     {
      "url": "https://harddrop.com/wiki/BT_Cannon",
@@ -7107,7 +7197,7 @@
     "b2b_after": null,
     "pc_chance": null
    },
-   "difficulty": null,
+   "difficulty": "hard",
    "memorization": null,
    "memorization_basis": null,
    "rating": {
@@ -7130,15 +7220,16 @@
     {
      "url": "https://four.lol/methods/polymer-tspin",
      "title": "Polymer T-Spins (four.lol)",
-     "accessed": "2026-11-30",
+     "accessed": "2026-12-01",
      "kind": "doc",
      "claims": [
+      "difficulty",
+      "fumen",
       "names",
       "sequence",
-      "weaknesses",
-      "fumen"
+      "weaknesses"
      ],
-     "note": "개요와 하위 유형."
+     "note": "개요와 하위 유형. 2026-12-01 본문 재확인(page-data): 부피가 크고 일반 TSD보다 정리하기 까다로워 대전에서 적절히 쓰기 어렵다는 서술 -> difficulty=hard (출처의 난이도 라벨이 아니라 본문 서술 기반 해석)."
     }
    ],
    "status": "verified",

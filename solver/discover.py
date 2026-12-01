@@ -1,4 +1,4 @@
-"""새 빌드 후보 발굴(결정적 시드 탐색). 계열: tsd(아래 설명), tst(3줄 슬롯, 아래 enumerate_tst_stacks), dt(TSD->TST 시뮬레이션 프로브, 엔트리 없음). PC는 미구현(README).
+"""새 빌드 후보 발굴(결정적 시드 탐색). 계열: tsd(아래 설명), tst(3줄 슬롯, 아래 enumerate_tst_stacks), dt(TSD->TST 시뮬레이션 프로브, 엔트리 없음). pc(7피스 모양 고정 PC 모델, solver.pc).
 
 [TSD 계열]
 
@@ -19,7 +19,7 @@ from core.movegen import reachable
 from core.pieces import cells as piece_cells
 from core.rules import Rules
 
-from . import bits, coverage, pathfind
+from . import bits, coverage, pathfind, pc
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDS_PATH = ROOT / "data" / "builds" / "builds.json"
@@ -30,7 +30,7 @@ TIME_MS = 240_000     # 안전장치일 뿐, 발동하면 truncated=true
 MAX_H = 4
 MAX_NODES = 400_000   # 탐색 노드 상한(결정성 보장)
 PIECES_NO_T = "IOSZLJ"
-GENERATORS = {"tsd": "discover.tsd-slot.v1", "tst": "discover.tst-slot.v1", "dt": "discover.dt-probe.v1"}
+GENERATORS = {"tsd": "discover.tsd-slot.v1", "tst": "discover.tst-slot.v1", "dt": "discover.dt-probe.v1", "pc": "discover.pc-shape.v1"}
 MIN_COVERAGE = 0.30   # 이보다 낮은 후보는 쓰지 않는다
 N_OUT = 5             # 확정(compute_build)할 후보 수 상한
 SCORE_POOL = 60       # 정확 DP 점수를 매길 후보 수 상한
@@ -42,6 +42,13 @@ TST_MIN_COVERAGE = 1e-4    # 8피스라 커버리지가 매우 낮다: 사실상
 TST_N_OUT = 3
 TST_SCORE_POOL = 20
 DT_MAX_LIST = 5
+# PC 계열(solver.pc 모양 고정 모델): 구멍 12칸(3피스) 후보 중 고정 의사난수 순서로 PC_TILE_MAX개에만 정확 피복(7피스 각 1개)을 시도한다.
+PC_TILE_MAX = 40_000
+PC_TAIL_MIN = 1        # 구멍 12칸을 3피스로 피복하는 피스 종류 조합(최대 84) 수의 하한(기하 대리 점수)
+PC_POOL = 16           # 정확 DP(pc.shape_coverage)를 돌릴 후보 수 상한
+PC_N_OUT = 4
+PC_MIN_COVERAGE = 0.01
+PC_XCHECK_N = 300      # 후보당 교차검증 표본(고정 시드). 전수 일치가 아니다
 
 
 def _placements(piece, h=MAX_H):
@@ -356,6 +363,196 @@ def dt_probe(tst_cands, max_list=DT_MAX_LIST, rules=None):
     return probed, found[:max_list], len(found)
 
 
+# ---------------- PC 계열 (solver.pc: 이 7피스 모양으로 PC에 도달 가능한 큐의 비율) ----------------
+PIECES_ALL = "IOTSZLJ"
+_PC_PL = {p: _placements(p, 4) for p in PIECES_ALL}
+_FULL40 = (1 << 40) - 1
+_NOT_LEFT = sum(1 << i for i in range(40) if i % 10 != 0)
+_NOT_RIGHT = sum(1 << i for i in range(40) if i % 10 != 9)
+
+
+def _regions_ok(comp):
+    """남은 칸의 연결 영역이 모두 4의 배수 크기인가(7피스가 타일링하려면 필요)"""
+    while comp:
+        reg = comp & -comp
+        while True:
+            nr = (reg | ((reg << 1) & _NOT_LEFT) | ((reg >> 1) & _NOT_RIGHT) | (reg << 10) | (reg >> 10)) & comp
+            if nr == reg:
+                break
+            reg = nr
+        if bin(reg).count("1") % 4:
+            return False
+        comp &= ~reg
+    return True
+
+
+def _mask_cells(m):
+    return {(i % 10, i // 10) for i in range(40) if (m >> i) & 1}
+
+
+_BY_MIN = {}
+for _p in PIECES_ALL:
+    for _x, _y, _r, _cs in _PC_PL[_p]:
+        _BY_MIN.setdefault((_p, min(_cs, key=lambda c: (c[1], c[0]))), []).append(_cs)
+
+
+def _tilings(cellset):
+    """cellset(28칸)을 I,O,T,S,Z,L,J 각 1개로 정확 피복하는 모든 방법 -> [[(piece, cells), ...]] (결정적 순서)"""
+    out = []
+
+    def rec(rem, used, chosen):
+        if not rem:
+            out.append(list(chosen))
+            return
+        c0 = min(rem, key=lambda c: (c[1], c[0]))
+        for p in PIECES_ALL:
+            if p in used:
+                continue
+            for cs in _BY_MIN.get((p, c0), ()):
+                if cs <= rem:
+                    chosen.append((p, cs))
+                    rec(rem - cs, used | {p}, chosen)
+                    chosen.pop()
+    rec(frozenset(cellset), frozenset(), [])
+    return out
+
+
+def _hole_multisets(cellset):
+    """구멍 12칸을 테트로미노 3개로 피복하는 서로 다른 피스 종류 조합(중복 허용, 정렬 튜플)의 수. 줄 제거/도달성은 보지 않는 기하 대리 점수"""
+    found = set()
+
+    def rec(rem, chosen):
+        if not rem:
+            found.add(tuple(sorted(chosen)))
+            return
+        c0 = min(rem, key=lambda c: (c[1], c[0]))
+        for p in PIECES_ALL:
+            for cs in _BY_MIN.get((p, c0), ()):
+                if cs <= rem:
+                    rec(rem - cs, chosen + [p])
+    rec(frozenset(cellset), [])
+    return len(found)
+
+
+def pc_hole_sets():
+    """구멍 12칸 = 서로 겹치지 않는 3개 테트로미노 합집합. 모든 줄에 구멍 >=1(줄 제거 없음), 남은 28칸 영역 크기 %4 == 0.
+    -> 정렬된 비트마스크 목록 (40비트, 비트 y*10+x)"""
+    masks = sorted({sum(1 << (cy * 10 + cx) for cx, cy in cs) for p in PIECES_ALL for _x, _y, _r, cs in _PC_PL[p]})
+    row = (1 << 10) - 1
+    uni = set()
+    for i, a in enumerate(masks):
+        for j in range(i + 1, len(masks)):
+            b = masks[j]
+            if a & b:
+                continue
+            ab = a | b
+            for k in range(j + 1, len(masks)):
+                c = masks[k]
+                if ab & c:
+                    continue
+                u = ab | c
+                if all((u >> (10 * r)) & row for r in range(4)):
+                    uni.add(u)
+    return sorted(u for u in uni if _regions_ok(_FULL40 & ~u))
+
+
+def search_pc(builds, tile_max=PC_TILE_MAX, time_ms=TIME_MS):
+    """-> (후보 목록, stats). 후보 = {family:"pc", colors, key, tail}. 구멍 집합 순서는 고정 해시 순서라 결정적."""
+    ck, sk, _ = existing_keys(builds)
+    t0 = time.time()
+    holes = pc_hole_sets()
+    order = sorted(holes, key=lambda u: ((u * 2654435761) & 0xFFFFFFFF, u))
+    st = {"pc_hole_sets": len(holes), "pc_tile_tried": 0, "pc_tiled": 0, "pc_dup_existing": 0, "pc_dup_self": 0, "pc_tail_low": 0,
+          "pc_truncated": False}
+    seen, cands = set(), []
+    for u in order[:tile_max]:
+        if (time.time() - t0) * 1000 > time_ms:
+            st["pc_truncated"] = True
+            break
+        st["pc_tile_tried"] += 1
+        comp = _mask_cells(_FULL40 & ~u)
+        tl = _tilings(comp)
+        if not tl:
+            continue
+        st["pc_tiled"] += 1
+        tail = _hole_multisets(_mask_cells(u))
+        if tail < PC_TAIL_MIN:
+            st["pc_tail_low"] += 1
+            continue
+        for pls in tl:  # 같은 점유의 다른 피복 방법: 거울 포함 점유 키 중복 제거 후 첫 번째만 유지
+            colors = layout_rows([(p, 0, 0, 0, cs) for p, cs in pls])
+            c, sh = keys(colors)
+            if c in ck or sh in sk:
+                st["pc_dup_existing"] += 1
+                continue
+            if sh in seen:
+                st["pc_dup_self"] += 1
+                continue
+            seen.add(sh)
+            rep = min(colors, mirror_colors(colors), key=lambda x: "|".join(x))
+            cands.append({"family": "pc", "colors": rep, "key": sh, "tail": tail})
+            break
+    st["pc_candidates"] = len(cands)
+    return cands, st
+
+
+PC_BASIS = ("solver.pc 모양 고정 모델: 이 7피스 모양으로 PC(4줄, 10피스)에 도달 가능한 큐의 비율. 제한 없는 PC율이 아니며 공개 PC 수치와 같은 양이 아니다. "
+            "7-bag 앞 11피스, 홀드 1, 완전 정보, slack 0, 거울 합집합, 모양 7피스 뒤 임의 3피스(core.reachable+줄 제거)")
+
+
+def make_pc_entry(cand, vals, xc, fumen_str):
+    cid = "disc-pc-" + hashlib.sha1(cand["key"].encode()).hexdigest()[:8]
+    e = make_entry({"family": "tsd", "key": cand["key"], "kinds": ["PC"]},
+                   {"pieces": {p: 1 for p in PIECES_ALL}, "value": vals["mirror_union"], "assumptions": {}, "method": "pc_shape_dp", "k": 7,
+                    "values": vals, "cross_check": {}, "caveats": []}, fumen_str)
+    e["id"] = cid
+    e["family"] = "pc"
+    e["generator"] = {"id": GENERATORS["pc"], "tool": "solver.discover"}
+    e["names"] = [f"Discovered PC {cid[8:]}"]
+    e["tags"] = ["discovered", "unreviewed", "pc"]
+    e["requires"]["note"] = "7피스(I,O,T,S,Z,L,J 각 1개)가 모두 필요하고 이어서 임의 3피스로 PC를 마무리해야 한다"
+    e["output"].update(kind="PC", sequence=["PC"], pc=True, t_spin_kinds=[])
+    e["text"]["summary_ko"] = ("solver.discover가 탐색으로 찾은 미검토 PC 모양 후보. 이 7피스 모양으로 PC에 도달 가능한 큐의 비율을 계산했을 뿐 "
+                               "제한 없는 PC율이 아니며 플레이 가치·후속 연결은 검토되지 않았다.")
+    e["coverage"].update(value=vals["mirror_union"], computed=vals["mirror_union"], basis=PC_BASIS,
+                         assumptions={"hold": 1, "mirror": True, "slack": 0, "preview": "full", "reach": "core.reachable", "steps": pc.PC_STEPS,
+                                      "scope": "7-piece shape (no line clear) + any 3 pieces to a 4-line PC; NOT the unrestricted PC rate"})
+    e["coverage"]["report"] = {"method": "pc_shape_dp", "k": 7, "values": vals,
+                               "cross_check": {"kind": "sampled_independent_dfs", "exhaustive": False, "hole_piece_multisets": cand["tail"], **xc},
+                               "caveats": ["표본 교차검증이며 전수 일치가 아니다", "후보 모양이 표준 PC 오프너인지는 UNVERIFIED"]}
+    return e
+
+
+def finalize_pc(cands, n_out=PC_N_OUT, pool=PC_POOL, xcheck_n=PC_XCHECK_N):
+    """기하 점수 상위 pool개를 pc.shape_coverage(정확 DP)로 계산해 mirror_union 내림차순으로, 표본 교차검증 불일치 0 + PC_MIN_COVERAGE 이상인 n_out개를 확정
+    -> (entries, rejected)"""
+    entries, rejected, scored = [], [], []
+    for c in sorted(cands, key=lambda c: (-c["tail"], c["key"]))[:pool]:
+        fm = encode_fumen(c["colors"], "solver.discover")
+        if _fumen.decode(fm)[0]["colors"] != c["colors"]:
+            rejected.append((c["key"], "fumen round-trip mismatch"))
+            continue
+        try:
+            vals = pc.shape_coverage(fm)
+        except pathfind.Unsupported as e:
+            rejected.append((c["key"], "unsupported: " + str(e)))
+            continue
+        if vals["mirror_union"] < PC_MIN_COVERAGE:
+            rejected.append((c["key"], "coverage below minimum"))
+            continue
+        scored.append((vals["mirror_union"], c, vals, fm))
+    scored.sort(key=lambda t: (-t[0], t[1]["key"]))
+    for _v, c, vals, fm in scored:
+        if len(entries) >= n_out:
+            break
+        xc = pc.xcheck(fm, xcheck_n)
+        if xc["mismatches"]:
+            rejected.append((c["key"], "cross-check mismatch"))
+            continue
+        entries.append(make_pc_entry(c, vals, xc, fm))
+    return entries, rejected
+
+
 def cheap_score(cand):
     fm = encode_fumen(cand["colors"])
     try:
@@ -432,7 +629,7 @@ def finalize(cands, n_out=N_OUT, min_cov=MIN_COVERAGE, pool=SCORE_POOL, max_scor
     return entries, rejected, len(scored)
 
 
-def run(builds_path=BUILDS_PATH, max_nodes=MAX_NODES, time_ms=TIME_MS, n_out=N_OUT, tst_nodes=TST_NODES, tst_n_out=TST_N_OUT):
+def run(builds_path=BUILDS_PATH, max_nodes=MAX_NODES, time_ms=TIME_MS, n_out=N_OUT, tst_nodes=TST_NODES, tst_n_out=TST_N_OUT, pc_n_out=PC_N_OUT):
     builds = json.loads(Path(builds_path).read_text(encoding="utf-8"))["builds"]
     t0 = time.time()
     cands, st = search(builds, max_nodes, time_ms)
@@ -451,12 +648,19 @@ def run(builds_path=BUILDS_PATH, max_nodes=MAX_NODES, time_ms=TIME_MS, n_out=N_O
     probed, dts, n_dt = dt_probe(tcands)
     # 대체 경로: TSD 후보 스택 자체 위에서 TSD 다음 TST가 이어지는지
     n_dt_tsd = sum(1 for c in cands if dt_sequence(_rows_of({(x, y) for y, r in enumerate(c["colors"]) for x, ch in enumerate(r) if ch != "_"})))
-    st.update(dt_probed=probed, dt_sequences=n_dt, dt_from_tsd_candidates=len(cands), dt_from_tsd_found=n_dt_tsd, dt_s=round(time.time() - t4, 1), total_s=round(time.time() - t0, 1),
-              pc="not attempted (see README)")
+    t5 = time.time()
+    st.update(dt_probed=probed, dt_sequences=n_dt, dt_from_tsd_candidates=len(cands), dt_from_tsd_found=n_dt_tsd, dt_s=round(t5 - t4, 1))
+    # PC (모양 고정 모델, solver.pc)
+    pcands, pst = search_pc(builds, time_ms=time_ms)
+    t6 = time.time()
+    pentries, prej = finalize_pc(pcands, pc_n_out)
+    st.update(pst)
+    st.update(pc="shape-fixed model (see README)", pc_search_s=round(t6 - t5, 1), pc_finalize_s=round(time.time() - t6, 1), pc_rejected=len(prej),
+              pc_xcheck_n=PC_XCHECK_N, total_s=round(time.time() - t0, 1))
     return {"schema": "builds/1", "generator": {"tool": "solver.discover", "version": "d2", "max_nodes": max_nodes,
                                                 "families": GENERATORS},
             "note": "unreviewed candidates; verified:false means computed by solver, not that the build is good play",
-            "stats": st, "builds": entries + tentries, "dt_probe": dts}
+            "stats": st, "builds": entries + tentries + pentries, "dt_probe": dts}
 
 
 def report_md(doc):
@@ -471,17 +675,35 @@ def report_md(doc):
          f"TST 가능 {st['tst_spin_stacks']}, 기존 중복 {st['tst_dup_existing']}, 자체 중복 {st['tst_dup_self']}, 후보 {st['tst_candidates']}, "
          f"커버리지 {TST_MIN_COVERAGE} 이상 {st['tst_scored_ge_min']}, 거절 {st['tst_rejected']}, truncated={st['tst_truncated']}",
          f"- DT: 정확 열거 불가(아래 한계). TST 후보 x 바닥 열 {st['dt_probed']}개를 시뮬레이션해 TSD->TST가 이어지는 보드 {st['dt_sequences']}개(목록은 `dt_probe`, 커버리지 없음). TSD 후보 {st['dt_from_tsd_candidates']}개 스택 자체에서 TST가 이어지는 것 {st['dt_from_tsd_found']}개",
-         "- PC: 시도하지 않음(아래 한계)",
+         f"- PC(모양 고정 모델, `solver.pc`): 구멍 12칸 후보 {st['pc_hole_sets']}개 중 고정 의사난수 순서로 {st['pc_tile_tried']}개에 7피스 정확 피복 시도(상한 {PC_TILE_MAX}), "
+         f"피복 가능 {st['pc_tiled']}, 기존 중복 {st['pc_dup_existing']}, 자체 중복 {st['pc_dup_self']}, 후보 {st['pc_candidates']}, 거절 {st['pc_rejected']}, truncated={st['pc_truncated']}",
          f"- 소요: TSD 탐색 {st['search_s']}s + 확정 {st['finalize_s']}s, TST 탐색 {st['tst_search_s']}s + 확정 {st['tst_finalize_s']}s, DT {st['dt_s']}s, 합계 {st['total_s']}s", "",
          "| id | family | 출력 | 피스 | mirror_union | standard | drop-only | no-hold | 열거 일치 | fumen |", "|---|---|---|---|---|---|---|---|---|---|"]
     for b in doc["builds"]:
+        if b["family"] == "pc":
+            continue
         r = b["coverage"]["report"]
         v = r["values"]
         L.append(f"| {b['id']} | {b['family']} | {'/'.join(b['output']['t_spin_kinds'])} | {''.join(b['requires']['pieces_any'][0]['pieces'])} (k={r['k']}) | "
                  f"{v['mirror_union']:.4f} | {v['standard']:.4f} | {v['mirror_union_harddrop_only']:.4f} | {v['mirror_union_no_hold']:.4f} | "
                  f"{r['cross_check']['matches_dp']} | `{b['fumen']['pages'][0]}` |")
     n_tsd = sum(1 for b in doc["builds"] if b["family"] == "tsd")
-    L += ["", f"TSD 후보 {n_tsd}개 (요구 3개 이상: {'충족' if n_tsd >= 3 else '미달'}), TST 후보 {len(doc['builds']) - n_tsd}개.", ""]
+    n_pc = sum(1 for b in doc["builds"] if b["family"] == "pc")
+    L += ["", f"TSD 후보 {n_tsd}개 (요구 3개 이상: {'충족' if n_tsd >= 3 else '미달'}), TST 후보 {len(doc['builds']) - n_tsd - n_pc}개, PC 후보 {n_pc}개.", ""]
+    if n_pc:
+        L += ["## PC 후보 (모양 고정 모델)", "",
+              "**이 값은 \"이 7피스 모양으로 PC에 도달 가능한 큐의 비율\"이며 제한 없는 PC율이 아니다. 공개 PC 수치(PCO 92.46% 등)와 같은 양이라고 주장하지 않는다.** "
+              "정의: 7피스 모양(줄 제거 없음, 28칸)을 빈 보드에 DAG 순서로 놓은 뒤 임의 3피스(core.reachable + 줄 제거)로 4줄 PC, 7-bag 앞 11피스, 홀드 1, 완전 정보, 거울 합집합. "
+              "후보 모양이 표준 PC 오프너인지는 UNVERIFIED. 교차검증은 고정 시드 무작위 큐 표본에서 독립 DFS와 큐별로 비교한 것이며 **전수 일치가 아니다**(표본 크기는 표의 n).", "",
+              "| id | 피스 | mirror_union | standard | 구멍 피스 조합 수 | 교차검증 n / 불일치 / 성공(DP,독립) | fumen |", "|---|---|---|---|---|---|---|"]
+        for b in doc["builds"]:
+            if b["family"] != "pc":
+                continue
+            r = b["coverage"]["report"]
+            c = r["cross_check"]
+            L.append(f"| {b['id']} | IOTSZLJ (k=7) + 3 | {r['values']['mirror_union']:.4f} | {r['values']['standard']:.4f} | {c['hole_piece_multisets']} | "
+                     f"{c['n']} / {c['mismatches']} / {c['dp_hits']},{c['independent_hits']} | `{b['fumen']['pages'][0]}` |")
+        L.append("")
     if doc.get("dt_probe"):
         L += ["## DT 프로브 (시뮬레이션만, builds 아님)", "", "| 바닥 열 c | 출력 | fumen |", "|---|---|---|"]
         L += [f"| {d['c']} | TSD -> TST | `{d['fumen']}` |" for d in doc["dt_probe"]]
@@ -492,7 +714,9 @@ def report_md(doc):
           "슬롯 열 위 줄 3/4에 칸이 있는 스택만 core.reachable로 검사하므로 다른 킥 경로의 TST는 놓칠 수 있다. 8피스라 커버리지가 낮다(0 초과 하한만 둠). "
           "T 피스는 요구하지 않으므로 실제 성공률은 이보다 낮다.",
           "- DT: 바닥 TSD 16칸 + TST 26칸으로 최소 11피스(k+1=12)라 교차검증 상한(k+1<=9)을 넘어 정확 열거·커버리지를 만들 수 없다. 시뮬레이션 프로브만 제공하며 T 두 개와 11피스+가 필요하다.",
-          "- PC: 4줄 PC는 10피스(k+1=11)라 같은 교차검증 상한을 넘고, 도해 DAG(solver.pathfind)는 도중 줄 제거를 시뮬레이션하지 않아(`full_rows` caveat) PC 도해의 커버리지는 신뢰할 수 없다. 별도 PC 탐색기는 만들지 않았다.",
+          "- PC: 4줄 PC 전체(10피스, k+1=11)는 5040 열거 교차검증 상한을 넘고 `solver.pathfind` DAG는 줄 제거를 시뮬레이션하지 않으므로, 7피스 모양 고정 모델(`solver.pc`)만 한다. "
+          "모양 7피스는 줄 제거 없이 높이 4 안, 모든 줄에 빈칸이 있어야 하고 남은 12칸이 3피스로 피복되는 모양만 열거하며(구멍 집합은 고정 의사난수 순서로 상한까지), 이어지는 3피스에서만 줄 제거를 시뮬레이션한다. "
+          "제한 없는 PC율이 아니며, 같은 모양의 다른 분해·덮인 빈칸이 있는 모양·모양 도중 줄 제거가 있는 PC는 찾지 않는다. 표본 교차검증은 전수 일치가 아니다.",
           "- 출력 종류는 도해 스택 위에서 T가 해당 T-스핀(core.reachable의 spin==full, 2/3줄)을 낼 수 있다는 사실뿐이다. 공격량·B2B·후속은 계산하지 않았다.",
           "- 커버리지는 하한 성격(fumen 한 배치 모양+거울, 홀드 1, 완전 정보, slack 0)이며 공개 수치와 같은 양이 아니다.",
           "- researcher 승격 전에는 `data/builds/builds.json`에 들어가지 않는다."]
