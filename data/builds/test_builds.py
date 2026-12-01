@@ -76,4 +76,4 @@ def test_verified_fumens_decode_and_roundtrip():
             pg = fumen.decode(x)
             assert pg and fumen.decode(fumen.encode(pg)) == pg, b['id']
             n += 1
-    assert n >= 30
+    assert n >= 25

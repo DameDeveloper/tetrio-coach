@@ -103,6 +103,21 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 
 리그 기본값으로 `tune search` 1스윕(28평가)을 다시 돌렸으나 train 점수를 올리는 후보가 없어(15.25 유지) **가중치를 교체하지 않았다**(버전 `w1-synthetic-2026-12-01` 유지). 규칙 변경에 따른 합성 지표 변화는 미미하다(공격/피스 +0.003~+0.018). 실제 리플레이(`samples/my_replays`) 시작 위치 검증은 기존 도구가 지원하지 않아 하지 않았다. 공격/피스는 여전히 0.35 안팎이다.
 
+### 실제 리플레이 시작 위치로 재보정 시도 (2026-12-01) — 가중치 교체 안 함, UNVERIFIED
+`python -m solver.tune evaluate|search --source replays --dir samples/my_replays`: 실제 리그 리플레이 라운드의 실제 큐(40피스)와 그 라운드에서 해당 플레이어가 받은 실제 가비지 일정을 빈 보드의 봇에 입력한다(`core.replay.extract_rounds`, queue_check=match, 40피스 이상인 라운드만, 파일당 앞쪽 2개). 디렉터리가 없으면 합성 소스로 폴백한다(CI 영향 없음). 중반 보드 시작은 구현하지 않았다(큐+가비지, 피스 0부터만). 리그 `Rules()`, tune 프로파일(노드 상한, 결정적).
+파일(이름순 p01..p10)을 파일 단위로 분할: p03, p06, p09는 홀드아웃(6라운드), 나머지 7파일은 train(14라운드).
+
+| 가중치 | 데이터 | 공격/피스 | 사망 | 평균 구멍 | 점수 |
+|---|---|---|---|---|---|
+| w1 (before) | 리플레이 train 14 | 0.298 | 1 | 1.50 | 5.89 |
+| w1 (before) | 리플레이 holdout 6 | 0.379 | 0 | 1.33 | 14.00 |
+| 재탐색 후보 (train 탐색, 28평가, 12.4분) | 리플레이 train 14 | 0.359 | 0 | 0.57 | 14.07 |
+| 재탐색 후보 | 리플레이 holdout 6 | 0.356 | 1 | 3.00 | 1.00 |
+| w1 (before) | 합성 holdout 8 | 0.350 | 0 | 1.25 | 13.375 |
+| 재탐색 후보 | 합성 holdout 8 | 0.331 | 0 | 1.38 | 12.19 |
+
+후보는 train 점수만 올렸고(5.89→14.07; reward.attack x1.6, plain_single/double x0.5, overhang x1.6, bumpiness x0.5→x1.6 등 변경) 리플레이 홀드아웃과 합성 홀드아웃 모두 나빠져 **교체하지 않았다**. w1 유지(`bot_level.attack_per_piece`=0.35 유지). 한계(UNVERIFIED): 라운드 20개는 표본이 작고 홀드아웃 6라운드(3파일)는 분산이 커서 개선/악화 어느 쪽도 일반화를 보장하지 않으며, 타인 리플레이이고 상대 가비지 일정은 해당 플레이어의 실제 진행 기준이라 봇의 행동에 반응하지 않는다. 봇이 사람이나 실제 TETR.IO보다 낫다는 근거가 아니다.
+
 ## Cold Clear 어댑터 (UNVERIFIED)
 `training.cold_clear_engine.best_move()`는 Cold Clear(`lib/cold_clear.dll`, `libcold_clear.so`, `libcold_clear.dylib`)를 시도하고, 라이브러리가 없거나 자체 점검에 실패하거나 불법 수를 내면 내장 빔서치로 폴백한다. 라이브러리 없음/가짜 라이브러리로만 테스트했고 실제 라이브러리로는 실행하지 못했다. 홀드 초기화는 미구현이며 ABI·구조체 배치는 가정이다. 아직 호출하는 모듈이 없다.
 
@@ -113,7 +128,17 @@ python -m solver.discover [--builds data/builds/builds.json] [--max-nodes 400000
 - 탐색: T가 아래를 향한 TSD 슬롯(열 c=1..8)을 고정하고 아래 두 줄 16칸을 T를 뺀 서로 다른 피스(I O S Z L J)로 정확 피복한 뒤, 위쪽(줄 2 이상, 높이 4 이하)에 피스를 최대 2개 더 얹는다(총 5~6피스). 난수 없이 고정 순서로 열거하며 노드 수 상한(`MAX_NODES`)이 결정성을 보장한다(상한에 닿으면 `stats.truncated=true`).
 - 필터: 완성 스택 위에서 `core.reachable`로 T가 `spin=="full"`이고 2줄을 지우는 수가 있어야 한다(출력 종류 TSD). 모양(좌우 거울·색 무시 점유 포함)이 `builds.json` 어떤 fumen 페이지와 같거나 후보끼리 같으면 버린다.
 - 점수/확정: 정확 DP(`solver.coverage`)로 점수를 매겨 `mirror_union >= 0.30`인 상위 후보를 `coverage.compute_build`(열거 교차검증 포함)로 확정한다. `exact_dp`가 아니거나 `cross_check.matches_dp`가 true가 아니면 버린다. fumen은 `core.fumen.encode`로 만들고 decode 왕복을 확인한다.
-- 출력: `discovered_builds.json`(`builds/1` 항목, `status:"unverified"`, `fumen.verified:false`, `coverage.kind:"computed"`, `coverage.source:"computed"`, `coverage.report`에 `coverage_report/1` 값) + `discovery_report.md`. `data/builds/`에는 쓰지 않는다(승격은 researcher).
+- 출력: `discovered_builds.json`(`builds/1` 항목 + `family`/`generator` 필드, 최상위 `dt_probe`, `status:"unverified"`, `fumen.verified:false`, `coverage.kind:"computed"`, `coverage.source:"computed"`, `coverage.report`에 `coverage_report/1` 값) + `discovery_report.md`. `data/builds/`에는 쓰지 않는다(승격은 researcher).
 - **검토되지 않은 후보다.** `verified:false`는 solver가 계산했다는 뜻이지 플레이 가치·후속 연결·공격량을 검증했다는 뜻이 아니다. 커버리지는 위 정의의 하한(도해 한 모양+거울)이다.
-- 실행 시간 예산(4코어급 Windows, CPython 3.13): 열거 약 1.6k노드/0.5초, 확정(점수 38개 + 상위 5개 compute_build) 약 9초, 전체 약 10초. 노드 상한 400,000은 이 문제 크기의 수백 배라 정상 실행에서는 닿지 않는다. 시간 안전장치 `TIME_MS`=240s.
-- 한계: 위 한 가지 TSD 슬롯 계열만 탐색한다. PC 셋업, T를 포함한 빌드, 다른 T-스핀 형태, 줄이 도중에 지워지는 빌드는 탐색하지 않는다.
+- 계열(`family`, 항목 최상위 필드; `generator.id`로 재현): `tsd`(`discover.tsd-slot.v1`, 위 설명), `tst`(`discover.tst-slot.v1`), `dt`(`discover.dt-probe.v1`, 엔트리 없음), PC는 미구현. id는 tsd `disc-<해시>`(기존 그대로), tst `disc-tst-<해시>`.
+- **TST 계열**: 세로 T가 줄 0~2를 모두 지나는 슬롯(3칸 막대 열 0~4, 나머지는 거울로 동치)을 고정하고 나머지 26칸을 T 제외 피스로 정확 피복한다. 26칸은 6종 피스 1개씩(24칸)으로 안 되므로 같은 피스를 최대 2개까지 허용(2 bag, 총 7~8피스; k+1=9가 열거 교차검증 상한 `enumerate_exact`의 한계)하고 줄 3 이상에만 놓인 지붕 피스 1개를 더할 수 있다(높이 5). 슬롯마다 노드 상한 `TST_NODES`=200k. 값싼 필요조건(슬롯 열 위 줄 3/4에 칸이 있음; 세로 T가 위에서 그냥 떨어질 수 없음)을 통과한 스택만 `core.reachable`로 확인해 `spin=="full"`이고 3줄을 지우는 수가 있는 것만 남긴다(TST 킥). 이 필요조건 때문에 열거는 완전하지 않다. 중복 제거는 기존 빌드와는 모양(거울 포함), 후보끼리는 색 키(같은 모양도 피스 배정이 다르면 커버리지가 달라서). 점수는 열거 순서 앞 20개(`TST_SCORE_POOL`)만 매기고 커버리지 > 1e-4 인 상위 3개를 compute_build(교차검증)로 확정한다. 8피스라 커버리지가 낮다(mirror_union 0.03~0.05, drop-only/no-hold는 0에 가깝다). T 피스는 요구하지 않으므로 실제 성공률은 더 낮다.
+- **DT 계열(정확 열거 불가)**: TSD 바닥 16칸 + TST 26칸 = 최소 42칸 = 11피스(k+1=12)라 교차검증 상한 9를 넘는다. 대신 (1) TST 후보 스택 아래에 TSD 바닥 두 줄(슬롯 열 c=1..8)을 깔고 `dt_sequence`(core.reachable로 TSD(spin full, 2줄) -> 줄 제거 보드에서 TST(spin full, 3줄))를 시뮬레이션하고, (2) TSD 후보 스택 자체 위에서도 TST가 이어지는지 검사한다. 이어지는 보드는 `dt_probe`(회색 칸 fumen, 커버리지 없음)에만 나오고 `builds`에는 들어가지 않는다. 결과(실행 stats): `dt_sequences`, `dt_from_tsd_found`.
+- **PC 계열(미구현)**: 4줄 PC는 10피스(k+1=11)라 같은 교차검증 상한을 넘고, `solver.pathfind`의 도해 DAG는 도중 줄 제거를 시뮬레이션하지 않아(`full_rows` caveat) PC 도해의 커버리지가 신뢰할 수 없다. 별도 PC 탐색기(줄 제거 포함 큐 전수)는 시간 예산 안에서 엄밀하게 만들지 못해 만들지 않았다. PC를 흉내 낸 후보는 만들지 않는다.
+- 실행 시간 예산(4코어급 Windows, CPython 3.12): TSD 열거 약 1.6k노드/0.6초 + 확정 약 10초, TST 열거 약 35만 노드/60초(스택 9만개) + 확정 약 40초(20개 점수 + 3개 compute_build, 8피스는 개당 약 2초), DT 1초 미만. 전체 약 2분(stats.total_s). 기기가 바쁘면(다른 프로세스와 경합 시 383초 측정) TST 탐색이 시간 안전장치 `TIME_MS`에 닿아 `tst_truncated=true`가 될 수 있고 이때만 결과가 기기 속도에 의존한다(그 측정에서도 후보 29개·확정 3개는 동일). 노드 상한은 정상 실행에서 닿지 않는다. 시간 안전장치 `TIME_MS`=240s.
+- 한계: TSD는 한 슬롯 계열, TST는 위 필요조건 계열만, DT는 프로브, PC는 없음. T를 포함한 도해, 줄이 도중에 지워지는 빌드, 다른 T-스핀 형태는 탐색하지 않는다.
+
+## 추천용 큐 적합도 (`solver/queue_fit.py`)
+`lab_server /api/recommend` 가 `agg.json` 의 `sources`(.ttrm 경로)에서 최근 20판(`MAX_QUEUES`)의 큐를 `core.replay.extract_rounds` 로 뽑아 `queue_fit(builds, queues)` 에 넘긴다.
+판 하나 = 큐 앞(offset 0)에서 홀드 1개·거울 합집합 표준 모델로 빌드를 완성할 수 있으면 '가능'. 결과 `{build_id: 가능한 판/사용한 판}` 은 `recommend(queue_coverage=, queue_meta=)` 로 가고 근거 문구는 "내 최근 N판 중 X% 가능"(evidence: `n_queues`, `n_possible`).
+fumen 없음/분해 불가 빌드와 시간 예산(30s) 초과 빌드는 결과에서 빠진다(0 아님) -> 그 빌드는 큐 가중치 제외 + caveat. 큐가 하나도 없으면(`sources` 없음/파일 삭제) `queue_coverage=None`, 응답 `queue_info.active=false`.
+비용: 지원 29개 빌드 x 20판 약 5s(빌드 모델 구성이 대부분, 프로세스 내 캐시라 두 번째부터는 판 수만큼만).

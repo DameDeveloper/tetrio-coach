@@ -13,7 +13,7 @@ TetrioCoach is an AI-powered coaching system for competitive Tetris (TETR.IO) th
 
 ### Key Features
 
-- **ML Weakness Classifier**: GradientBoosting model trained on 61,935 real matches (7.7M placements) from top 500 players, achieving 99.6% test accuracy
+- **ML Weakness Classifier**: GradientBoosting model trained on 61,935 real matches (7.7M placements) from top 500 players, achieving 96.2% test accuracy (`training/models/training_meta.json`)
 - **16 Build Patterns**: Comprehensive database of competitive Tetris openers and strategies (TKI, DT Cannon, PCO, STSD, etc.) sourced from [Hard Drop Wiki](https://harddrop.com/wiki/Opener) and [FOUR.lol](https://four.lol/)
 - **11-Tier Recommendation Matrix**: Rank-specific build recommendations from beginner (C) to top-level (X+)
 - **Dual Data Pipeline**: Supports both online TETR.IO API (summary stats) and local `.ttrm` replay files (detailed stats including T-Spin types, line clears, finesse)
@@ -37,7 +37,7 @@ L2 — STATISTICAL ANALYSIS
 └── Build Pattern Detector (TKI/DT/PCO/STSD)
 
 L3 — AI INTELLIGENCE
-├── ML Weakness Classifier (GradientBoosting, 99.6%)
+├── ML Weakness Classifier (GradientBoosting, 96.2%)
 ├── Rule-based Evaluator (benchmark thresholds)
 └── Heuristic Board Evaluator (height/holes/bumpiness)
 

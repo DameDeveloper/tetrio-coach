@@ -268,3 +268,17 @@ def test_convert_timeout_500(srv, tmp_path, monkeypatch):
     monkeypatch.setattr(lab_server.subprocess, "run", boom)
     st, j, _ = req(srv, "POST", "/api/convert?fmt=gif", b"webm")
     assert st == 500 and "timeout" in j["error"]
+
+
+def test_discovered_builds_route(tmp_path):
+    doc = tmp_path / "d.json"
+    s = lab_server.start(lab_dir=tmp_path / "lab", builds_dir=tmp_path, discovered_path=doc)
+    try:
+        assert req(s, "GET", "/discovered_builds.json", token=False)[0] == 401
+        assert req(s, "GET", "/discovered_builds.json")[0] == 404  # 파일 없음 -> UI 가 안내 문구
+        doc.write_text(json.dumps({"builds": [{"id": "disc-1"}]}), encoding="utf-8")
+        st, j, _ = req(s, "GET", "/discovered_builds.json")
+        assert st == 200 and j["builds"][0]["id"] == "disc-1"
+        assert req(s, "POST", "/discovered_builds.json", body={})[0] == 405
+    finally:
+        s.stop()

@@ -79,6 +79,13 @@ export async function mount(root, ctx, params) {
       h('b', {}, '#' + (d.index + 1)), h('span', { class: 'sev ' + (d.severity || 'low') }, t('lab.sev.' + (d.severity || 'low'))),
       h('span', {}, (d.tags || []).map(tagName).join(', ')), h('span', { class: 'muted' }, t('lab.cmp.gain', { gain: d.gain }))))
   ) : [h('li', { class: 'muted' }, t('lab.cmp.div_none'))]);
+  const bl = doc.bot_level;
+  const botLevelEl = bl ? h('p', { class: 'muted', role: 'note', dataset: { botLevel: '' } },
+    t(bl.tier ? 'lab.cmp.bot_level' : 'lab.cmp.bot_level_notier', { app: Number(bl.attack_per_piece).toFixed(2), tier: bl.tier })) : null;
+  // 같은 인덱스에서 내 상태 평가 >= 봇: 개선 제안 대상이 아님 (solver 필드, 없으면 eval 로 계산)
+  const evM = doc.eval?.mine || [], evB = doc.eval?.bot || [];
+  const ahead = new Set(doc.user_ahead || evM.map((e, i) => (evB[i] && e.value >= evB[i].value ? i : -1)).filter((i) => i >= 0));
+  const aheadEl = h('p', { class: 'muted', role: 'status', dataset: { userAhead: '' } });
   const src = doc.source || {};
   const bad = ['mine', 'bot'].map((k) => [k, Object.entries(tl[k].checks).filter(([, v]) => v > 0)]).filter(([, e]) => e.length);
   const warn = !doc.mock && bad.length ? h('div', { class: 'banner', role: 'alert' },
@@ -90,7 +97,9 @@ export async function mount(root, ctx, params) {
     (doc.rules_source === 'default_fallback' || (!doc.rules && !doc.rules_source)) ? h('p', { class: 'muted', role: 'note' }, t('lab.cmp.default_rules')) : null,
     (doc.source && doc.source.queue_trust === 'low') ? h('div', { class: 'banner', role: 'alert' }, t('lab.cmp.queue_low', { check: doc.source.queue_check || '?' })) : null,
     (doc.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('b', {}, t('lab.cmp.warnings')), h('ul', {}, doc.warnings.map((w) => h('li', {}, typeof w === 'string' ? w : JSON.stringify(w))))) : null,
+    botLevelEl,
     h('div', { class: 'cmp-boards' }, S.mine.el, S.bot.el),
+    aheadEl,
     controls, h('h3', {}, t('lab.cmp.eval_title')), chartCv, legend,
     h('h3', {}, t('lab.cmp.div_title')), divList].filter(Boolean)); // null 은 "null" 텍스트로 찍히므로 걸러낸다
 
@@ -199,6 +208,7 @@ export async function mount(root, ctx, params) {
       renderStats(o.stats, rows);
       o.badge.textContent = state.pos >= tl[k].length ? t('lab.cmp.finished') : '';
     }
+    aheadEl.textContent = ahead.has(state.pos) && !divIdx.includes(state.pos) ? t('lab.cmp.user_ahead') : '';
     slider.value = state.pos; posLabel.textContent = t('lab.cmp.position_of', { pos: state.pos, max });
     chart.setPos(state.pos);
     divList.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(divs[+b.dataset.div].index === state.pos)));
@@ -221,7 +231,7 @@ export async function mount(root, ctx, params) {
         return { gridHash: hashRows(sn.rows), colorHash: hashGrid(sn.grid), rows: sn.rows, hold: sn.hold, next: sn.next, stats: sn.stats,
           length: tl[k].length, checks: tl[k].checks, mismatches: tl[k].checks.queue }; };
       return { pos: state.pos, max, playing: state.playing, speed: state.speed, showBest: state.showBest,
-        divergence: divIdx, mock: !!doc.mock, queueTrust: (doc.source && doc.source.queue_trust) || null, rulesSource: doc.rules_source || null, warnings: (doc.warnings || []).length, mine: side('mine'), bot: side('bot') };
+        divergence: divIdx, userAhead: [...ahead], botLevel: bl || null, mock: !!doc.mock, queueTrust: (doc.source && doc.source.queue_trust) || null, rulesSource: doc.rules_source || null, warnings: (doc.warnings || []).length, mine: side('mine'), bot: side('bot') };
     } };
   return { unmount() { if (exp) { try { exp.rec.stop(); } catch (_) { /* ignore */ } } pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
 }

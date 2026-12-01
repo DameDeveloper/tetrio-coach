@@ -54,7 +54,7 @@ def test_stored_candidates_are_complete_and_consistent():
         assert b["sources"][0]["note"].startswith("discovered by solver.discover")
         r = b["coverage"]["report"]
         assert r["method"] == "exact_dp" and r["cross_check"]["matches_dp"] is True
-        assert b["coverage"]["value"] == r["values"]["mirror_union"] >= discover.MIN_COVERAGE
+        assert b["coverage"]["value"] == r["values"]["mirror_union"] >= (discover.TST_MIN_COVERAGE if b.get("family") == "tst" else discover.MIN_COVERAGE)
         fm = b["fumen"]["pages"][0]
         pg = fumen.decode(fm)[0]
         assert fumen.encode(fumen.decode(fm)) == fm  # 왕복
@@ -91,3 +91,70 @@ def test_not_in_existing_builds_and_dedupe_by_shape_and_mirror():
     cands2, st2 = discover.search(builds + [fake])
     assert victim["key"] not in {c["key"] for c in cands2}
     assert st2["dup_existing"] > 0 and len(cands2) == len(cands) - 1
+
+
+# ---- 계열(family): TST / DT ----
+
+def _rows_from_fumen(fm):
+    pg = fumen.decode(fm)[0]
+    return discover._rows_of({(x, y) for y, r in enumerate(pg["colors"]) for x, ch in enumerate(r.ljust(10, "_")[:10]) if ch != "_"})
+
+
+def test_every_stored_build_has_family_and_generator():
+    doc = load_disc()
+    fams = {b["family"] for b in doc["builds"]}
+    assert fams <= {"tsd", "tst"} and "tsd" in fams
+    for b in doc["builds"]:
+        assert b["generator"]["id"] == discover.GENERATORS[b["family"]]
+        assert b["output"]["kind"] == {"tsd": "TSD", "tst": "TST"}[b["family"]]
+        assert b["id"].startswith("disc-tst-" if b["family"] == "tst" else "disc-")
+        # 중복 피스(TST)는 개수만큼 반복되어 k와 맞는다
+        assert len(b["requires"]["pieces_any"][0]["pieces"]) == b["coverage"]["report"]["k"]
+    assert sum(1 for b in doc["builds"] if b["family"] == "tsd") >= 3
+
+
+def test_stored_tst_candidates_really_clear_three_lines():
+    tst = [b for b in load_disc()["builds"] if b["family"] == "tst"]
+    assert tst, "no TST candidate stored"
+    from core.movegen import reachable
+    from core.pieces import cells as piece_cells
+    from core.rules import Rules
+    for b in tst:
+        rows = _rows_from_fumen(b["fumen"]["pages"][0])
+        full_moves = [m for m in reachable(rows, "T", Rules(), dedupe_cells=True) if m.spin == "full"]
+        cleared = []
+        for m in full_moves:
+            cs = piece_cells("T", m.x, m.y, m.r)
+            grid = list(rows) + [0] * 5
+            for x, y in cs:
+                grid[y] |= 1 << x
+            cleared.append(sum(1 for y in {y for _, y in cs} if grid[y] == 0b1111111111))
+        assert 3 in cleared, b["id"]
+        assert discover.tst_outputs(rows) == {"TST"}
+        r = b["coverage"]["report"]
+        assert r["method"] == "exact_dp" and r["cross_check"]["matches_dp"] is True and r["values"]["mirror_union"] > 0
+
+
+def test_tst_search_bounded_is_deterministic(monkeypatch):
+    slots = [s for s in discover.tst_slots() if s[0] == 4]
+    monkeypatch.setattr(discover, "tst_slots", lambda: slots)
+    b = load_builds()
+    runs = []
+    for _ in range(2):
+        st = {}
+        c, st = discover.search_tst(b, st, max_nodes=4000)
+        runs.append(([x["key"] for x in c], [x["colors"] for x in c], dict(st)))
+    assert runs[0] == runs[1] and runs[0][2]["tst_nodes"] > 0 and runs[0][2]["tst_stacks"] > 0
+
+
+def test_dt_sequence_requires_tsd_then_tst_and_probe_is_honest():
+    # TSD 후보 스택 위에서는 TSD 다음 TST가 이어지지 않는다 -> None (시뮬레이션이 아무거나 통과시키지 않음)
+    tsd = next(b for b in load_disc()["builds"] if b["family"] == "tsd")
+    assert discover.dt_sequence(_rows_from_fumen(tsd["fumen"]["pages"][0])) is None
+    doc = load_disc()
+    assert doc["stats"]["dt_sequences"] >= len(doc["dt_probe"])
+    for d in doc["dt_probe"]:  # 있으면 모두 재시뮬레이션으로 확인되고 커버리지를 주장하지 않는다
+        assert d["family"] == "dt" and d["coverage"] is None
+        rows = _rows_from_fumen(d["fumen"])
+        res = discover.dt_sequence(rows)
+        assert res is not None and res[0] != rows

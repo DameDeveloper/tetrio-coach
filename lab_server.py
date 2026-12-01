@@ -37,6 +37,7 @@ MIME = {
     '.woff2': 'font/woff2',
 }
 MAX_BODY = 1_000_000
+UPLOAD_MAX = 16 * 1024 * 1024  # /api/upload 상한 (실제 리그 리플레이는 0.3~3 MB)
 MAX_VIDEO = 64_000_000  # /api/convert 입력(WebM) 상한
 CONVERT_TIMEOUT = 120
 # 사용자 입력은 형식 키(gif|mp4)뿐이고 인자는 고정. 파일명은 cwd(임시 폴더) 기준 상대 경로로 인코딩 문제를 피한다.
@@ -83,9 +84,10 @@ class LabServer:
     """start()가 돌려주는 핸들. 테스트는 이 객체만 쓰면 된다."""
 
     def __init__(self, httpd: ThreadingHTTPServer, thread: threading.Thread, token: str,
-                 lab_dir: Path, web_dir: Path, builds_dir: Path, locale_dir: Path):
+                 lab_dir: Path, web_dir: Path, builds_dir: Path, locale_dir: Path, discovered: Path):
         self.httpd, self.thread, self.token = httpd, thread, token
         self.lab_dir, self.web_dir, self.builds_dir, self.locale_dir = lab_dir, web_dir, builds_dir, locale_dir
+        self.discovered = discovered  # solver/discovered_builds.json (읽기 전용, 일반 builds 와 분리)
         self.port = httpd.server_address[1]
         self.jobs: dict[str, dict] = {}
         self.jobs_lock = threading.Lock()
@@ -192,7 +194,26 @@ def _make_handler(srv_ref: list):
             tok = self.headers.get('X-Lab-Token') or (query.get('t') or [''])[0]
             return hmac.compare_digest(tok.encode('utf-8'), self.lab.token.encode('utf-8'))
 
+        def _drain(self, cap: int = 2 * UPLOAD_MAX) -> None:
+            """거절 응답 전에 (상한 내에서) 요청 본문을 비운다. 안 비우면 Windows 에서 닫힐 때 RST 로 응답이 유실된다."""
+            self.close_connection = True
+            try:
+                left = int(self.headers.get('Content-Length') or 0)
+                if self.command != 'POST' or left <= 0 or left > cap or self._body_read:
+                    return
+                self.connection.settimeout(1.0)  # 헤더만 보내고 멈춘 클라이언트에 오래 묶이지 않는다
+                while left > 0:
+                    chunk = self.rfile.read(min(65536, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+            except (OSError, ValueError):
+                pass
+
+        _body_read = False
+
         def _read_body(self, limit: int = MAX_BODY) -> bytes | None:
+            self._body_read = True
             try:
                 n = int(self.headers.get('Content-Length') or 0)
             except ValueError:
@@ -205,13 +226,16 @@ def _make_handler(srv_ref: list):
         def _dispatch(self, method: str) -> None:
             try:
                 if not self._host_ok():
+                    self._drain()
                     return self._err(403, 'bad host')
                 u = urllib.parse.urlsplit(self.path)
                 path, query = urllib.parse.unquote(u.path), urllib.parse.parse_qs(u.query)
                 if method == 'POST' and not self._origin_ok():
+                    self._drain()
                     return self._err(403, 'bad origin')
-                protected = (path.startswith(('/api/', '/data/')) and path != '/api/locale') or path == '/builds.json'
+                protected = (path.startswith(('/api/', '/data/')) and path != '/api/locale') or path in ('/builds.json', '/discovered_builds.json')
                 if protected and not self._token_ok(query):
+                    self._drain()
                     return self._err(401, 'bad token')
                 if path.startswith('/api/'):
                     return self._api(method, path, query)
@@ -219,7 +243,10 @@ def _make_handler(srv_ref: list):
                     return self._data(path[len('/data/'):])
                 if path == '/builds.json':
                     return self._file(self.lab.builds_dir / 'builds.json', ctype=MIME['.json'], missing_json=True)
+                if method == 'GET' and path == '/discovered_builds.json':
+                    return self._file(self.lab.discovered, ctype=MIME['.json'], missing_json=True)
                 if method == 'POST':
+                    self._drain()
                     return self._err(405, 'method not allowed')
                 return self._static(path)
             except (BrokenPipeError, ConnectionResetError):
@@ -271,6 +298,16 @@ def _make_handler(srv_ref: list):
             if path == '/api/ping':
                 return self._json(200, {'ok': True, 'name': 'tetrio-lab', 'port': self.lab.port,
                                         'ffmpeg': ffmpeg_path() is not None})
+            import lab_upload  # 지연 import: lab_upload -> lab_bridge -> lab_server 순환을 피한다
+            if path == '/api/upload' and method == 'POST':
+                return self._upload((query.get('name') or [''])[0])
+            if path == '/api/analyze' and method == 'POST':
+                return self._analyze(self._parse_obj(self._read_body()))
+            if path == '/api/cache' and method == 'GET':
+                return self._json(200, lab_upload.cache_stats(self.lab))
+            if path == '/api/cache/clear' and method == 'POST':
+                self._read_body()
+                return self._json(200, {'ok': True, 'cleared': lab_upload.cache_clear(self.lab)})
             if path == '/api/convert' and method == 'POST':
                 return self._convert((query.get('fmt') or [''])[0])
             if path == '/api/locale' and method == 'GET':
@@ -315,6 +352,40 @@ def _make_handler(srv_ref: list):
                 return self._json(200, job) if job else self._err(404, 'no such job')
             self._err(404, 'no such api')
 
+        def _upload(self, name: str) -> None:
+            """원시 본문(.ttrm JSON) 하나를 받아 검증 후 lab_dir/uploads 에 저장. 이름은 표시용일 뿐 경로에 쓰지 않는다."""
+            import lab_upload
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n <= 0:
+                self._drain()
+                return self._err(400, 'empty body')
+            if n > UPLOAD_MAX:
+                self._drain()
+                return self._err(413, 'too large')
+            body = self._read_body(UPLOAD_MAX)
+            if body is None or len(body) != n:
+                return self._err(400, 'bad body')
+            try:
+                out = lab_upload.save_upload(self.lab, body, name)
+            except lab_upload.UploadError as e:
+                return self._err(400, str(e))
+            except OSError as e:
+                return self._err(500, f'save failed: {e}')
+            self._json(200, out)
+
+        def _analyze(self, body) -> None:
+            import lab_upload
+            if body is None:
+                return self._err(400, 'bad json')
+            try:
+                out = lab_upload.start_analysis(self.lab, body.get('ids'), body.get('player'))
+            except lab_upload.AnalyzeError as e:
+                return self._err(e.code, str(e))
+            self._json(200, out)
+
         def _convert(self, fmt: str) -> None:
             if fmt not in CONVERT:
                 return self._err(400, 'bad format')
@@ -354,6 +425,23 @@ def _make_handler(srv_ref: list):
             doc = self._load_agg()
             return {'has_agg': doc is not None, 'username': (doc or {}).get('username', ''), 'saved': (doc or {}).get('saved')}
 
+        def _queue_coverage(self, doc):
+            """agg.json 의 sources(.ttrm 경로)에서 최근 판들의 큐를 뽑아 빌드별 가능 비율을 계산. 큐가 없으면 (None, None, 사유)."""
+            from core.replay import extract_rounds
+            from recommender.recommend import load_builds_v1
+            from solver.queue_fit import MAX_QUEUES, queue_fit
+            queues = []
+            for src in doc.get('sources') or []:
+                try:
+                    queues += [r.queue for r in extract_rounds(str(src), doc.get('username', ''))]
+                except Exception:  # 지워졌거나 깨진 파일은 건너뛴다
+                    continue
+            queues = queues[-MAX_QUEUES:]
+            if not queues:
+                return None, None, {'active': False, 'n_queues': 0, 'reason': 'no replay queues available'}
+            cov, meta = queue_fit(load_builds_v1()['builds'], queues)
+            return cov, meta, {'active': True, 'n_queues': meta['n'], 'n_builds': len(cov), 'max_queues': MAX_QUEUES}
+
         def _recommend(self, body) -> None:
             doc = self._load_agg()
             if doc is None:
@@ -366,9 +454,11 @@ def _make_handler(srv_ref: list):
                 return self._err(400, str(e))
             try:
                 from recommender import recommend
-                res = recommend(doc['agg'], survey, None, top_n=5, username=doc.get('username', ''))
+                qcov, qmeta, qinfo = self._queue_coverage(doc)
+                res = recommend(doc['agg'], survey, qcov, top_n=5, username=doc.get('username', ''), queue_meta=qmeta)
             except Exception as e:
                 return self._err(500, f'recommend failed: {type(e).__name__}: {e}')
+            res['queue_info'] = qinfo
             res['survey'] = survey
             return self._json(200, res)
 
@@ -392,7 +482,8 @@ def _make_handler(srv_ref: list):
 
 def start(host: str = '127.0.0.1', port: int = 0, lab_dir: Path | str | None = None,
           web_dir: Path | str | None = None, builds_dir: Path | str | None = None,
-          locale_dir: Path | str | None = None, token: str | None = None) -> LabServer:
+          locale_dir: Path | str | None = None, token: str | None = None,
+          discovered_path: Path | str | None = None) -> LabServer:
     """서버를 데몬 스레드로 기동. port=0 이면 임시 포트."""
     if host != '127.0.0.1':
         raise ValueError('Build Lab 서버는 127.0.0.1 에만 바인딩한다')
@@ -405,7 +496,8 @@ def start(host: str = '127.0.0.1', port: int = 0, lab_dir: Path | str | None = N
                     Path(lab_dir) if lab_dir else default_lab_dir(),
                     Path(web_dir) if web_dir else base / 'webapp',
                     Path(builds_dir) if builds_dir else base / 'data' / 'builds',
-                    Path(locale_dir) if locale_dir else base / 'locales')
+                    Path(locale_dir) if locale_dir else base / 'locales',
+                    Path(discovered_path) if discovered_path else base / 'solver' / 'discovered_builds.json')
     ref.append(srv)
     th.start()
     return srv

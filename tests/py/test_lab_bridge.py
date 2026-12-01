@@ -225,3 +225,22 @@ def test_recommend_result_consistency(srv):
     assert st == 200
     assert not [it["build_id"] for it in d2["items"]
                 if (builds[it["build_id"]].get("output") or {}).get("pc") or builds[it["build_id"]]["category"] == "pc"]
+
+
+def test_recommend_queue_info(srv, monkeypatch):
+    from core.queue import generate_queue
+    from types import SimpleNamespace
+    # sources 없음 -> 큐 없음: queue_coverage 비활성이라고 응답에 명시
+    srv.write_data("agg.json", {"schema": "lab_agg/1", "username": "Tester", "saved": "x", "agg": AGG})
+    st, d = http_req(srv, "POST", "/api/recommend", SURVEY)
+    assert st == 200 and d["queue_info"]["active"] is False and "queue_coverage" in d["inputs_missing"]
+    # sources 가 있으면 그 큐로 계산
+    import core.replay
+    monkeypatch.setattr(core.replay, "extract_rounds", lambda src, user="": [SimpleNamespace(queue=generate_queue(s, 20)) for s in range(1, 4)])
+    import solver.queue_fit as qf
+    real = qf.queue_fit
+    monkeypatch.setattr(qf, "queue_fit", lambda builds, qs: real([b for b in builds if b["id"] == "fractal"], qs))  # 테스트는 한 빌드만(전체는 수 초)
+    srv.write_data("agg.json", {"schema": "lab_agg/1", "username": "Tester", "saved": "x", "agg": AGG, "sources": ["x.ttrm"]})
+    st, d = http_req(srv, "POST", "/api/recommend", {**SURVEY, "prefs": []})
+    assert st == 200 and d["queue_info"]["active"] and d["queue_info"]["n_queues"] == 3
+    assert d["inputs_used"]["queue_coverage"] is True

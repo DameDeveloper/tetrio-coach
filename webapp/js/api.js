@@ -26,3 +26,11 @@ export async function convertVideo(blob, fmt) { // WebM -> gif|mp4 (서버에 ff
   }
   return r.blob();
 }
+/** .ttrm 파일 하나를 원시 본문으로 업로드 (이름은 표시용 쿼리). 실패하면 서버 error 문자열로 Error. */
+export async function uploadReplay(file) {
+  const r = await fetch('/api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'X-Lab-Token': token, 'Content-Type': 'application/octet-stream' }, body: file, cache: 'no-store' });
+  let j = null;
+  try { j = await r.json(); } catch (_) { /* ignore */ }
+  if (!r.ok) throw new Error((j && j.error) || String(r.status));
+  return j;
+}

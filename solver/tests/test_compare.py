@@ -98,3 +98,15 @@ def _run(seed, tmp, i):
 def test_deterministic_across_hash_seeds(tmp_path):
     i = short_case(True)
     assert _run(1, tmp_path, i) == _run(2, tmp_path, i)
+
+
+def test_bot_level_and_user_ahead():
+    res = build_replay_compare(to_ttrm(CASES[short_case(False)]), "oracle", 0, None, None, "fast")
+    bl = res["bot_level"]
+    assert bl["attack_per_piece"] == ev.load_weights()["bot_level"]["attack_per_piece"] and bl["verified"] is False
+    assert bl["tier"] == "A"  # 0.35 에 가장 가까운 티어(A=0.365), tier_benchmarks_all.json 에서 계산
+    ahead = set(res["user_ahead"])
+    assert ahead == {i for i, (m, b) in enumerate(zip(res["eval"]["mine"], res["eval"]["bot"])) if m["value"] >= b["value"]}
+    for d in res["divergence"]:  # 분기점은 봇 최선수가 내 수보다 임계값 이상 높은 곳뿐
+        h = res["bot_hints"][d["index"]]
+        assert h["value_best"] - h["value_mine"] >= 3.0 - 1e-6 or "topout" in d["tags"]

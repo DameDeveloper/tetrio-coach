@@ -17,7 +17,7 @@
     "pages": [
      "v115@Ehg0BeglBeBtAeQ4i0glCeBtR4RphlAezhQ4RpJeAg?H"
     ],
-    "verified": true,
+    "verified": false,
     "source": "https://four.lol/openers/tki",
     "note": "four.lol TKI 페이지 첫 fumen(TSD 직전 기본 형태)",
     "page_count": 1
@@ -43,8 +43,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.4896825396825396,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -117,6 +125,14 @@
       "fumen"
      ],
      "note": "TSD 오프너, 요건은 초반 I, 이후 follow-up은 자유 스태킹이 많다고 서술."
+    },
+    {
+     "url": "https://four.lol/openers/tki",
+     "title": "TKI (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01 재검증: fumen 미확인: four.lol TKI 페이지의 기본 모양은 이미지(openers-tki.png)이고 HTML의 fumen 3개는 모두 후속 셋업이라 builds.json fumen과 일치하는 것이 없음. 본문 서술(I 필요, 첫 TSD 5~6피스, 공격량 수치 없음)은 2026-12-01 확인. coverage.computed는 이 미확인 fumen 기준 하한."
     }
    ],
    "status": "unverified",
@@ -205,8 +221,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5666666666666667,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": 11,
@@ -316,6 +340,17 @@
       "output"
      ],
      "note": "B2B 상태의 TD가 DT Cannon처럼 12줄을 보낸다는 서술."
+    },
+    {
+     "url": "https://four.lol/methods/dt-cannon",
+     "title": "DT Cannon (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen",
+      "sequence"
+     ],
+     "note": "2026-12-01 재검증: 페이지 원문 HTML의 fumen 링크 4개를 core.fumen.decode로 디코드, 첫 페이지 보드가 builds.json fumen과 완전 일치. 본문의 TSD→TST, B2B 유지 시 12줄 서술 확인. status는 legacy 항목 규칙(validate.py) 때문에 unverified 유지(자격은 verified 수준)."
     }
    ],
    "status": "unverified",
@@ -365,7 +400,7 @@
     "pages": [
      "v115@9gilEeR4glRpDeR4wwg0RpCeBtxwi0DeBtwwJeAgH"
     ],
-    "verified": true,
+    "verified": false,
     "source": "https://four.lol/perfect-clears/opener",
     "note": "four.lol PCO 페이지 첫 fumen",
     "page_count": 1
@@ -391,8 +426,16 @@
     "basis": "four.lol: PCO가 시작 백의 92.46%를 커버(표준 방식으로 못 쌓는 시퀀스 제외 서술).",
     "source": "https://four.lol/perfect-clears/opener",
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.38412698412698404,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -476,6 +519,14 @@
       "names"
      ],
      "note": "위키 PC 셋업 목록."
+    },
+    {
+     "url": "https://four.lol/perfect-clears/opener",
+     "title": "PCO (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01 재검증: fumen 미확인: 2026-12-01 four.lol 페이지 원문 fumen 2개와 builds.json fumen이 불일치. 92.46%/84.64%/61.19%는 본문에서 확인. coverage.computed는 미확인 fumen 기준 하한이며 published와 비교 불가."
     }
    ],
    "status": "unverified",
@@ -525,7 +576,7 @@
     "pages": [
      "v115@5gAtCewhDeBtCewhAei0AtywAewhilg0RpwwR4whgl?CeRpR4KeAgHDhAtCeQ4DeBtCeQ4AeilAtSpAeQ4g0Cexwxh?KeAAApgh0EewhBeg0DeR4whRpg0wwBtR4AewhRpAexwBtBe?whhlAewwGeglIeglJeAAPAAHhhlEeQ4BeglDexhQ4xwIeg0?JeAAA9gi0ilR4RpBeg0glwwR4AeRpAeBtxwGeBtwwOeAAA"
     ],
-    "verified": true,
+    "verified": false,
     "source": "https://four.lol/openers/hachispin",
     "note": "four.lol Hachispin 페이지 첫 fumen",
     "page_count": 5
@@ -564,8 +615,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.8055555555555555,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -644,6 +703,14 @@
       "fumen"
      ],
      "note": "TSS→TST→PC 오프너, 요건은 초반 O, 실수 시 치명적, TSS로 시작해 선제공격에 약하다고 서술."
+    },
+    {
+     "url": "https://four.lol/openers/hachispin",
+     "title": "Hachispin (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01 재검증: fumen 미확인: 2026-12-01 four.lol 페이지 fumen(45페이지)에서 builds.json fumen과 같은 보드를 찾지 못함. 69.33%(3494/5040)는 본문에서 확인. coverage.computed는 미확인 fumen 기준 하한."
     }
    ],
    "status": "unverified",
@@ -719,8 +786,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.7166666666666667,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -838,7 +913,7 @@
     "pages": [
      "v115@9gQ4EeAtBewhR4CeBtBewhg0Q4CeAtglRpwhi0Aeil?RpwhJeAgH"
     ],
-    "verified": true,
+    "verified": false,
     "source": "https://four.lol/openers/mko",
     "note": "four.lol MKO 페이지 첫 fumen",
     "page_count": 1
@@ -865,8 +940,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.43333333333333324,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -940,6 +1023,14 @@
       "fumen"
      ],
      "note": "PC 또는 TSD로 이어갈 수 있는 첫 백 스태킹, 6-3/LST 이행 가능, 숙련된 스태킹 필요."
+    },
+    {
+     "url": "https://four.lol/openers/mko",
+     "title": "MKO (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01 재검증: fumen 부분 확인: 2026-12-01 four.lol 페이지 첫 페이지(회색 완성 모양)가 builds.json fumen과 좌우반전 점유 형태만 일치, 피스 색 배치는 원문 대조 불가. 33.33%(280/840) PC는 본문에서 확인. coverage.computed는 하한."
     }
    ],
    "status": "unverified",
@@ -1134,7 +1225,7 @@
     "pages": [
      "v115@1ghlIeglFeh0AeglFeg0BeRpE8g0BeRpE8JeAgH"
     ],
-    "verified": true,
+    "verified": false,
     "source": "https://four.lol/methods/stsd",
     "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
     "page_count": 1
@@ -1230,6 +1321,14 @@
       "names"
      ],
      "note": "위키 제목은 Super T-Spin Double."
+    },
+    {
+     "url": "https://four.lol/methods/stsd",
+     "title": "STSD (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01 재검증: fumen 미확인: four.lol STSD 페이지 원문에서 fumen을 찾지 못했고 builds.json fumen은 '완성 모양이 아닌 후보'로 기록됨. 본문 서술(TSD 2회)만 2026-12-01 확인. 그래서 coverage.computed는 기록하지 않음."
     }
    ],
    "status": "unverified",
@@ -1547,8 +1646,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4744,6 +4851,16 @@
       "fumen"
      ],
      "note": "5백 루프, Kaidan/Anchor Set 경로, PC 확률 66.5%·53.3% 등."
+    },
+    {
+     "url": "https://four.lol/openers/new-dt-cannon",
+     "title": "New DT Cannon (four.lol, 재검증)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen"
+     ],
+     "note": "2026-12-01 재검증: 페이지 원문 HTML fumen(93페이지)의 첫 페이지 보드가 builds.json과 완전 일치."
     }
    ],
    "status": "verified",

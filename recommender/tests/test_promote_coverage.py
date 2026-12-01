@@ -26,6 +26,7 @@ def test_promotable_rules():
 def test_promote_keeps_published_and_skips_unsupported():
     doc = copy.deepcopy(load_builds_v1())
     a, b, c = doc['builds'][:3]
+    b['coverage']['computed'] = c['coverage']['computed'] = None
     before = copy.deepcopy(a['coverage'])
     rep = {'schema': 'coverage_report/1', 'items': [_item(a['id']), _item(b['id'], method='unsupported', value=None),
                                                     _item(c['id'], cross_check={'matches_dp': False}), _item('nope')]}
@@ -36,7 +37,7 @@ def test_promote_keeps_published_and_skips_unsupported():
     assert b['coverage']['computed'] is None and c['coverage']['computed'] is None
 
 
-def test_builds_json_has_21_computed_and_validates():
+def test_builds_json_has_28_computed_and_validates():
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data' / 'builds'))
@@ -44,7 +45,7 @@ def test_builds_json_has_21_computed_and_validates():
     doc = load_builds_v1()
     assert validate(doc) == []
     got = [b for b in doc['builds'] if b['coverage'].get('computed') is not None]
-    assert len(got) == 21
+    assert len(got) == 28
     assert all(b['coverage']['assumptions'] for b in got)
 
 

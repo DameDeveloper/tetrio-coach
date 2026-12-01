@@ -4,7 +4,9 @@ round_idx: extract_rounds(source, player)가 돌려주는 목록의 0-기반 인
 progress_cb(fraction 0~1, stage 문자열), cancel_event(threading.Event 호환)는 수 사이마다 확인하며 취소 시 solver.beam.Cancelled.
 """
 
+import json
 import time
+from pathlib import Path
 
 from core.board import Board
 from core.queue import generate_queue
@@ -17,6 +19,31 @@ VERSION = "p2-0"
 SYNTHETIC_PIECES = 40
 _RULE_KEYS = ("kickset", "spinbonuses", "allow180", "combotable", "b2bchaining", "b2bcharging", "garbagemultiplier",
               "garbagespecialbonus", "allclears", "allclear_garbage", "allclear_b2b", "bagtype")
+
+
+_BENCH = Path(__file__).resolve().parents[1] / "training" / "models" / "tier_benchmarks_all.json"
+
+
+def _bot_level(weights):
+    """weights.json bot_level.attack_per_piece(단일 출처)와 티어 벤치마크(APM/(PPS*60))에서 가장 가까운 티어를 계산."""
+    bl = weights.get("bot_level")
+    if not bl:
+        return None
+    app = float(bl["attack_per_piece"])
+    out = {"attack_per_piece": app, "tier": None, "tier_attack_per_piece": None, "basis": bl.get("basis", ""), "verified": False}
+    try:
+        bench = json.loads(_BENCH.read_text(encoding="utf-8"))
+        tiers = {k: v["apm"]["mean"] / (v["pps"]["mean"] * 60) for k, v in bench.items() if v.get("pps", {}).get("mean")}
+        tier = min(tiers, key=lambda k: abs(tiers[k] - app))
+        out.update(tier=tier, tier_attack_per_piece=round(tiers[tier], 3))
+    except (OSError, ValueError, KeyError):
+        pass  # 벤치마크 없으면 수치만 표시
+    return out
+
+
+def _user_ahead(mine_eval, bot_eval):
+    """같은 피스 인덱스에서 내 상태 평가가 봇 이상인 구간(개선 제안 없음)."""
+    return [i for i, (m, b) in enumerate(zip(mine_eval, bot_eval)) if m["value"] >= b["value"]]
 
 
 def _rules_dict(rules):
@@ -124,6 +151,8 @@ def build_replay_compare(source, player="", round_idx=0, progress_cb=None, cance
                      "nodes": ctx.nodes, "cache_hits": ctx.hits, "cache_misses": ctx.misses, "truncated": ctx.truncated,
                      "elapsed_ms": round((time.perf_counter() - t0) * 1000)},
         "eval": {"mine": mine_eval, "bot": bot_eval},
+        "bot_level": _bot_level(w),
+        "user_ahead": _user_ahead(mine_eval, bot_eval),
         "bot_hints": hint_pub,
         "divergence": div,
         "summary": summary,

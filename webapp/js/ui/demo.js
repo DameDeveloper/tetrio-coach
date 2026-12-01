@@ -1,7 +1,7 @@
 // 빌드 시연: fumen 페이지 단계 이동 / 자동 재생 / 미러 토글. fumen 은 engine fumen.decode (gamefacade 경유).
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
-import { loadBuilds, nameOf, fumenOf, infoPanel, statusBadge, warningsBox } from '../lib/builds.js';
+import { loadBuildsFor, isDiscId, experimentalNotice, nameOf, fumenOf, infoPanel, statusBadge, warningsBox } from '../lib/builds.js';
 import { decodeFumenList, pageView, hashGrid as hashOf } from '../lib/gamefacade.js';
 import { BoardView } from '../render/board.js';
 import { colors } from '../render/theme.js';
@@ -10,7 +10,7 @@ const PAGE_MS = 900;
 
 export async function mount(root, ctx, params) {
   let all;
-  try { all = await loadBuilds(); } catch (e) { setChildren(root, h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
+  try { all = await loadBuildsFor(params[0]); } catch (e) { setChildren(root, h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
   const byId = new Map(all.map((b) => [b.id, b]));
   const id = params[0];
   if (!id) { // 선택 화면
@@ -23,7 +23,7 @@ export async function mount(root, ctx, params) {
   }
   const b = byId.get(id);
   if (!b) { setChildren(root, h('p', { class: 'error' }, t('lab.b.not_found', { id })), h('a', { href: '#/demo' }, t('lab.b.back'))); return { unmount() {} }; }
-  const head = [h('p', {}, h('a', { href: '#/builds/' + encodeURIComponent(id) }, '← ' + t('lab.b.detail'))), h('h2', {}, nameOf(b), ' ', statusBadge(b))];
+  const head = [h('p', {}, h('a', { href: '#/builds/' + encodeURIComponent(id) }, '← ' + t('lab.b.detail'))), h('h2', {}, nameOf(b), ' ', statusBadge(b)), isDiscId(id) ? experimentalNotice() : null];
   const strings = fumenOf(b);
   const stateOnly = (extra) => { ctx.hooks.view = { name: 'demo', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},
     getState: () => ({ buildId: id, page: 0, pages: 0, mirrored: false, playing: false, ...extra }) }; return { unmount() { ctx.hooks.view = null; } }; };

@@ -2,12 +2,24 @@
 import { getJSON } from '../api.js';
 import { h } from './dom.js';
 import { t } from '../i18n.js';
+import { isDiscId, nameDiscovered } from './discovered.js';
+export { isComplete } from './complete.js';
+export { isDiscId };
 
 let cache = null;
 export function loadBuilds() {
   if (!cache) cache = getJSON('/builds.json').then((d) => d.builds || []).catch((e) => { cache = null; throw e; });
   return cache;
 }
+// 발굴 빌드: 파일이 없으면 null (오류와 구분). 이름은 임시(실험 TSD-01 ...)
+let discCache = null;
+export function loadDiscovered() {
+  if (!discCache) discCache = getJSON('/discovered_builds.json').then((d) => nameDiscovered(d.builds, t('lab.exp.name_prefix'))).catch(() => null);
+  return discCache;
+}
+// 화면이 다루는 id 에 맞는 목록: disc-* 는 발굴 파일, 나머지는 builds.json (추천/일반 목록과 절대 섞지 않는다)
+export const loadBuildsFor = async (id) => (isDiscId(id) ? (await loadDiscovered()) || [] : loadBuilds());
+export const experimentalNotice = () => h('div', { class: 'banner warn', role: 'note', 'data-testid': 'exp-notice' }, t('lab.exp.notice'));
 export const nameOf = (b) => b.name_ko || (b.names && b.names[0]) || b.id;
 // fumen.pages: fumen 문자열 배열 (각각 독립 fumen 으로 디코드되어 이어 붙는다)
 export const fumenOf = (b) => ((b.fumen && Array.isArray(b.fumen.pages)) ? b.fumen.pages.filter((s) => typeof s === 'string' && s) : []);
