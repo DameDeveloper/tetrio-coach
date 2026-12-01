@@ -21,9 +21,13 @@ from . import bits, evaluate as ev, movegen
 PROFILES = {
     # width: 층당 빔 폭, depth: 수 깊이, max_nodes: 탐색당 자식 노드 상한(결정적), tier2_depth: tier2 이동 생성을 쓰는 층 수
     "fast": {"width": 16, "depth": 6, "max_nodes": 4500, "tier2_depth": 1, "time_ms": 5000},
+    # 옵트인: 같은 폭/노드에 margin 가지치기만 추가(CPU 약 30% 절감, 공격 약간 낮음 -- 합성 측정, UNVERIFIED). 기본값 아님
+    "fast_prune": {"width": 16, "depth": 6, "max_nodes": 4500, "tier2_depth": 1, "time_ms": 5000, "margin": 30},
     "default": {"width": 60, "depth": 6, "max_nodes": 16000, "tier2_depth": 2, "time_ms": 15000},
     "deep": {"width": 200, "depth": 6, "max_nodes": 60000, "tier2_depth": 2, "time_ms": 60000},
 }
+# 선택 키(없으면 기존 동작): margin(빔 최고값 대비 이만큼 낮으면 폭이 남아도 제거), xdedupe(루트 간 같은 상태 병합),
+# stage2={"width","root_margin","max_nodes"}(1단계 후 한참 낮은 루트를 버리고 더 넓게 재탐색, 미완료면 1단계 결과 유지)
 VISIBLE = 6  # 현재 피스 + 넥스트 5
 DEAD = -1e6
 MAX_ROWS = 22  # 이보다 높게 쌓이는 배치는 락아웃으로 보고 버린다
@@ -166,51 +170,87 @@ def search(ctx: Context, rows, hold, b2b, combo, queue, q, force=None):
                 break
     forced_idx = next((i for i, r in enumerate(roots) if r["forced"]), None)
 
+    margin = prof.get("margin")  # 빔 최고값보다 이만큼 낮은 노드는 폭이 남아도 버린다(없으면 기존 동작)
+    xdedupe = prof.get("xdedupe")  # 루트가 달라도 같은 (rows,hold,b2b) 상태는 최고값 하나만 유지(강제 루트 제외)
+
     def select(cd, keep):
         items = sorted(cd.values(), key=lambda t: (-t[0], t[6], t[2] or "", t[1]))
-        beam = items[:keep]
-        if forced_idx is not None and not any(n[6] == forced_idx for n in beam):
-            for n in items[keep:]:
-                if n[6] == forced_idx:
-                    beam.append(n)
+        if xdedupe:
+            seen, uniq = set(), []
+            for t in items:
+                k = (t[1], t[2], min(t[4], 2))
+                if k in seen and t[6] != forced_idx:
+                    continue
+                seen.add(k)
+                uniq.append(t)
+            items = uniq
+        n = min(keep, len(items))
+        if margin is not None and items:
+            n = max(1, sum(1 for t in items[:n] if t[0] >= items[0][0] - margin))
+        beam = items[:n]
+        if forced_idx is not None and not any(t[6] == forced_idx for t in beam):
+            for t in items[n:]:
+                if t[6] == forced_idx:
+                    beam.append(t)
                     break
         return beam
 
-    beam = select(cands, root_keep)
-    final = beam
-    for ply in range(1, depth):
-        if ctx.cancel is not None and ctx.cancel.is_set():
-            raise Cancelled()
-        if ctx.nodes - nodes0 >= prof["max_nodes"]:
-            break
-        if time.perf_counter() > deadline:
-            ctx.truncated = True
-            break
-        tier2 = ply < prof["tier2_depth"]
-        cd = {}
-        for val0, brows, bh, bq, bb, bc, ridx, cum in beam:
-            o = _options(queue, bq, bh, limit)
-            if o is None:  # 모르는 피스: 더 확장하지 못하므로 그대로 이월
-                k = (brows, bh, min(bb, 2), min(bc, 3), ridx)
-                if k not in cd or cd[k][0] < val0:
-                    cd[k] = (val0, brows, bh, bq, bb, bc, ridx, cum)
-                continue
-            for piece, nh, nq, hu in o:
-                for m in ctx.moves(brows, piece, tier2):
-                    nr, rew, nb, nc, info = _apply(ctx, brows, piece, m, bb, bc)
-                    if len(nr) > MAX_ROWS:
-                        continue
-                    ctx.nodes += 1
-                    cum2 = cum + rew
-                    k = (nr, nh, min(nb, 2), min(nc, 3), ridx)
-                    val = cum2 + _state_value(ctx, nr, nh, queue, nq, limit, nb)
-                    old = cd.get(k)
-                    if old is None or old[0] < val:
-                        cd[k] = (val, nr, nh, nq, nb, nc, ridx, cum2)
-        if not cd:
-            break
-        beam = select(cd, width)
+    def run(beam, width, node_limit):
+        """beam을 depth까지 한 층씩 확장. (최종 빔, 끝까지 완료했는지). 미완료여도 마지막으로 완료한 층의 빔을 돌려준다."""
         final = beam
+        for ply in range(1, depth):
+            if ctx.cancel is not None and ctx.cancel.is_set():
+                raise Cancelled()
+            if ctx.nodes >= node_limit:
+                return final, False
+            if time.perf_counter() > deadline:
+                ctx.truncated = True
+                return final, False
+            tier2 = ply < prof["tier2_depth"]
+            cd = {}
+            for val0, brows, bh, bq, bb, bc, ridx, cum in beam:
+                o = _options(queue, bq, bh, limit)
+                if o is None:  # 모르는 피스: 더 확장하지 못하므로 그대로 이월
+                    k = (brows, bh, min(bb, 2), min(bc, 3), ridx)
+                    if k not in cd or cd[k][0] < val0:
+                        cd[k] = (val0, brows, bh, bq, bb, bc, ridx, cum)
+                    continue
+                for piece, nh, nq, hu in o:
+                    for m in ctx.moves(brows, piece, tier2):
+                        nr, rew, nb, nc, info = _apply(ctx, brows, piece, m, bb, bc)
+                        if len(nr) > MAX_ROWS:
+                            continue
+                        ctx.nodes += 1
+                        cum2 = cum + rew
+                        k = (nr, nh, min(nb, 2), min(nc, 3), ridx)
+                        val = cum2 + _state_value(ctx, nr, nh, queue, nq, limit, nb)
+                        old = cd.get(k)
+                        if old is None or old[0] < val:
+                            cd[k] = (val, nr, nh, nq, nb, nc, ridx, cum2)
+            if not cd:
+                return final, True
+            beam = select(cd, width)
+            final = beam
+        return final, True
+
+    beam = select(cands, root_keep)
+    final, done1 = run(beam, width, nodes0 + prof["max_nodes"])
+    # 반복 심화(폭): 1단계 결과로 한참 낮은 루트를 버리고 남은 루트만 더 넓게 재탐색. 2단계가 끝까지 못 가면 1단계 결과 유지.
+    st2 = prof.get("stage2")
+    if st2 and final and done1:
+        v1 = {}
+        for n in final:
+            if n[6] not in v1 or v1[n[6]] < n[0]:
+                v1[n[6]] = n[0]
+        cut = max(v1.values()) - st2["root_margin"]
+        alive = {r for r, v in v1.items() if v >= cut}
+        if forced_idx is not None:
+            alive.add(forced_idx)
+        cd2 = {k: v for k, v in cands.items() if v[6] in alive}
+        beam2 = select(cd2, st2.get("root_keep", root_keep))
+        final2, ok2 = run(beam2, st2["width"], ctx.nodes + st2["max_nodes"])
+        if ok2:
+            final = final + final2  # 아래 루트별 최고값 병합이 둘 중 높은 값을 고른다(둘 다 실제 도달 가능한 값)
 
     best = {}
     for n in final:
