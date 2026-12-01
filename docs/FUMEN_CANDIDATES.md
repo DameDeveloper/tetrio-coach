@@ -29,3 +29,15 @@
 
 ## 사용자 확인 요청
 four.lol 각 오프너 페이지의 첫 이미지(첫 bag 완성 모양)를 harddrop.com/fumen 등으로 옮긴 fumen을 알려주면 교체 후 재계산한다. 교체 시 공개 수치와의 차이를 위 표에 추가한다.
+
+## 2차 조사 (2026-12-01): 나머지 본문 전체 + 추가 페이지
+방법: harddrop/four.lol/tetris.wiki HTML 전체(Perfect Clear Opener 2.2MB, Hachispin 1.1MB 포함)를 받아 `[vmd]115@` 문자열을 전부 추출하고 `core.fumen.decode`로 해독. four.lol 재생형 fumen은 줄 지움(TSS 등)이 섞여 있어, op를 줄 지움 없이 누적(지워진 행 추적)해 첫 bag 모양을 재구성했다. Google Docs PC 오프너 DB는 비공개/인증 문제로 이번에도 본문 전체를 읽지 못했다(미열람).
+
+| 빌드 | 결과 | 조치 |
+| --- | --- | --- |
+| Hachispin | four.lol 첫 fumen(45p)의 처음 7 op(L J S O Z I T)를 누적한 28칸 모양이 현재 builds.json fumen과 칸·색 모두 일치 (이전 "같은 보드 없음"은 줄 지움 미반영으로 정정) | fumen.verified=true (출처 four.lol 자체 fumen). coverage는 그대로(공개 69.33% vs 계산 80.56%, 정의 차이 가능) |
+| Hachispin (harddrop) | harddrop 페이지에 m115 fumen 3개. 2번째(21p, 처음 7 op)는 다른 변형 모양: `I____JJT__ / I_ZOOJTT__ / IZZOOJLTSS / IZ__LLLSS_`(위에서 아래). 위 fumen과 다른 모양이라 교체 안 함. 이 모양 계산 커버리지 mirror 합집합 93.33% | 후보로만 기록 |
+| PCO | harddrop Perfect_Clear_Opener는 fumen 문자열 0개(전체 확인). four.lol 15p 예시 fumen의 처음 7 op(I T S L O J Z) 누적 28칸: `IJJJ____SS / IOOJ___SST / IOOL__ZZTT / ILLL___ZZT`(위에서 아래). 현재 builds.json(24칸/6피스)과 다름. 계산 커버리지 83.33%(공개 92.46%와 불일치)라 이 모양이 표준 모양인지(예시 해 하나인지) 확정 불가 | 교체 안 함, 후보만 |
+| MKO | four.lol fumen은 모두 회색(X) 모양. m115 page 0: 24칸 `X__X_____X / X__XX___XX / XXXXX___XX / XXXXXX_XXX`(위에서 아래), page 1은 Z 추가해 28칸. 현재 fumen과 발자국이 다름(현재는 6피스 24칸). 피스 종류를 알 수 없어 교체 불가 | 후보만 |
+| TKI | harddrop TKI_3_Opening 9p fumen(앞 7p만 해독됨; 코멘트 "45,6 % : OJZSLI" 형태)은 TKI 이후 6높이 PC 후속 셋업이며 회색 기반이 현재 fumen과 다름. 기본 첫 bag 모양 아님. four.lol도 d115 3개 모두 후속(PC) 셋업 | 후보 아님/미확인 |
+| STSD | harddrop STSD m115(20p): J,O,L 3피스 후 T 스핀 시연 + 회색. 완성 첫 bag 모양 아님. four.lol/methods/stsd와 tetris.wiki STSD_setups, Mountainous_Stacking에는 fumen 문자열 없음 | 미확인 |

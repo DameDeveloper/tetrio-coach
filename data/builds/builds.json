@@ -602,7 +602,7 @@
     "pages": [
      "v115@5gAtCewhDeBtCewhAei0AtywAewhilg0RpwwR4whgl?CeRpR4KeAgHDhAtCeQ4DeBtCeQ4AeilAtSpAeQ4g0Cexwxh?KeAAApgh0EewhBeg0DeR4whRpg0wwBtR4AewhRpAexwBtBe?whhlAewwGeglIeglJeAAPAAHhhlEeQ4BeglDexhQ4xwIeg0?JeAAA9gi0ilR4RpBeg0glwwR4AeRpAeBtxwGeBtwwOeAAA"
     ],
-    "verified": false,
+    "verified": true,
     "source": "https://four.lol/openers/hachispin",
     "note": "four.lol Hachispin 페이지 첫 fumen",
     "page_count": 5
@@ -745,6 +745,16 @@
      "kind": "doc",
      "claims": [],
      "note": "2026-12-01: 이 computed는 builds.json의 현재 fumen(모양 미확인, fumen.verified=false) 기준이며 four.lol 첫 bag 완성 모양과 일치한다는 근거가 없다. 공개 수치와의 차이는 docs/FUMEN_CANDIDATES.md 참조. 모양 확인 전에는 참고용."
+    },
+    {
+     "url": "https://four.lol/openers/hachispin",
+     "title": "Hachispin (four.lol, 첫 fumen 7피스 재구성)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen"
+     ],
+     "note": "2026-12-01 재조사: four.lol 페이지의 첫 fumen(45페이지, v115@vhQCKYYAlvs2AWDEfET...)에서 처음 7개 op(L J S O Z I T)를 줄 지움 없이 누적하면 28칸 모양이 builds.json fumen page 0(5행)과 칸·색이 모두 일치한다(core.fumen.decode로 확인, 줄 지움 구간은 지워진 행을 추적해 재구성). 앞선 '같은 보드 없음' 결론은 줄 지움(TSS)을 반영하지 않은 비교라 정정한다. 공개 69.33%와 계산값 80.56%의 차이는 정의(PC 포함 여부)가 달라서일 수 있어 단정하지 않는다."
     }
    ],
    "status": "partial",
