@@ -54,7 +54,7 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 | 빌드 id | 공개 수치(출처, `verified:false`) | 계산값 (`values`) | 차이 설명 |
 |---|---|---|---|
 | `pco` | 92.46% (four.lol PCO 페이지, "시작 백 커버") | standard 21.11%, mirror_union **38.41%**, drop-only 19.84%, no-hold 2.38% (열거 1936/5040 일치) | 큰 격차(-54.05%p). fumen 6피스(J,Z,T,O,L,S 도해)에서 거울 한 쌍만 센다. 공개값은 PCO의 여러 변형 셋업과 I 홀드 마무리 등을 합친 값으로 보이나 **출처의 집계 방식은 확인하지 못했다.** 계산값은 하한이지 같은 양이 아니다. |
-| `gamushiro-stacking` | 99.09% (요청에 적힌 값). builds.json에는 `1.0`("거울 병용 시 모든 첫 백", 출처 서술)만 있고 99.09%의 출처는 builds.json에서 찾지 못했다 | standard 83.33%, mirror_union **100%**, drop-only 91.67%, no-hold 45.00% (k=7, 8단계, DP=열거) | 계산값이 99.09%보다 **높다**(+0.91%p). 이유는 미확인. 추정(미검증): 공개값이 마무리/후속 조건(도해에 없는 피스, 이후 단계)을 포함하거나 터크/스핀 허용 범위가 다를 수 있다. 우리 계산은 `core.reachable`(터크·스핀·소프트드롭 허용)이며 하드드롭만이면 91.67%다. 동치 주장 불가. |
+| `gamushiro-stacking` | 99.09% (**L→O PC 확률이지 커버리지가 아니므로 계산값과 비교 불가**; 요청에 적힌 값). builds.json에는 `1.0`("거울 병용 시 모든 첫 백", 출처 서술)만 있고 99.09%의 출처는 builds.json에서 찾지 못했다 | standard 83.33%, mirror_union **100%**, drop-only 91.67%, no-hold 45.00% (k=7, 8단계, DP=열거) | 99.09%는 다른 양(L→O PC율)이라 차이를 해석하지 않는다. 우리 계산은 `core.reachable`(터크·스핀·소프트드롭 허용)이며 하드드롭만이면 91.67%다. 동치 주장 불가. |
 | `dot-cannon` | 4620/5040 = 91.67% (harddrop wiki, 표준형만) | **계산 불가** | builds.json에 fumen이 없다(`pages: []`, `verified:false`). `method:"unsupported", reason:"no fumen"`. 수치 재현 시도 없음. |
 
 한 줄 요약: 3개 중 재계산 가능한 것은 2개이고, 둘 다 공개값과 같지 않다. 공개값과 맞았다고 주장하는 항목은 없다. 두 fumen 모두 `verified:false`(출처 페이지에서 얻었으나 solver가 출처와 독립 대조하지 않음) 상태다.
@@ -86,8 +86,22 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 - `value`는 **하한 성격**이다(위 정의 참고). `published.value`와 직접 비교하거나 합산하지 말고 둘 다 보여줄 것.
 - `status`가 `unverified`인 빌드의 fumen은 solver가 검증하지 않았다. 계산값도 "fumen이 맞다면"이라는 조건이 붙는다.
 
-## 봇 가중치 (w1-synthetic)
-`weights.json`은 고정 가비지 일정의 합성 시드 7-bag 큐에서 `python -m solver.tune search` 1회 스윕으로 보정했다. 바뀐 값은 `state.holes`(-18→-28.8), `state.height_excess`(-1.0→-0.5), `state.tsd_ready`(14→7) 셋뿐이다. 홀드아웃 8시드(40피스)에서 공격/피스 0.325→0.347, 평균 구멍 1.38→1.25, 사망 0. **실제 플레이로는 UNVERIFIED**(G2: 실제 .ttrm 없음). 봇이 사람보다 낫다는 근거가 아니며, 리플레이가 생기면 다시 보정한다. 공격/피스는 여전히 0.35 안팎이다.
+## 봇 가중치 (w1-synthetic) — UNVERIFIED
+`weights.json`은 고정 가비지 일정의 합성 시드 7-bag 큐에서 `python -m solver.tune search` 1회 스윕으로 보정했다. 바뀐 값은 `state.holes`(-18→-28.8), `state.height_excess`(-1.0→-0.5), `state.tsd_ready`(14→7) 셋뿐이다. **합성 데이터로만 보정했고 실제 리플레이/TETR.IO 성능은 UNVERIFIED**이다. 봇이 사람이나 실제 TETR.IO보다 낫다는 근거가 아니다.
+
+### 리그 규칙(485076d) 이후 재측정 (2026-12-01)
+같은 도구(`python -m solver.tune evaluate`, tune 프로파일 폭10/깊이5/노드 2500, 40피스, 노드 상한으로 결정적)로 측정했다. 규칙은 `Rules()` 기본값(리그: all-mini+, B2B 충전 4/3, 특수 보너스, 올클리어 5줄+B2B 1)과 비교용 `LEGACY_DEFAULTS`.
+
+| 가중치 / 규칙 | 시드 | 공격/피스 | 평균 구멍 | 사망 | 점수 |
+|---|---|---|---|---|---|
+| w1 / LEGACY (이전 기준) | train 12 | 0.367 | 0.33 | 0 | 14.5 |
+| w1 / LEGACY | holdout 8 | 0.347 | 1.25 | 0 | 13.25 |
+| w1 / 리그 (before) | train 12 | 0.385 | 0.33 | 0 | 15.25 |
+| w1 / 리그 (before) | holdout 8 | 0.350 | 1.25 | 0 | 13.375 |
+| 리그 재탐색 (after) | train 12 | 0.385 | 0.33 | 0 | 15.25 |
+| 리그 재탐색 (after) | holdout 8 | 0.350 | 1.25 | 0 | 13.375 |
+
+리그 기본값으로 `tune search` 1스윕(28평가)을 다시 돌렸으나 train 점수를 올리는 후보가 없어(15.25 유지) **가중치를 교체하지 않았다**(버전 `w1-synthetic-2026-12-01` 유지). 규칙 변경에 따른 합성 지표 변화는 미미하다(공격/피스 +0.003~+0.018). 실제 리플레이(`samples/my_replays`) 시작 위치 검증은 기존 도구가 지원하지 않아 하지 않았다. 공격/피스는 여전히 0.35 안팎이다.
 
 ## Cold Clear 어댑터 (UNVERIFIED)
 `training.cold_clear_engine.best_move()`는 Cold Clear(`lib/cold_clear.dll`, `libcold_clear.so`, `libcold_clear.dylib`)를 시도하고, 라이브러리가 없거나 자체 점검에 실패하거나 불법 수를 내면 내장 빔서치로 폴백한다. 라이브러리 없음/가짜 라이브러리로만 테스트했고 실제 라이브러리로는 실행하지 못했다. 홀드 초기화는 미구현이며 ABI·구조체 배치는 가정이다. 아직 호출하는 모듈이 없다.
