@@ -108,3 +108,10 @@
 - **커버리지 수치 비교**는 공개 수치가 필요한데 사이트 접근 제한 시 근거 수집이 약해질 수 있음.
 - 빌드 40개 이상 목표는 "출처 있는 것만"이므로 접근 가능한 자료량에 따라 미달할 수 있음 (미달 시 숫자를 채우지 않고 보고).
 - 에이전트팀 실험 기능(plan approval 모드)이 이 세션에는 없음 → 팀원은 **이름 있는 서브에이전트**로 생성하고, "구현 전 계획을 보고하고 종료 → 리드가 승인 후 구현 단계로 재개(SendMessage)" 방식으로 승인 게이트를 대체한다.
+
+## 8. 승인된 결정 (사용자 확정)
+
+1. **네트워크**: 사용자가 `four.lol`, `harddrop.com`, `tetris.wiki`, `fumen.zui.jp`, `knewjade.github.io`를 허용 목록에 추가 예정. 추가 전: WebSearch/WebFetch로 빌드 목록·출처 조사. **fumen 원문 수집·검증은 허용 후 셸로**. WebFetch로 얻은 fumen은 `"verified": false`.
+2. **브랜치**: `claude/tetrio-coach-build-lab-n2np01`. push/PR은 사용자가 요청할 때만.
+3. **리플레이**: 사용자가 `.ttrm` 5~10개를 `samples/my_replays/`(gitignore 등록됨, 커밋 금지)에 제공 예정. 도착 전에는 `sample_replay.ttrm`과 **합성 큐**로 개발.
+4. **Windows**: 사용자가 직접 확인. 대신 (a) 경로·인코딩(`encoding='utf-8'`, `pathlib`)·서버 포트(임시 포트, 127.0.0.1) 크로스플랫폼 유지, (b) Linux에서 pytest + Node 엔진 테스트 + **헤드리스 브라우저(Playwright) 웹앱 테스트** 통과, (c) `docs/WINDOWS_CHECKLIST.md`(PyInstaller 빌드, Build Lab 버튼, 키 입력 지연, 4개 언어 표시 등 명령·확인 항목) 작성(소유: qa, P4 최종화).

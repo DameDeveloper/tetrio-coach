@@ -34,3 +34,6 @@ training/data/leaderboard.json
 # Cached Kaggle data
 .cache/
 training/data/all_tier_raw.json
+
+# User replays (never commit)
+samples/my_replays/
