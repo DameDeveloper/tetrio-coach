@@ -65,6 +65,28 @@ skip 3건: 골든 B(sklearn 없음), 결함7 시드→큐(실제 리플레이 �
 ### 간헐 실패 원인과 수정
 서버는 `Content-Length`가 1,000,000을 넘으면 본문을 읽지 않고 400을 쓴 뒤 연결을 닫는다(정상 동작). 1MB 본문을 `http.client`로 보내던 테스트는 서버가 먼저 닫으면 `BrokenPipe/ConnectionReset`을 받아 가끔 실패했다(경쟁). 서버 결함이 아니므로 테스트를 고쳤다: (1) 헤더만 보내는 원시 소켓 테스트로 Content-Length 초과(1,000,001, 5,000,000, -1)가 항상 400임을 결정적으로 검증, (2) 실제 큰 본문은 400 또는 연결 종료 둘 다 허용하되 설정이 저장되지 않음을 확인.
 
+
+## P3 검증 표 (연습 화면)
+| 항목 | 방법 | 결과 | 태그 | 남은 리스크 |
+|---|---|---|---|---|
+| 연습 보드 정확성 | `run_e2e_practice.mjs`: 같은 시드(5)에서 모델(`ref_model.py`, core 미사용)이 매 수를 계획하고(높이·구멍·요철 휴리스틱) 페이지에 `press/frames`로 입력 → 40 락 전부에서 `rows`/`gridHash`가 독립 모델과 일치, 줄 삭제 13회 포함 | 불일치 0 | V-hand | 모델은 열린 공간 회전(킥 없음)·DAS 없는 탭 이동·하드드롭만 다룸. 킥/스핀/DAS 경로는 golden_rules·webui 단위 검증에 의존 |
+| 7-bag 큐 | 관측한 피스 21개가 7개 단위 순열 | 통과 | V-hand | 시드→TETR.IO 큐 일치는 G2 |
+| 실제 키보드 경로 | `page.keyboard`로 ArrowLeft(1칸 이동)·Space(하드드롭) | 통과 | V-hand | IME/실제 지연은 Windows 체크 |
+| 힌트 따라 완주 + 결과 저장 | 합성 빌드(L,T 2피스)와 실제 builds.json의 연습 가능 31개 모두 힌트만 따라 `success/complete`; 합성 빌드는 `practice_results/*.json`을 읽어 `practice_session/1`, 성공, 배치 셀 == fumen op에서 독립 계산한 셀 | 31/31 완주, 저장 확인 | V-hand | 힌트의 `SD`는 "바닥까지 소프트드롭" 의미라 SDF 41(즉시)에서만 2프레임으로 따라가짐(기본 SDF 6에서는 키를 더 오래 눌러야 함) |
+| 이탈 경고 → 되돌리기 | 첫 피스를 가이드 밖에 놓으면 `deviating`/배너/`mistakes=1`, `undo` 후 `pieces=0`, `undoCount=1`, 배너 사라짐 | 통과 | V-hand | |
+| 설정 반영 | 서버에 settings POST(das=3 arr=0 vs das=30) 후 재로드: 10프레임 좌측 홀드가 벽 도달 vs 1칸 | 통과 | V-hand | sdf/lockDelay 반영은 단위 검증만 |
+| 콘솔 에러/390px | 4개 연습 라우트 | 에러 0, 가로 스크롤 없음 | V-hand | |
+
+## P4 대비 검증 표 (lab_bridge · 추천 API · 다국어)
+| 항목 | 방법 | 결과 | 태그 | 남은 리스크 |
+|---|---|---|---|---|
+| `lab_bridge`(tk 비의존) | `test_lab_bridge.py` 16건: 한글+공백 경로, `make_id` 충돌/안전, `plan_jobs` 한도/부분 오류, `run_analysis` 진행률 단조·index.json 갱신/중복 교체·부분 실패(done+errors)/전체 실패(error)/취소(다음 라운드 미시작), `open_lab` 브라우저 1회·재호출 시 재분석 없음·UTF-8 agg.json·잔류 스레드 없음·계획 예외가 스레드 밖으로 새지 않음 | 통과 | V-hand | 실제 solver 종단(합성 ttrm)은 solver 팀 테스트에 의존 |
+| Tk 연결 메서드 | `test_gui_bridge_glue.py`: tk 없이(별도 프로세스, `tk.Tk`만 실제 클래스) `_remember_for_lab`/`_open_lab` 성공/실패(messagebox)/예외 삼킴 | 통과 | V-hand | 실제 창에서의 버튼 배치/활성은 Windows 체크 |
+| 서버 jobs/cancel API | `/api/jobs` 항상 200, cancel 등록/미등록(404 "no such job")/없는 job, 토큰 401 | 통과 | V-hand | |
+| 추천 API | status, agg 없음 409, 허용값 밖 400(6종), 응답 `recommendation/1`: rank 연속·점수 내림차순·build_id 실재·근거(survey/agg 필드)가 입력/실제 통계와 일치·avoid 속성 제외 | 통과 | V-hand | editorial tags는 점수·제외에 쓰지 않는 설계(예: bt-cannon은 태그 `pc`가 있어도 avoid=pc에서 제외되지 않음) — UX 관점에서 확인 필요 |
+| 추천 화면 | e2e: 분석 없음(실행 불가) → agg.json 있음 → 설문 없이 실행하면 빈 목록(약점이 없는 상위 티어) → 선호/목표 설정 후 카드 표시, 390px | 통과 | V-hand | 설문 없이 빈 목록이 나오는 것이 의도인지 UX 확인 |
+| 4개 언어 | `test_locales.py`(키 집합 동일, 빈 값 없음, `{placeholder}` 보존, 한글 원문 그대로 남은 번역 ≤3, webapp이 쓰는 정적 `lab.*` 키 전부 존재) + `run_e2e_p4.mjs`(4언어 x 10라우트: 생키 노출 0, 콘솔 에러 0, 언어별 내비게이션 문구가 서로 다름) | 통과 | V-hand | 번역 품질/폰트 렌더링은 사람 확인(Windows 체크) |
+
 ## 중요 발견 (리드/engine 확인 필요)
 0. **`garbage_events.piece_index` 규약 불일치(미결, 리드 결정 필요).** solver 출력/core.replay: k = "배치 k(0-based)를 락한 직후 도착"(placements[k].garbage_in·heights에 이미 반영). webui `gamefacade.js:57`·e2e 참조 모델·qa 검증기: k = "배치 k 직전에 적용". solver 합성 샘플 `replay_compare_synth_100.json`에서 mine/bot 배치 11·12가 겹침으로 판정되고, piece_index에 +1을 하면 통과한다. 이대로면 비교 뷰어가 가비지를 한 피스 일찍 그린다. `docs/SCHEMA.md`에 한 줄로 확정하고 한쪽(webui 소비자 또는 core/solver 출력)을 맞춰야 한다. solver 제안: "k번째 락(0-based) 직후 도착, 소비자는 배치 k+1 전에 적용"(core 규약 유지, webui/qa 쪽 수정).
 1. **TETR.IO 멀티플레이의 기본 스핀 규칙은 All-Mini+, 기본 B2B는 charging**이다(tetris.wiki/TETR.IO: All-Mini+가 Beta 1.5.0부터 모든 멀티플레이·ZEN 기본, B2B Charging이 기본, Chaining은 대체된 구 방식). 엔진 `Rules()` 기본값(spin_mode `T-spins` 등)은 이 기본과 다를 수 있다. 실제 리플레이 옵션에서 읽어야 하며, 기본값 의존은 `docs/RULES.md`의 UNVERIFIED 폴백으로 명시할 것(리드 갱신 요청).

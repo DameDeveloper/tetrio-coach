@@ -76,6 +76,10 @@ Python은 `core.api.run_op(op, in)`, JS는 `webapp/js/engine/index.js`의 `runOp
 
 ## e2e (`tests/e2e/`)
 
+스크립트 4개(공용 헬퍼 `common.mjs`): `run_e2e.mjs`(비교/빌드/데모/서버 계약), `run_e2e_practice.mjs`(연습: 독립 모델 대조, 힌트 완주, 결과 저장, 되돌리기, 설정), `run_e2e_p4.mjs`(4개 언어, 추천 화면). 연습 e2e의 독립 모델은 `ref_model.py`(core 미사용, 자체 휴리스틱으로 수를 계획).
+
+기존 설명:
+
 `node tests/e2e/run_e2e.mjs [--shots DIR]` (또는 `pytest -m e2e`). `server_stub.py`가 임시 포트 서버를 띄우고 종료 시 정리한다. 화면의 `gridHash`/`rows`를 `ref_hash.py`(셀 기반 독립 모델)와 대조하고 콘솔 에러 0, 390px 가로 스크롤 없음, builds/demo 라우트, 토큰 거부를 확인한다. Playwright는 `tests/e2e/package.json`(devDependency)이거나 `PW_NODE_PATH`로 찾는다.
 
 ## 빌드 DB 교차검증

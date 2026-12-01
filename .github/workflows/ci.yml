@@ -63,3 +63,4 @@ jobs:
         run: |
           node tests/e2e/run_e2e.mjs
           node tests/e2e/run_e2e_practice.mjs
+          node tests/e2e/run_e2e_p4.mjs

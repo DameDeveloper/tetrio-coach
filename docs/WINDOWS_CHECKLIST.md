@@ -84,3 +84,12 @@ const p = __lab.getState().view.perf; console.table(p)   // stepMsAvg, stepMsMax
 
 ## 9. 제거/정리
 - [ ] 앱 삭제 후 `%USERPROFILE%\.tetrio_coach*` 데이터가 남는 것은 의도된 동작인지 확인(개인 설정/결과 파일만 남아야 함, 리플레이 원본을 복사해 두지 않음).
+
+## 10. 추가 확인 후보 (webui 제안, 이 샌드박스에서 확인 불가)
+- [ ] 실제 Tk 창의 "Build Lab 열기" 버튼 배치/활성 상태/클릭 시 브라우저 열림.
+- [ ] 분석 직후 버튼을 누르면 비교 분석 진행률이 홈에 보이고 **취소**가 동작.
+- [ ] 온라인 소스(API 기록)가 `core.replay.extract_rounds`로 읽히는지(미검증) — 온라인 분석 후 Build Lab 열기.
+- [ ] 언어 변경(창 재생성) 후 버튼 문구와 웹 언어(`&lang=`)가 일치.
+- [ ] PyInstaller 번들에서 `webapp/` 서빙과 `lab_bridge`/`solver`/`recommender`의 지연 import(hiddenimports) 동작.
+- [ ] 설치 폴더에 쓸 수 없을 때 `%USERPROFILE%\.tetrio_coach\lab`을 사용.
+- [ ] 비교 화면의 **WebM 영상 저장** 다운로드(MediaRecorder, 브라우저별 코덱 차이).
