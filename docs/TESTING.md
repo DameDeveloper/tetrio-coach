@@ -47,7 +47,8 @@ tests/
 
 - `python tests/golden_rules/gen_rules.py`가 `rules_*.json`을 생성한다(결정적). **engine 구현/픽스처를 보지 않고** 작성했고, 기대값은 (a) ASCII 보드로 사람이 설계한 시나리오의 손계산, (b) 생성기 안의 독립 SRS 참조 구현(박스 모델 + 킥 표, 생성 시 자체 단언)으로 산출한다.
 - `match:"subset"`: `out`에 적은 필드만 비교한다(list는 길이·원소 일치). `src`: `hand`(설계), `qa-ref`(참조 구현으로 시드 고정 탐색한 보드, 예: TST/Fin 4번째 킥).
-- 출처 표기(note 접두): `[G]` Tetris Guideline SRS 표준(기억 기반, tetris.wiki 직접 열람 못 함), `[T]` triangle.js(@haelp/teto 4.2.8) 소스(`kicks/data.ts` SRS+, `damageCalc`, `#detectSpinFromCorners`, `#isTSpinKick`)를 사양 참조로만 사용. 외부 공개 문서를 이 세션에서 직접 열람하지 못했으므로(`tetris.wiki`/`harddrop.com`/`four.lol` DNS 차단) **V-source로 승격된 케이스는 0개**; 등급은 V-hand + ref-match(triangle)이다.
+- 각 케이스에는 `grade`(`V-source`|`ref-match`|`V-hand`)와, V-source면 `sources`(URL)·`accessed`(접속일)가 있다(`test_parity_fixtures.py`가 강제). 문서 표는 `sources/srs_wall_kicks.json`에 옮겨 두고 생성기가 단언한다. 현재 77건 중 V-source 45건.
+- 출처 표기(note 접두): `[G]` Tetris Guideline SRS 표준(기억 기반, tetris.wiki 직접 열람 못 함), `[T]` triangle.js(@haelp/teto 4.2.8) 소스(`kicks/data.ts` SRS+, `damageCalc`, `#detectSpinFromCorners`, `#isTSpinKick`)를 사양 참조로만 사용. 문서는 Bash `curl`로 받았다(WebFetch는 이 세션에서 DNS 차단; four.lol은 302라 `-L`). 문서에 텍스트로 있는 항목(JLSTZ·SRS+ I 킥, 3코너 규칙, multiplier 콤보 식, B2B chaining/charging, all-mini)은 V-source로 승격했고, 문서가 이미지뿐인 기본 공격표·180 킥은 ref-match(triangle)다.
 - 기본값 의존을 줄이려고 kick/spin 케이스는 `rules:{kickset:"SRS+", spin_mode:"T-spins"}`, place/attack 케이스는 `b2b_charging:null`을 명시한다.
 
 ## Python/JS 동치성 (parity_fixture/1)
@@ -68,6 +69,18 @@ Python은 `core.api.run_op(op, in)`, JS는 `webapp/js/engine/index.js`의 `runOp
 ## 레거시 시뮬레이터 (`test_legacy_simulator_compat.py`)
 
 `training/board_simulator.py`는 core 호출 호환 레이어가 됐다(engine). 구 결함 7종 중 규칙 단위(T-Spin, 180 킥, I 킥 순서, 공격량)는 `golden_rules`로 이전해 검증하고, 호환 레이어는 키/타입과 180 킥만 확인한다. 프레임/가비지/시드→큐(결함2·6·7)는 G2(실제 리플레이) 전까지 UNVERIFIED.
+
+## 합법성 검증기 (`tests/py/legality.py`, `test_legality.py`)
+
+`replay_compare/1` 문서의 큐/홀드 소비, 셀 겹침·범위, 스폰에서의 도달성(독립 BFS, SRS+ 킥), 라인 수, 가비지 이벤트 주입을 core/solver를 import하지 않고 검증한다. 자기 점검(양성/음성)과 목업 검증이 있고, `solver.compare`와 `samples/my_replays/*.ttrm`이 있으면 솔버 출력도 검증한다.
+
+## e2e (`tests/e2e/`)
+
+`node tests/e2e/run_e2e.mjs [--shots DIR]` (또는 `pytest -m e2e`). `server_stub.py`가 임시 포트 서버를 띄우고 종료 시 정리한다. 화면의 `gridHash`/`rows`를 `ref_hash.py`(셀 기반 독립 모델)와 대조하고 콘솔 에러 0, 390px 가로 스크롤 없음, builds/demo 라우트, 토큰 거부를 확인한다. Playwright는 `tests/e2e/package.json`(devDependency)이거나 `PW_NODE_PATH`로 찾는다.
+
+## 빌드 DB 교차검증
+
+`test_builds_schema.py`(독립 스키마 검증기), `test_builds_fumen_crosscheck.py`(core.fumen vs tetris-fumen, 페이지 수), 출처 수치 샘플 대조는 QA_REPORT에 기록한다.
 
 ## 서버 (`test_server.py`)
 

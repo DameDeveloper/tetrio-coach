@@ -29,7 +29,12 @@
    },
    "out": {
     "spin": "full"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-up-3corner-mini",
@@ -58,7 +63,12 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-2corners-none",
@@ -87,7 +97,12 @@
    },
    "out": {
     "spin": "none"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-0corners-none",
@@ -112,7 +127,12 @@
    },
    "out": {
     "spin": "none"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "L-same-3corners-none",
@@ -141,7 +161,10 @@
    },
    "out": {
     "spin": "none"
-   }
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   },
   {
    "id": "T-floor-counts-as-corner-mini",
@@ -169,7 +192,12 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-wall-counts-as-corner-mini",
@@ -198,7 +226,12 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r3-3corner-1front-mini",
@@ -227,7 +260,12 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r3-4th-kick-from0-full",
@@ -256,7 +294,12 @@
    },
    "out": {
     "spin": "full"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r3-4th-kick-from2-full",
@@ -285,7 +328,12 @@
    },
    "out": {
     "spin": "full"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r3-3rd-kick-stays-mini",
@@ -314,7 +362,12 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r1-4th-kick-from0-full",
@@ -343,7 +396,12 @@
    },
    "out": {
     "spin": "full"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r1-4th-kick-from2-full",
@@ -372,7 +430,12 @@
    },
    "out": {
     "spin": "full"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-r1-no-kick-mini",
@@ -401,7 +464,110 @@
    },
    "out": {
     "spin": "mini"
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/T-Spin"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "L-immobile-all-mini",
+   "op": "spin",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T][doc] all-mini: T 이외 피스는 이동 불가(immobile)일 때 Mini-Spin",
+   "in": {
+    "rows": [
+     1023,
+     967,
+     991,
+     1023
+    ],
+    "piece": "L",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "from_r": 3,
+    "kick_index": 0,
+    "rules": {
+     "kickset": "SRS+",
+     "spin_mode": "all-mini"
+    }
+   },
+   "out": {
+    "spin": "mini"
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "L-mobile-all-mini-none",
+   "op": "spin",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T][doc] all-mini: 이동 가능하면 spin 없음",
+   "in": {
+    "rows": [],
+    "piece": "L",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "from_r": 3,
+    "kick_index": 0,
+    "rules": {
+     "kickset": "SRS+",
+     "spin_mode": "all-mini"
+    }
+   },
+   "out": {
+    "spin": "none"
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/TETR.IO"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "L-immobile-T-spins-mode-none",
+   "op": "spin",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 기본 T-spins 모드에서는 비T 피스는 이동 불가여도 none",
+   "in": {
+    "rows": [
+     1023,
+     967,
+     991,
+     1023
+    ],
+    "piece": "L",
+    "pose": {
+     "x": 4,
+     "y": 1,
+     "r": 0
+    },
+    "from_r": 3,
+    "kick_index": 0,
+    "rules": {
+     "kickset": "SRS+",
+     "spin_mode": "T-spins"
+    }
+   },
+   "out": {
+    "spin": "none"
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   }
  ]
 }

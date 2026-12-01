@@ -16,6 +16,7 @@ SRC_KINDS = {'wiki', 'tool', 'doc', 'video', 'legacy'}
 STAGES = {'opening', 'mid', 'late', 'any'}
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 FUMEN_RE = re.compile(r'^[vd]\d{2,3}@\S+$')
+PIECES = set('IOTSZLJ')
 TEXT_KEYS = ('summary_ko', 'strengths_ko', 'weaknesses_ko', 'counters_ko')
 MAX_TEXT = 400
 REQUIRED = ('id', 'names', 'category', 'phase', 'fumen', 'requires', 'coverage', 'output', 'difficulty',
@@ -72,11 +73,34 @@ def _validate_build(b: dict, ids: set, err) -> None:
             e('variants[] 항목은 id, name 필요')
 
     # requires / output
-    if not isinstance(b['requires'], dict):
+    rq = b['requires']
+    if not isinstance(rq, dict):
         e('requires는 객체')
+    else:
+        pa = rq.get('pieces_any')
+        if pa is not None:
+            if not (isinstance(pa, list) and pa):
+                e('requires.pieces_any는 비어있지 않은 배열 또는 null')
+            else:
+                for alt in pa:
+                    ps = alt.get('pieces') if isinstance(alt, dict) else None
+                    if not (isinstance(ps, list) and ps and all(p in PIECES for p in ps)):
+                        e('requires.pieces_any 항목은 {pieces:[I O T S Z L J], order?}')
+                        continue
+                    for pair in alt.get('order') or []:
+                        if not (isinstance(pair, list) and len(pair) == 2 and all(p in ps for p in pair)):
+                            e('requires.order의 [a,b]는 같은 대안의 pieces 안에 있어야 한다')
+        fn = rq.get('first_n')
+        if fn is not None and not (isinstance(fn, int) and fn > 0):
+            e('requires.first_n은 양의 정수 또는 null')
     o = b['output']
     if not isinstance(o, dict) or (o.get('attack_lines') is not None and not isinstance(o['attack_lines'], int)):
         e('output.attack_lines는 정수 또는 null')
+    pc = o.get('pc_chance') if isinstance(o, dict) else None
+    if pc is not None:
+        v = pc.get('value') if isinstance(pc, dict) else None
+        if not (isinstance(v, (int, float)) and 0 <= v <= 1 and pc.get('basis') and pc.get('source')):
+            e('output.pc_chance는 {value 0~1, basis, source, verified} 또는 null')
 
     # coverage
     c = b['coverage']
@@ -131,8 +155,10 @@ def _validate_build(b: dict, ids: set, err) -> None:
     real = [s for s in b['sources'] if isinstance(s, dict) and s.get('kind') != 'legacy']
     if legacy is None and not real:
         e('출처 없는 항목 금지(legacy 제외)')
-    if b['status'] == 'verified' and not (f.get('verified') and any(s.get('claims') for s in real)):
-        e('status=verified는 fumen.verified와 claims가 있는 출처 필요')
+    if b['status'] in ('verified', 'partial') and not any(s.get('claims') for s in real):
+        e('verified/partial은 claims가 있는 출처가 필요')
+    if b['status'] == 'verified' and not (f.get('pages') and f.get('verified')):
+        e('status=verified는 fumen.pages와 fumen.verified=true 필요')
 
 
 def _check_cycles(builds: list, err) -> None:

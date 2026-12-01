@@ -72,3 +72,9 @@ solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHE
 
 ## b2b / combo 규약 (확정)
 placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0`은 B2B 체인 시작(보너스 없음), `>=1`부터 보너스. `combo==0`은 콤보 첫 클리어. core 함수는 락 *이전* 값을 받아 이후 값을 돌려준다(`docs/RULES.md`).
+
+## builds/1 추가 규약 2 (P2 researcher 반영)
+- `status` 의미: **verified** = 출처 본문을 읽고 요약했고 fumen을 출처 페이지에서 직접 수집해 `core.fumen.decode`로 디코드·왕복이 성공함. **빌드의 정답성이나 커버리지를 독립 재계산했다는 뜻이 아님**(UI·추천에서 "출처 확인됨" 수준으로만 표현). **partial** = 본문 요약은 했으나 fumen/수치 일부 미확인. **unverified** = 스니펫/출처 불명(legacy 15개 포함).
+- `coverage.value`는 출처에 적힌 값을 옮긴 것이며 `verified:false`는 "solver 재계산 전"을 뜻한다. 재계산되면 `coverage.computed`(+`assumptions`)에 별도 기록.
+- `requires.pieces_any`: `[{pieces:[...], order?:[a,b]}]`, 하나라도 만족하면 통과하는 사전 필터. `order`는 큐 등장 순서(홀드 때문에 배치 순서와 다를 수 있음). `null` = 미상, `first_n:null` = 첫 bag 7개. `mirror_ok:true`이면 거울(S↔Z, L↔J) 합집합.
+- `output.pc_chance{value,basis,source,verified}`: PC 확률은 커버리지와 별도 필드. `fumen.note`, `fumen.page_count`, `legacy.ref_check{status,found_at,note,checked}` 허용.

@@ -45,12 +45,12 @@ def validate_builds(doc):
             e("names must be non-empty list of strings")
         if b.get("category") not in CATEGORIES:
             e(f"bad category {b.get('category')!r}")
-        if not (b.get("difficulty") in DIFFICULTY or (b.get("difficulty") is None and b.get("status") == "unverified")):
+        if not (b.get("difficulty") in DIFFICULTY or b.get("difficulty") is None):
             e(f"bad difficulty {b.get('difficulty')!r}")
         if b.get("status") not in STATUS:
             e(f"bad status {b.get('status')!r}")
         mem = b.get("memorization")
-        legacy = b.get("status") == "unverified"  # 미확인 항목만 모르는 값을 null로 둘 수 있음(지어내기 금지)
+        legacy = True  # 출처가 명시하지 않은 값은 모든 status에서 null 허용(지어내기 금지; researcher 합의)
         if not ((mem is None and legacy) or (isinstance(mem, int) and not isinstance(mem, bool) and 1 <= mem <= 5)):
             e("memorization must be int 1..5")
         if not ((b.get("mirror") is None and legacy) or isinstance(b.get("mirror"), bool)):
@@ -92,7 +92,7 @@ def validate_builds(doc):
             e("text missing")
         else:
             for k in TEXT_KEYS:
-                if tx.get(k) is None and b.get("status") == "unverified" and k != "summary_ko":
+                if tx.get(k) is None and k != "summary_ko":
                     continue
                 if not isinstance(tx.get(k), str) or not tx[k].strip():
                     e(f"text.{k} missing/empty")
@@ -113,8 +113,11 @@ def validate_builds(doc):
                     continue  # 기존 dict의 ref(실재 미확인) — 접속일 없음이 정상
                 if not (isinstance(s.get("accessed"), str) and DATE_RE.match(s["accessed"])):
                     e(f"source.accessed must be YYYY-MM-DD: {s['url']}")
-        if b.get("status") in ("verified", "partial") and not b.get("sources"):
-            e("verified/partial requires sources")
+        if b.get("status") in ("verified", "partial"):
+            if not b.get("sources"):
+                e("verified/partial requires sources")
+            elif not any(isinstance(x, dict) and x.get("claims") for x in b["sources"]):
+                e("verified/partial requires at least one source with non-empty claims")
         # 참조 무결성
         for k in ("followups", "prereqs"):
             for ref in b.get(k, []) or []:
@@ -137,6 +140,16 @@ def test_validator_accepts_minimal():
     assert validate_builds(_minimal()) == []
 
 
+def test_unknown_values_may_be_null_but_summary_required():
+    d = _minimal()
+    b = d["builds"][0]
+    b.update(difficulty=None, memorization=None, mirror=None)
+    b["text"].update(strengths_ko=None, weaknesses_ko=None, counters_ko=None)
+    assert validate_builds(d) == []
+    b["text"]["summary_ko"] = None
+    assert any("summary_ko" in e for e in validate_builds(d))
+
+
 @pytest.mark.parametrize("mutate,needle", [
     (lambda d: d.update(schema="builds/2"), "schema"),
     (lambda d: d["builds"][0].update(category="x"), "category"),
@@ -146,6 +159,7 @@ def test_validator_accepts_minimal():
     (lambda d: d["builds"][0]["coverage"].update(kind="published", value=62, source="u", basis="b"), "0..1"),
     (lambda d: d["builds"][0]["fumen"].update(pages=["not-fumen"]), "fumen string"),
     (lambda d: d["builds"][0].update(status="verified"), "verified"),
+    (lambda d: d["builds"][0].update(status="partial", sources=[{"url": "https://x", "accessed": "2026-01-01", "claims": []}]), "non-empty claims"),
     (lambda d: d["builds"][0].update(followups=["nope"]), "unknown id"),
     (lambda d: d["builds"][0]["text"].update(summary_ko="가" * 401), "400"),
     (lambda d: d["builds"].append(dict(d["builds"][0])), "duplicate"),

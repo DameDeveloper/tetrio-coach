@@ -28,7 +28,12 @@
      "r": 1
     },
     "kick_index": 0
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-ccw-open-no-kick",
@@ -56,7 +61,12 @@
      "r": 3
     },
     "kick_index": 0
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-3to0-first-kick-left",
@@ -88,7 +98,12 @@
      "r": 0
     },
     "kick_index": 1
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-0to1-second-kick",
@@ -120,7 +135,12 @@
      "r": 1
     },
     "kick_index": 2
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "J-cw-all-blocked",
@@ -149,7 +169,12 @@
    "out": {
     "pose": null,
     "kick_index": -1
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "I-0to1-open",
@@ -184,7 +209,12 @@
      "r": 1
     },
     "kick_index": 0
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "I-flat-on-floor-cw",
@@ -219,7 +249,12 @@
      "r": 1
     },
     "kick_index": 4
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "I-R-left-wall-ccw-srsplus-order",
@@ -254,7 +289,12 @@
      "r": 0
     },
     "kick_index": 2
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "I-3to0-right-wall",
@@ -289,7 +329,12 @@
      "r": 0
     },
     "kick_index": 2
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://harddrop.com/wiki/SRS (SRS+ section)"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-180-open",
@@ -317,7 +362,10 @@
      "r": 2
     },
     "kick_index": 0
-   }
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   },
   {
    "id": "L-180-first-kick-up",
@@ -349,7 +397,10 @@
      "r": 2
     },
     "kick_index": 1
-   }
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   },
   {
    "id": "L-180-second-kick",
@@ -381,7 +432,10 @@
      "r": 2
     },
     "kick_index": 2
-   }
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   },
   {
    "id": "I-180-floor-kick-up",
@@ -414,7 +468,10 @@
      "r": 2
     },
     "kick_index": 1
-   }
+   },
+   "grade": "ref-match",
+   "sources": [],
+   "accessed": null
   },
   {
    "id": "T-4th-kick-0to1",
@@ -448,7 +505,12 @@
      "r": 1
     },
     "kick_index": 4
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-4th-kick-0to3",
@@ -482,7 +544,12 @@
      "r": 3
     },
     "kick_index": 4
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-4th-kick-2to1",
@@ -516,7 +583,12 @@
      "r": 1
     },
     "kick_index": 4
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   },
   {
    "id": "T-4th-kick-2to3",
@@ -550,7 +622,86 @@
      "r": 3
     },
     "kick_index": 4
-   }
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "S-0to1-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] S 0->R: 제자리 (5,2) 막힘, 첫 킥 (-1,0) 은 (4,2) 막힘 -> 둘째 (-1,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     48
+    ],
+    "piece": "S",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 0
+    },
+    "dir": 1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 3,
+     "y": 4,
+     "r": 1
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "Z-0to3-second-kick",
+   "op": "kick",
+   "match": "subset",
+   "src": "hand",
+   "note": "[G] Z 0->L: 제자리 (3,2) 막힘, 첫 킥 (+1,0) 은 (4,2) 막힘 -> 둘째 (+1,+1)",
+   "in": {
+    "rows": [
+     0,
+     0,
+     24
+    ],
+    "piece": "Z",
+    "pose": {
+     "x": 4,
+     "y": 3,
+     "r": 0
+    },
+    "dir": -1,
+    "rules": {
+     "kickset": "SRS+"
+    }
+   },
+   "out": {
+    "pose": {
+     "x": 5,
+     "y": 4,
+     "r": 3
+    },
+    "kick_index": 2
+   },
+   "grade": "V-source",
+   "sources": [
+    "https://tetris.wiki/Super_Rotation_System"
+   ],
+   "accessed": "2026-11-30"
   }
  ]
 }

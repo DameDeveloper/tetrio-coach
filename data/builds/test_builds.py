@@ -28,7 +28,7 @@ def test_status_distribution_is_honest():
 
 
 def test_rules_are_enforced():
-    nonlegacy = next(b for b in DOC['builds'] if not b.get('legacy'))
+    nonlegacy = next(b for b in DOC['builds'] if not b.get('legacy') and b['coverage']['kind'] == 'none' and not b['fumen']['verified'])
     nid = nonlegacy['id']
     idx = DOC['builds'].index(nonlegacy)
     cases = {
@@ -43,6 +43,9 @@ def test_rules_are_enforced():
                           d['builds'][0].update(prereqs=[nid])),
         '잘못된 category': lambda d: d['builds'][idx].update(category='strategy'),
         'memorization 범위': lambda d: d['builds'][idx].update(memorization=9, memorization_basis='x'),
+        'requires 대안 형식': lambda d: d['builds'][idx]['requires'].update(pieces_any=[['I']]),
+        'requires order 범위': lambda d: d['builds'][idx]['requires'].update(pieces_any=[{'pieces': ['I'], 'order': [['I', 'T']]}]),
+        'pc_chance 근거 없음': lambda d: d['builds'][idx]['output'].update(pc_chance={'value': 0.5}),
         'verified인데 근거 없음': lambda d: d['builds'][idx].update(status='verified'),
     }
     for name, fn in cases.items():
@@ -54,3 +57,19 @@ def test_legacy_roundtrip_matches_adapter():
     legacy = [b for b in DOC['builds'] if b.get('legacy')]
     assert len(legacy) == len(BUILD_DATABASE) == 15
     assert [b['legacy_ref'] for b in legacy] == [d['name'] for d in BUILD_DATABASE]
+
+
+def test_verified_fumens_decode_and_roundtrip():
+    from core import fumen
+    n = 0
+    for b in DOC['builds']:
+        f = b['fumen']
+        if not f['verified']:
+            assert b['status'] != 'verified'
+            continue
+        assert f['pages'] and f['source'] and f.get('note'), b['id']
+        for x in f['pages']:
+            pg = fumen.decode(x)
+            assert pg and fumen.decode(fumen.encode(pg)) == pg, b['id']
+            n += 1
+    assert n >= 30

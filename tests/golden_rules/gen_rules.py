@@ -82,6 +82,23 @@ K180 = {  # SRS+ 180도 JLSTZ ([T])
 I_180 = {(0, 2): [(0, 1)], (1, 3): [(1, 0)], (2, 0): [(0, -1)], (3, 1): [(-1, 0)]}
 
 
+# ---- 공개 문서 표와 대조 (tests/golden_rules/sources/srs_wall_kicks.json: 2026-11-30 접속 문서에서 파싱) ----
+SRC = json.loads((OUT / "sources" / "srs_wall_kicks.json").read_text(encoding="utf-8"))
+
+
+def _doc(tbl):
+    return {(int(k[0]), int(k[1])): [tuple(v) for v in vs] for k, vs in tbl.items()}
+
+
+assert _doc(SRC["jlstz_srs"]["table"]) == JLSTZ_90, "JLSTZ 표가 tetris.wiki SRS 표와 다름"
+assert _doc(SRC["i_srs_plus"]["table"]) == I_90, "I 표가 harddrop SRS+ 표와 다름"
+URL_SRS = "https://tetris.wiki/Super_Rotation_System"
+URL_SRSPLUS = "https://harddrop.com/wiki/SRS (SRS+ section)"
+URL_TSPIN = "https://tetris.wiki/T-Spin"
+URL_TETRIO = "https://tetris.wiki/TETR.IO"
+ACCESSED = "2026-11-30"
+
+
 def kicks_for(p, a, b):
     if p == "O":
         return []
@@ -134,15 +151,15 @@ def kick_case(cid, rows, p, r, ox, oy, direction, note, expect, src="hand"):
             "in": {"rows": rows, "piece": p, "pose": pose_of(p, r, ox, oy), "dir": direction, "rules": {"kickset": "SRS+"}}, "out": out}
 
 
-def spin_case(cid, rows, p, r, ox, oy, from_r, kidx, expect, note):
+def spin_case(cid, rows, p, r, ox, oy, from_r, kidx, expect, note, mode="T-spins"):
     assert not any(occ(rows, x, y) for x, y in box_cells(p, r, ox, oy)), cid
     return {"id": cid, "op": "spin", "match": "subset", "src": "hand", "note": note,
             "in": {"rows": rows, "piece": p, "pose": pose_of(p, r, ox, oy), "from_r": from_r, "kick_index": kidx,
-                   "rules": {"kickset": "SRS+", "spin_mode": "T-spins"}},
+                   "rules": {"kickset": "SRS+", "spin_mode": mode}},
             "out": {"spin": expect}}
 
 
-def place_case(cid, rows, p, r, ox, oy, spin_in, b2b, combo, lines, b2b_after, combo_after, attack, note, rules=None):
+def place_case(cid, rows, p, r, ox, oy, spin_in, b2b, combo, lines, b2b_after, combo_after, attack, note, rules=None, extra=None):
     cells = box_cells(p, r, ox, oy)
     assert not any(occ(rows, x, y) for x, y in cells), cid
     nr = list(rows)
@@ -157,6 +174,7 @@ def place_case(cid, rows, p, r, ox, oy, spin_in, b2b, combo, lines, b2b_after, c
         after.pop()
     out = {"lines": lines, "spin": spin_in, "b2b": b2b_after, "combo": combo_after, "attack": attack,
            "pc": not any(after), "cleared_rows": full, "rows": after}
+    out.update(extra or {})
     inp = {"rows": rows, "piece": p, "pose": pose_of(p, r, ox, oy), "spin": spin_in, "b2b": b2b, "combo": combo}
     if rules is not None:
         inp["rules"] = rules
@@ -295,10 +313,82 @@ def build():
         attack_case("tsd-combo-pre0", 2, "full", "T", -1, 0, False, 5, "[T] 락 후 combo 1: 4*1.25", NOCHARGE),
         attack_case("tsd-combo-pre1", 2, "full", "T", -1, 1, False, 6, "[T] 락 후 combo 2: 4*1.5", NOCHARGE),
     ]
+
+    # ---- 보강: O/S/Z pose 모호성 회피(목적지 r 고정), 비T 이동불가/가능 스핀(all-mini), TSS/TST place, b2b chaining/charging ----
+    kick += [
+        kick_case("S-0to1-second-kick", [0, 0, 0b110000], "S", 0, 3, 2, 1,
+                  "[G] S 0->R: 제자리 (5,2) 막힘, 첫 킥 (-1,0) 은 (4,2) 막힘 -> 둘째 (-1,+1)", (2, (-1, 1))),
+        kick_case("Z-0to3-second-kick", [0, 0, 0b11000], "Z", 0, 3, 2, -1,
+                  "[G] Z 0->L: 제자리 (3,2) 막힘, 첫 킥 (+1,0) 은 (4,2) 막힘 -> 둘째 (+1,+1)", (2, (1, 1))),
+    ]
+    # L r0 박스 (3,0): (3,1),(4,1),(5,1),(5,2) 만 비운 통 -> 상하좌우 이동 불가
+    pit = [1023, 1023 & ~(0b111000), 1023 & ~(0b100000), 1023]
+    assert not any(occ(pit, x, y) for x, y in box_cells("L", 0, 3, 0))
+    spin += [
+        spin_case("L-immobile-all-mini", pit, "L", 0, 3, 0, 3, 0, "mini",
+                  "[T][doc] all-mini: T 이외 피스는 이동 불가(immobile)일 때 Mini-Spin", mode="all-mini"),
+        spin_case("L-mobile-all-mini-none", EMPTY, "L", 0, 3, 0, 3, 0, "none",
+                  "[T][doc] all-mini: 이동 가능하면 spin 없음", mode="all-mini"),
+        spin_case("L-immobile-T-spins-mode-none", pit, "L", 0, 3, 0, 3, 0, "none",
+                  "[T] 기본 T-spins 모드에서는 비T 피스는 이동 불가여도 none", mode="T-spins"),
+    ]
+    tss = B("####......", "###...####", "####.####.")
+    tst = B("#.........", "####.#####", "###..#####", "####.#####")
+    place += [
+        place_case("tss-full", tss, "T", 2, 3, 0, "full", -1, -1, 1, 0, 0, 2, "[T] TSS: 공격 2, b2b 시작(0)", NOCHARGE),
+        place_case("tst-full", tst, "T", 3, 3, 0, "full", -1, -1, 3, 0, 0, 6, "[T] TST: 공격 6, b2b 시작(0)", NOCHARGE),
+        place_case("tst-b2b-bonus", tst, "T", 3, 3, 0, "full", 0, -1, 3, 1, 0, 7, "[T] TST + b2b 보너스 1 => 7", NOCHARGE),
+    ]
+    CH = {"b2b_chaining": True, "b2b_charging": None}
+    for pre, want in ((0, 5), (1, 5), (2, 6), (6, 6), (7, 7), (22, 7), (23, 8)):
+        attack.append(attack_case(f"b2b-chaining-quad-streak{pre + 2}", 4, "none", "I", pre, -1, False, want,
+                                  f"[doc] Quad(4) + chaining 추가 줄: 연속 {pre + 2}회째(락 후 b2b={pre + 1})", CH))
+    CHG = {"b2b_chaining": False, "b2b_charging": [3, 3]}
+    place += [
+        place_case("charging-plus1-no-surge", B("#.........", *([flat(9)] * 4)), "I", 1, 7, 0, "none", 3, -1, 4, 4, 0, 5,
+                   "[doc] charging: b2b 중 공격마다 +1 (Quad 4+1=5), surge 는 끊길 때만", CHG, {"surge": 0}),
+        place_case("charging-break-streak4-surge4", B("#.........", flat(3, 4, 5, 6)), "I", 0, 3, -2, "none", 3, -1, 1, -1, 0, 4,
+                   "[doc] b2b 연속 4회째(락 전 b2b=3)에서 Single 로 끊으면 surge 4 (시작 4줄, 비 QP)", CHG, {"surge": 4}),
+        place_case("charging-break-streak8-surge8", B("#.........", flat(3, 4, 5, 6)), "I", 0, 3, -2, "none", 7, -1, 1, -1, 0, 8,
+                   "[doc] 연속 8회째(락 전 b2b=7)에서 끊으면 surge 8 (4 + 레벨당 +1)", CHG, {"surge": 8}),
+        place_case("charging-break-streak3-no-surge", B("#.........", flat(3, 4, 5, 6)), "I", 0, 3, -2, "none", 2, -1, 1, -1, 0, 0,
+                   "[doc] 연속 3회째(락 전 b2b=2)는 아직 충전 전: surge 없음", CHG, {"surge": 0}),
+    ]
     # 올클리어: 보너스 크기는 게임 옵션(pc.garbage)이라 규칙을 명시해 검증 (기본값 10 은 엔진 폴백 = 미검증)
     attack += [
         attack_case("pc-single-explicit-5", 1, "none", "I", -1, -1, True, 5, "[T] pc 보너스는 옵션 pc.garbage(여기선 5) 로 가산", {"b2b_charging": None, "pc_garbage": 5}),
     ]
+
+    # ---- 등급/출처 부여 ----
+    for c in kick:
+        pc = c["in"]["piece"]
+        is180 = "180" in c["id"]
+        if is180:
+            grade, urls = "ref-match", []
+        else:
+            grade, urls = "V-source", [URL_SRSPLUS] if pc == "I" else [URL_SRS]
+        c["grade"], c["sources"] = grade, urls
+    SPIN_SRC = {"T-down-3corner-full", "T-up-3corner-mini", "T-2corners-none", "T-0corners-none", "T-floor-counts-as-corner-mini",
+                "T-wall-counts-as-corner-mini", "T-r3-3corner-1front-mini", "T-r3-4th-kick-from0-full", "T-r3-4th-kick-from2-full",
+                "T-r3-3rd-kick-stays-mini", "T-r1-4th-kick-from0-full", "T-r1-4th-kick-from2-full", "T-r1-no-kick-mini"}
+    for c in spin:
+        if c["id"] in SPIN_SRC:
+            c["grade"], c["sources"] = "V-source", [URL_TSPIN]
+        elif c["id"] in ("L-immobile-all-mini", "L-mobile-all-mini-none"):
+            c["grade"], c["sources"] = "V-source", [URL_TETRIO]
+        else:
+            c["grade"], c["sources"] = "ref-match", []
+    for c in place + attack:
+        i = c["id"]
+        if i.startswith(("b2b-chaining", "charging")):
+            c["grade"], c["sources"] = "V-source", [URL_TETRIO]
+        elif i in ("tsd-combo1", "tsd-combo2", "tsd-combo-pre0", "tsd-combo-pre1"):
+            c["grade"], c["sources"] = "V-source", [URL_TETRIO]  # multiplier: base*(1+0.25x)
+        else:
+            c["grade"], c["sources"] = "ref-match", []
+    for c in place + attack:
+        if c["grade"] == "V-source":
+            c["note"] += " (문서 근거는 가산분/surge 규칙; 기본 공격표 값(Quad 4, TSD 4 등)은 문서 표를 못 구해 ref-match)"
     return {"kick": kick, "spin": spin, "place": place, "attack": attack}
 
 
@@ -307,6 +397,8 @@ def main():
     for name, cases in docs.items():
         ids = [c["id"] for c in cases]
         assert len(ids) == len(set(ids)), name
+        for c in cases:
+            c["accessed"] = ACCESSED if c["grade"] == "V-source" else None
         (OUT / f"rules_{name}.json").write_text(
             json.dumps({"schema": "parity_fixture/1", "suite": f"qa_rules_{name}", "cases": cases}, ensure_ascii=False, indent=1) + "\n",
             encoding="utf-8")

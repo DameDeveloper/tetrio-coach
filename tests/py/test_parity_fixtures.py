@@ -53,6 +53,10 @@ def test_fixture_files_well_formed():
             assert c["src"] in SRC_OK, f"{f.name}:{c['id']} src={c['src']!r}"
             if f.parent.name == "golden_rules":
                 assert c["src"] in ("hand", "qa-ref") and c.get("note"), f"{f.name}:{c['id']} 수제 케이스는 note(출처) 필수"
+                assert c.get("grade") in ("V-source", "ref-match", "V-hand"), f"{f.name}:{c['id']} grade 필수"
+                if c["grade"] == "V-source":
+                    assert c.get("sources") and all(u.startswith("https://") for u in c["sources"]) and c.get("accessed"), \
+                        f"{f.name}:{c['id']} V-source 는 출처 URL 과 접속일 필수"
 
 
 @pytest.mark.parametrize("fname,case", _cases())
