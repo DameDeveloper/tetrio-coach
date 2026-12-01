@@ -5,7 +5,7 @@
 ## 현재 실행 결과
 | 스위트 | 명령 | 결과 | 환경 |
 |---|---|---|---|
-| Python 전체 | `python -m pytest -q` | **3784 passed, 2 skipped** | Windows(사용자 실행, 테스트 이식성 수정 후). 이전 Linux 기준은 3779 pass/3 skip |
+| Python 전체 | `python -m pytest -q` | **3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip)** | Windows(사용자 실행, 테스트 이식성 수정 후). 이전 Linux 기준은 3779 pass/3 skip |
 | solver/recommender | `python -m pytest solver recommender -q` | 64 passed (solver 48 포함) | Windows(qa 재실행) |
 | JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail | Linux 기준 |
 | e2e (Playwright) | `run_e2e.mjs` / `run_e2e_p4.mjs` / `run_e2e_practice.mjs` | 29 / 17 / 30 ok, 0 failed | Linux 기준 |

@@ -24,14 +24,14 @@ python lab_server.py --mock            # 로컬 서버 (127.0.0.1, 임시 포트
 - `sample_replay.ttrm`은 이벤트가 없다(`replay: {}`).
 
 ## 남은 일 (우선순위 순)
-1. **G2 (실제 리플레이 일치)**: `samples/my_replays/*.ttrm`을 받아 `core.replay` 통계가 `endcontext`와 일치하는지 확인, 큐/시드 일치(`queue_check`), 프레임 층(DAS/ARR/SDF, 중력, 락 딜레이, 가비지 큐)과 기본 `Rules()` 값(spin_mode, B2B, all-clear) 확정. `tests/py/test_legality.py`와 `test_legacy_simulator_compat.py`의 skip이 풀려야 한다.
+1. **G2: 완료(제한적).** 실제 리그 리플레이 10개(서드파티 미러에서 수집, `samples/my_replays/`)로 140라운드 중 136라운드가 endcontext 통계와 최종 보드까지 일치. 4라운드(mid_necci R3·R5, 13.3k프레임 이상)는 UNVERIFIED. `Rules()` 기본값은 실제 리그 옵션(all-mini+, B2B charging 4/3, all-clear 5+B2B1)과 다르며 골든 때문에 아직 바꾸지 않음(리드 승인 필요). 상세는 `docs/RULES.md`의 "G2 결과".
 2. **solver**: `pathfind.py`/`coverage.py` 마무리(5,040 순열 + 홀드/미러 커버리지를 공개 수치와 비교: PCO 92.46%, Gamushiro 99.09%, Dot Cannon 4620/5040; 애매한 fumen은 `method:"unsupported"`), 봇 가중치 보정(전/후 표), Cold Clear 어댑터 정리, 그 뒤 `solver/discover.py`(새 빌드 발굴 → `solver/discovered_builds.json` + 보고서, 재현 가능한 fumen과 검증된 커버리지가 있는 후보 3개 이상). `solver/README.md`에 실행 시간 예산 문서화.
 3. **추천에 커버리지 연결**: researcher가 문서화한 `coverage.computed` 승격 절차를 따른다(`coverage_report/1` 형식 확정 후).
 4. **P4 마무리**: README(사용법/스크린샷/GIF), `docs/WINDOWS_CHECKLIST.md`·`docs/QA_REPORT.md` 최종화, `THIRD_PARTY_NOTICES.md` 점검, GIF/MP4 변환(ffmpeg, 현재 WebM만), PyInstaller 스펙의 Linux 측 가능한 검증.
 5. 마지막에 최종 요약(완료 / 미완·한계 / 다음 권장)을 사용자에게 보고.
 
 ## 알려진 한계 (정직하게 유지할 것)
-- 프레임 층과 기본 규칙값은 실제 리플레이로 검증되지 않음(UNVERIFIED). 실제 TETR.IO와 동일하다고 주장하지 않는다(등급: `ref-match`, `V-source`, `V-hand`, `V-parity`, `V-replay`, `UNVERIFIED`).
+- 프레임 층은 리그 리플레이 10개(136/140 라운드)로만 검증됨(V-replay). 개별 피스 자세·킥·ARE·IRS/IHS 등은 관측 불가라 UNVERIFIED, `Rules()` 기본값은 실제 리그 옵션과 다름. 실제 TETR.IO와 동일하다고 주장하지 않는다(등급: `ref-match`, `V-source`, `V-hand`, `V-parity`, `V-replay`, `UNVERIFIED`).
 - 봇은 합성 데이터에서 공격/피스 0.21~0.31 수준, 가중치 미보정 → "봇이 사용자보다 낫다"를 아직 단정할 수 없다. 100수 비교 약 28초(fast)/93초(default).
 - Tk GUI는 tkinter가 없는 Linux에서 `py_compile`만 확인됨. PyInstaller 번들, 60fps/키 입력 지연, WebM 다운로드는 Windows에서만 확인 가능.
 - en/ja/zh 문자열은 초벌 번역(원어민 검수 전), 추천 문구는 한국어만.

@@ -1,4 +1,4 @@
-"""Rule configuration. Defaults are a *fallback* (UNVERIFIED against real TETR.IO); prefer Rules.from_replay_options()."""
+"""Rule configuration. Defaults are a *fallback* that differs from TETRA LEAGUE (see TETRA_LEAGUE / docs/RULES.md); prefer Rules.from_replay_options()."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields, replace
@@ -39,7 +39,7 @@ class Rules:
 
     @staticmethod
     def from_replay_options(o: dict) -> "Rules":
-        """Map TETR.IO game options (field names from triangle.js types; real ttrm names UNVERIFIED)."""
+        """Map TETR.IO game options (field names confirmed on real league .ttrm files, G2: use the complete options of the `end` event)."""
         o = o or {}
         kw: dict = {}
         if "kickset" in o: kw["kickset"] = o["kickset"]
@@ -58,5 +58,7 @@ class Rules:
         return Rules(**kw)
 
 
-# Fallback preset resembling TETRA LEAGUE (UNVERIFIED -- confirm with real replay options).
-TETRA_LEAGUE = Rules(b2b_charging=(4, 0), garbage_special_bonus=True, pc_garbage=5, pc_b2b=2)
+# TETRA LEAGUE as recorded in the options of 140 real league rounds (G2, docs/RULES.md): spinbonuses all-mini+, B2B charging
+# at 4 / base 3, special bonus on, all-clear 5 + B2B 1, SRS+, 180 allowed, multiplier combo table. Rules() itself stays the
+# generic fallback; analysis must still use Rules.from_replay_options(<replay options>).
+TETRA_LEAGUE = Rules(spin_mode="all-mini+", b2b_charging=(4, 3), garbage_special_bonus=True, pc_garbage=5, pc_b2b=1)

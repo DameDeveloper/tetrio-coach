@@ -1,7 +1,8 @@
 """Frame-level replay simulator (Python only). Re-implements the *structure* of the triangle.js engine tick loop
 (shift/ARR/DAS, gravity + soft drop, lock delay/resets, hold, garbage tank) on top of the rules layer.
 
-Status: UNVERIFIED against real TETR.IO replays (none available yet). A differential check against triangle's offline
+Status: checked against 10 real league .ttrm files (G2, docs/RULES.md): 136/140 rounds match all endcontext stats and the final board.
+The 4 longest rounds (>13k frames) drift. A differential check against triangle's offline
 Engine.tick on synthetic key streams lives in tools/oracle/gen_frames.mjs / tests/py/test_replay_frames.py (garbage excluded).
 Derived from the MIT-licensed triangle.js engine logic (see THIRD_PARTY_NOTICES)."""
 from __future__ import annotations
@@ -119,7 +120,7 @@ class GarbageOpts:
 
 
 class GarbageQueue:
-    """Twin of triangle.js GarbageQueue (cancel/tank/column reroll). UNVERIFIED against real replays."""
+    """Twin of triangle.js GarbageQueue (cancel/tank/column reroll). G2: cancel/tank/column reroll reproduce stats.garbage.attack/sent and the final boards of 136/140 league rounds."""
 
     def __init__(self, o: GarbageOpts):
         self.o = o
@@ -212,6 +213,39 @@ class GarbageQueue:
         return res
 
 
+class IGEHandler:
+    """Twin of triangle.js IGEHandler (options.passthrough "consistent"/"zero"): garbage that crossed one of our own
+    not-yet-acknowledged attacks in flight is cancelled against it before it reaches the queue.
+    Verified on real league replays (G2): explains stats.garbage.received < sum of interaction amt."""
+
+    def __init__(self):
+        self.players: dict = {}
+        self.iid = 0
+
+    def _p(self, pid):
+        return self.players.setdefault(pid, {"incoming": 0, "outgoing": []})
+
+    def send(self, pid, amount: int):
+        if amount == 0:
+            return
+        self.iid += 1
+        self._p(pid)["outgoing"].append({"iid": self.iid, "amount": amount})
+
+    def receive(self, pid, ackiid, iid, amount: int) -> int:
+        pl = self._p(pid)
+        running, keep = amount, []
+        for it in pl["outgoing"]:
+            if it["iid"] <= ackiid:
+                continue
+            amt = min(it["amount"], running)
+            it["amount"] -= amt
+            running -= amt
+            if it["amount"] > 0:
+                keep.append(it)
+        self.players[pid] = {"incoming": max(iid, pl["incoming"] or 0), "outgoing": keep}
+        return running
+
+
 class FrameSim:
     """Feed events in order: keydown/keyup/garbage via methods, then end_frame(). Collect locks in self.locks."""
 
@@ -239,6 +273,10 @@ class FrameSim:
         self._safe_carry = 0
         self.locks: list[dict] = []
         self.garbage_events: list[dict] = []
+        self.ige = IGEHandler()
+        self.ige_network = False  # options.passthrough in ("consistent", "zero")
+        self.targets: list = []
+        self.garbage_received = 0  # stats.garbage.receive twin (amount after IGE cancelling)
         self.pieces = 0
         self.topout = False
         self.piece = None
@@ -473,7 +511,10 @@ class FrameSim:
         self.hold_locked = True
 
     # ---- garbage (ige frames)
-    def receive_garbage(self, amount: int, size: int, cid, gameid):
+    def receive_garbage(self, amount: int, size: int, cid, gameid, ackiid=None):
+        if self.ige_network and ackiid is not None:
+            amount = self.ige.receive(gameid, ackiid, cid if cid is not None else 0, amount)
+        self.garbage_received += amount
         self.gq.receive({"frame": 2 ** 53 - 1 - self.gopts.speed, "amount": amount, "size": size or self.gopts.hole_size,
                          "cid": cid, "gameid": gameid, "confirmed": False})
 
@@ -502,7 +543,13 @@ class FrameSim:
         sent = 0
         if res.lines > 0:
             for ev in res.attack_events:  # attack cancels incoming garbage first, remainder is sent
-                sent += self.gq.cancel(int(ev), self.pieces)
+                if int(ev) == 0:
+                    continue
+                r = self.gq.cancel(int(ev), self.pieces)
+                sent += r
+                if r > 0 and self.ige_network:
+                    for t in self.targets:
+                        self.ige.send(t, r)
         else:
             self._tank(hard)
         self.pieces += 1

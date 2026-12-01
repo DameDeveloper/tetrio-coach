@@ -39,6 +39,45 @@ def test_no_events_no_placements():
     assert bs.simulate_round([], 1) == []
 
 
-@pytest.mark.skip(reason="결함7: 시드->큐 일치는 이벤트 있는 실제 리플레이(samples/my_replays) 필요 — UNVERIFIED (G2)")
 def test_seed_queue_matches_replay():
-    pass
+    """결함7(시드->큐): 실제 리플레이(samples/my_replays, G2)의 frame-0 full.bag == Park-Miller 7-bag(seed) 앞 7개,
+    호환 레이어(simulate_ttrm)의 배치 수가 대부분의 라운드에서 endcontext piecesplaced 와 같다. 폴더가 없으면 skip."""
+    import json
+    from pathlib import Path
+
+    from core.queue import generate_queue
+
+    files = sorted((Path(__file__).resolve().parents[2] / "samples" / "my_replays").glob("*.ttrm"))
+    if not files:
+        pytest.skip("samples/my_replays/*.ttrm 없음 (G2 대기)")
+    rounds = same = 0
+    for f in files:
+        raw = json.loads(f.read_text(encoding="utf-8"))
+        for rd in raw["replay"]["rounds"]:
+            for e in rd:
+                ev = e["replay"]["events"]
+                full = next((x for x in ev if x["type"] == "full"), None)
+                if not full:
+                    continue
+                bag = [str(b).upper() for b in full["data"]["game"]["bag"]]
+                seed = (e["replay"]["options"] or {}).get("seed")
+                assert generate_queue(seed, len(bag)) == bag, (f.name, e["username"])
+        sims = bs.simulate_ttrm(str(f))
+        want = [e["replay"]["results"]["stats"]["piecesplaced"] for rd in raw["replay"]["rounds"] for e in rd]
+        assert len(sims) == len(want)
+        for s_, w in zip(sims, want):
+            rounds += 1
+            same += s_["total_pieces"] == w
+    assert same / rounds >= 0.9, (same, rounds)
+
+
+def test_ige_handler_crossing_attacks():
+    """passthrough zero: incoming garbage is cancelled by our unacknowledged outgoing attacks (G2, jy8897 R1)."""
+    from core._replay_frame import IGEHandler
+
+    h = IGEHandler()
+    h.send(7, 3)
+    h.send(7, 2)
+    assert h.receive(7, 0, 1, 4) == 0  # 3 + 1 of the second cancel it all
+    assert h.receive(7, 1, 2, 2) == 1  # iid 1 already acked/gone; remaining outgoing = 1 line of iid 2
+    assert h.receive(9, 0, 1, 5) == 5  # unknown player: nothing to cancel

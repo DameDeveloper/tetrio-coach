@@ -1,4 +1,4 @@
-"""TETR.IO piece queue: Park-Miller RNG + 7-bag (ref-match: triangle.js; replay verification pending = unverified)."""
+"""TETR.IO piece queue: Park-Miller RNG + 7-bag (ref-match: triangle.js; replay-verified G2: frame-0 bag == generated first 7 in 140/140 league rounds)."""
 from __future__ import annotations
 
 _MOD = 2147483647

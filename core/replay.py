@@ -1,7 +1,8 @@
-"""ttrm replay -> (seed, piece queue, placements). Python only. Frame layer is UNVERIFIED until checked against real replays (gate G2).
+"""ttrm replay -> (seed, piece queue, placements). Python only. G2 (10 real league files, 140 rounds): 136/140 rounds reproduce every endcontext
+stat and the final board exactly; the 4 longest rounds (>13k frames) drift (see docs/RULES.md).
 
 extract_rounds(path_or_dict, username="") -> list[RoundRecord]
-Event format assumptions (from triangle.js types, not yet confirmed on real ttrm files): see docs/RULES.md.
+Event format: confirmed on real league files (see docs/RULES.md).
 """
 from __future__ import annotations
 
@@ -57,12 +58,15 @@ def _mine_counts(pls: list) -> dict:
     return {
         "piecesplaced": len(pls),
         "lines": sum(p["lines"] for p in pls),
-        "tspins_full": sum(1 for p in pls if p["spin"] == "full" and p["piece"] == "T" and p["lines"] > 0),
-        "tspins_mini": sum(1 for p in pls if p["spin"] == "mini" and p["piece"] == "T" and p["lines"] > 0),
+        # all-mini+ etc.: spins of any piece land in the tspin*/minitspin* counters (G2: S-mini counted in minitspinsingles)
+        "tspins_full": sum(1 for p in pls if p["spin"] == "full" and p["lines"] > 0),
+        "tspins_mini": sum(1 for p in pls if p["spin"] == "mini" and p["lines"] > 0),
         "allclear": sum(1 for p in pls if p["pc"]),
-        "topcombo": max((p["combo"] for p in pls), default=0),
-        "topbtb": max((p["b2b"] for p in pls), default=0),
+        # file counters are 1-based vs ours (-1 = none): G2 showed ttrm topcombo/topbtb == our max + 1
+        "topcombo": max((p["combo"] for p in pls), default=-1) + 1,
+        "topbtb": max((p["b2b"] for p in pls), default=-1) + 1,
         "garbage_sent": sum(p.get("sent", 0) for p in pls),
+        "garbage_attack": sum(p.get("attack", 0) for p in pls),
     }
 
 
@@ -79,22 +83,23 @@ def _stats_check(pls: list, st: dict) -> dict:
 
     cmp("piecesplaced", mine["piecesplaced"], st.get("piecesplaced"))
     cmp("lines", mine["lines"], st.get("lines"))
-    if "realtspins" in cl:
-        cmp("tspins_full", mine["tspins_full"], cl.get("realtspins"))
-        cmp("tspins_mini", mine["tspins_mini"], cl.get("minitspins"))
-    elif any(k in cl for k in _TSPIN_KEYS):
+    if any(k in cl for k in _TSPIN_KEYS):  # real files: realtspins/minitspins are always 0, per-size counters carry the data
         cmp("tspins_full", mine["tspins_full"], sum(_i(cl.get(k)) for k in _TSPIN_KEYS))
         cmp("tspins_mini", mine["tspins_mini"], sum(_i(cl.get(k)) for k in _MINI_KEYS))
+    elif "realtspins" in cl:
+        cmp("tspins_full", mine["tspins_full"], cl.get("realtspins"))
+        cmp("tspins_mini", mine["tspins_mini"], cl.get("minitspins"))
     cmp("allclear", mine["allclear"], cl.get("allclear"))
     cmp("topcombo", mine["topcombo"], st.get("topcombo"))
     cmp("topbtb", mine["topbtb"], st.get("topbtb"))
     g = st.get("garbage") if isinstance(st.get("garbage"), dict) else {}
     cmp("garbage_sent", mine["garbage_sent"], g.get("sent"))
+    cmp("garbage_attack", mine["garbage_attack"], g.get("attack"))
     return out
 
 
 def _board_rows_from_full(board) -> list | None:
-    """full.game.board = list of rows (orientation UNVERIFIED) of null|piece. Returns bottom-first masks for the orientation
+    """full.game.board = list of rows of null|piece, top row first (confirmed G2 on the end event's board). Returns bottom-first masks for the orientation
     candidates: (top_first, bottom_first)."""
     if not isinstance(board, list) or not board or not isinstance(board[0], list):
         return None
@@ -106,6 +111,11 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
     rp = entry.get("replay") if isinstance(entry.get("replay"), dict) else {}
     events = rp.get("events") if isinstance(rp.get("events"), list) else []
     opts = dict(rp.get("options") or {})
+    # real files: replay.options is a partial list; the final `end` event carries the complete game config (G2)
+    end_ev = next((e for e in reversed(events) if e.get("type") == "end"), None)
+    end_opts = ((end_ev or {}).get("data") or {}).get("options")
+    if isinstance(end_opts, dict):
+        opts = {**end_opts, **opts}
     source = {"file": file_label, "round": rd_idx + 1, "player": entry.get("username", ""), "seed": None}
     if not events:
         return RoundRecord(source, opts, Rules(), [], "no_events", warnings=["replay has no events"])
@@ -133,9 +143,15 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
         warnings.append(f"unsupported bagtype {rules.bagtype!r}; using 7-bag")
     gen = generate_queue(_i(seed), 4000, bagtype) if seed is not None else []
     init = []
-    ftype = (game.get("falling") or {}).get("type")
-    if ftype:
+    fall = game.get("falling") or {}
+    ftype = fall.get("type")
+    # Real league replays (G2): the frame-0 full event's `falling` is an unspawned placeholder (x=y=hy=0, random type);
+    # `bag` alone equals the first 7 generated pieces. A spawned falling piece (synthetic/other sources) is queue[0].
+    placeholder = all(_i(fall.get(k)) == 0 for k in ("x", "y", "hy")) and bool(game.get("bag"))
+    if ftype and not placeholder:
         init = [str(ftype).upper()] + [str(b).upper() for b in (game.get("bag") or [])]
+    elif game.get("bag"):
+        init = [str(b).upper() for b in game["bag"]]
     queue, qcheck = gen, "unverified"
     if init:
         off = next((k for k in range(0, 120) if gen[k:k + len(init)] == init), None) if gen else None
@@ -158,7 +174,8 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
     gopts = GarbageOpts.from_options(opts)
     gopts.seed = _i(seed)
     sim = FrameSim(cfg, queue, garbage=gopts)
-    if h.irs == "tap" or h.ihs == "tap":
+    sim.ige_network = opts.get("passthrough") in ("consistent", "zero")
+    if (h.irs == "tap" or h.ihs == "tap") and _i(opts.get("are")) > 0:  # league: are == 0, tap == off (G2)
         warnings.append('irs/ihs "tap" only matters with spawn delay (ARE), which is not simulated (UNVERIFIED)')
     start_board = _board_rows_from_full(game.get("board"))
     if start_board and any(start_board):
@@ -184,9 +201,12 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
             elif t == "ige":
                 inter = d.get("data") if isinstance(d.get("data"), dict) else {}
                 if d.get("type") == "interaction" and inter.get("type") == "garbage":
-                    sim.receive_garbage(_i(inter.get("amt")), _i(inter.get("size"), 1), inter.get("iid"), inter.get("gameid"))
+                    sim.receive_garbage(_i(inter.get("amt")), _i(inter.get("size"), 1), inter.get("iid"), inter.get("gameid"),
+                                        inter.get("ackiid"))
                 elif d.get("type") == "interaction_confirm" and inter.get("type") == "garbage":
                     sim.confirm_garbage(inter.get("iid"), inter.get("gameid"), _i(ev.get("frame")))
+                elif d.get("type") == "target" and isinstance(inter.get("targets"), list):
+                    sim.targets = list(inter["targets"])
             elif t == "full":
                 seen_full += 1
                 if seen_full > 1:  # checkpoint: compare the board (orientation unknown: accept either)
@@ -201,10 +221,10 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
                             drift.append({"kind": "board_checkpoint", "frame": f, "piece_index": sim.pieces})
             elif t == "end":
                 ended = True
-        if ended or sim.topout and f > last:
+        if sim.topout and f > last:
             break
-        sim.end_frame()
-        if sim.piece is None:
+        sim.end_frame()  # the end event's own frame is still ticked (G2: the loser's final lock/garbage lands there)
+        if ended or sim.piece is None:
             break
 
     ge: dict = {}
