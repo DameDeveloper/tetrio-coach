@@ -14,6 +14,7 @@ const VIEWS = {
   demo: () => import('./ui/demo.js'),
   practice: () => import('./ui/practice.js'),
   builds: () => import('./ui/builds.js'),
+  recommend: () => import('./ui/recommend.js'),
 };
 const ctx = { testmode, realtime, hooks, settings: withDefaults({}), lang: 'ko' };
 let current = null, navSeq = 0;
@@ -40,7 +41,7 @@ async function route() {
 }
 
 function renderNav(active) {
-  const items = [['', 'home'], ['compare', 'compare'], ['demo', 'demo'], ['builds', 'builds'], ['practice', 'practice'], ['settings', 'settings']];
+  const items = [['', 'home'], ['compare', 'compare'], ['demo', 'demo'], ['builds', 'builds'], ['recommend', 'recommend'], ['practice', 'practice'], ['settings', 'settings']];
   document.getElementById('nav').replaceChildren(...items.map(([n, k]) =>
     h('a', { href: '#/' + n, 'aria-current': n === active ? 'page' : null }, t('lab.nav.' + k))));
 }

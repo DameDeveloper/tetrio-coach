@@ -31,7 +31,12 @@ export async function mount(root, ctx) {
     [['ko', '한국어'], ['en', 'English'], ['zh', '中文'], ['ja', '日本語']].map(([v, n]) => h('option', { value: v, selected: v === ctx.lang }, n)));
   const save = async () => {
     status.textContent = '';
-    try { await postJSON('/api/settings', st); applyPalette(st); status.textContent = t('lab.set.saved'); }
+    try {
+      await postJSON('/api/settings', st); applyPalette(st); status.textContent = t('lab.set.saved');
+      if (st.lang && st.lang !== ctx.lang) { // 언어가 바뀌면 새 언어로 문자열을 다시 불러온다 (URL 의 lang 이 우선하므로 갱신)
+        const u = new URL(location.href); u.searchParams.set('lang', st.lang); location.replace(u.toString());
+      }
+    }
     catch (e) { status.textContent = t('lab.set.save_failed', { error: e.message }); }
   };
   setChildren(root, 

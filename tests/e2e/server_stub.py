@@ -15,8 +15,8 @@ bdir = None
 if "--synth-builds" in sys.argv:  # 합성 builds.json: fumen 있음/없음/깨짐/위험 URL 포함
     from core.api import run_op
     fum = run_op("fumen_encode", {"pages": [
-        {"op": {"piece": "L", "x": 1, "y": 1, "r": 0}, "comment": "p1"},
-        {"op": {"piece": "T", "x": 5, "y": 1, "r": 0}, "comment": "p2"},
+        {"op": {"piece": "L", "x": 1, "y": 0, "r": 0}, "comment": "p1"},
+        {"op": {"piece": "T", "x": 5, "y": 0, "r": 0}, "comment": "p2"},
         {"op": None, "comment": "end"}]})["fumen"]
 
     def mk(i, **o):
@@ -34,7 +34,7 @@ if "--synth-builds" in sys.argv:  # 합성 builds.json: fumen 있음/없음/깨�
     bdir.mkdir()
     (bdir / "builds.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 srv = lab_server.start(lab_dir=tmp / "lab", builds_dir=bdir)
-print(json.dumps({"url": srv.url_with_token, "lab_dir": str(srv.lab_dir)}), flush=True)
+print(json.dumps({"url": srv.url_with_token, "lab_dir": str(srv.lab_dir)}), flush=True)  # 부모가 stdin 을 닫으면 종료
 sys.stdin.read()
 srv.stop()
 shutil.rmtree(tmp, ignore_errors=True)

@@ -57,13 +57,16 @@ export async function mount(root, ctx, params) {
   const speedSel = h('select', { 'aria-label': t('lab.cmp.speed'), onchange: (e) => { state.speed = +e.target.value; } },
     [0.25, 0.5, 1, 2, 4].map((v) => h('option', { value: v, selected: v === 1 }, v + 'x')));
   const bestChk = h('input', { type: 'checkbox', checked: true, onchange: (e) => { state.showBest = e.target.checked; render(); } });
+  let exp = null;
+  const exportBtn = h('button', { type: 'button', disabled: typeof MediaRecorder === 'undefined', title: typeof MediaRecorder === 'undefined' ? t('lab.cmp.export_unsupported') : null, onclick: () => exportWebm() }, t('lab.cmp.export_webm'));
+  const exportMsg = h('span', { class: 'muted', role: 'status' });
   const controls = h('div', { class: 'cmp-controls' },
     btn('|<', t('lab.cmp.first'), () => setPos(0)), btn('<', t('lab.cmp.prev_piece'), () => setPos(state.pos - 1)), bPlay,
     btn('>', t('lab.cmp.next_piece'), () => setPos(state.pos + 1)), btn('>|', t('lab.cmp.last'), () => setPos(max)),
     slider, posLabel, speedSel,
     btn('◀ !', t('lab.cmp.prev_div'), () => jumpDiv(-1)), btn('! ▶', t('lab.cmp.next_div'), () => jumpDiv(1)),
     h('a', { class: 'card', style: 'padding:4px 10px', href: '#', onclick: (e) => { e.preventDefault(); location.hash = `#/practice/queue/${encodeURIComponent(id)}/${state.pos}`; } }, t('lab.cmp.practice_from')),
-    h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')));
+    h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')), exportBtn, exportMsg);
   const chartCv = h('canvas', { class: 'eval', 'aria-label': t('lab.cmp.eval_title') });
   const legend = h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--mine)' }), t('lab.cmp.mine')),
     h('span', {}, h('i', { style: 'background:var(--bot)' }), t('lab.cmp.bot')),
@@ -124,12 +127,45 @@ export async function mount(root, ctx, params) {
   function play() {
     if (state.pos >= max) state.pos = 0;
     state.playing = true; state.acc = 0; bPlay.textContent = '❚❚'; setPlayLabel(t('lab.cmp.pause'));
-    if (!ctx.testmode) { lastTs = performance.now(); raf = requestAnimationFrame(tick); }
+    if (!ctx.testmode || ctx.realtime) { lastTs = performance.now(); raf = requestAnimationFrame(tick); }
     render();
   }
   function pause() {
     state.playing = false; cancelAnimationFrame(raf); bPlay.textContent = '▶'; setPlayLabel(t('lab.cmp.play'));
     render();
+    if (exp && state.pos >= max) setTimeout(() => { if (exp && exp.rec.state === 'recording') exp.rec.stop(); }, 400); // 끝 화면을 잠깐 더 담고 종료
+  }
+
+  // --- 영상 내보내기 (선택 기능): 두 보드를 한 캔버스에 합성해 MediaRecorder 로 WebM 저장. 외부 의존성 없음 ---
+  function exportWebm() {
+    if (exp || typeof MediaRecorder === 'undefined') return;
+    const bw = S.mine.cv.width, bh = S.mine.cv.height, pad = 16, head = 28;
+    const cv = document.createElement('canvas'); cv.width = bw * 2 + pad * 3; cv.height = bh + head + pad * 2;
+    const c2 = cv.getContext('2d');
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 2500000 }), chunks = [];
+    let drawRaf = 0;
+    const col = colors();
+    const draw = () => {
+      c2.fillStyle = col.panel; c2.fillRect(0, 0, cv.width, cv.height);
+      c2.font = '16px sans-serif'; c2.textBaseline = 'middle';
+      for (const [i, k] of ['mine', 'bot'].entries()) {
+        const x = pad + i * (bw + pad);
+        c2.fillStyle = k === 'mine' ? col.mine : col.bot; c2.fillText(t('lab.cmp.' + k), x, pad + head / 2);
+        c2.drawImage(S[k].cv, x, pad + head, bw, bh);
+      }
+      drawRaf = requestAnimationFrame(draw);
+    };
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      cancelAnimationFrame(drawRaf);
+      const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      const a = h('a', { href: url, download: `replay_compare_${String(id).replace(/[^A-Za-z0-9_.-]+/g, '_')}.webm` });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      exp = null; exportBtn.disabled = false; exportMsg.textContent = t('lab.cmp.export_done');
+    };
+    exp = { rec }; exportBtn.disabled = true; exportMsg.textContent = t('lab.cmp.exporting');
+    setPos(0); rec.start(); draw(); play();
   }
   function overlays(key) {
     const col = colors(), list = [], nxt = (doc[key] || [])[state.pos], d = divs.find((x) => x.index === state.pos);
@@ -175,5 +211,5 @@ export async function mount(root, ctx, params) {
       return { pos: state.pos, max, playing: state.playing, speed: state.speed, showBest: state.showBest,
         divergence: divIdx, mock: !!doc.mock, queueTrust: (doc.source && doc.source.queue_trust) || null, rulesSource: doc.rules_source || null, warnings: (doc.warnings || []).length, mine: side('mine'), bot: side('bot') };
     } };
-  return { unmount() { pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
+  return { unmount() { if (exp) { try { exp.rec.stop(); } catch (_) { /* ignore */ } } pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
 }

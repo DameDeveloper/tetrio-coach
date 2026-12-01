@@ -17,8 +17,8 @@ from core.rules import Rules
 from . import beam, bot, evaluate as ev
 
 TUNE_PROFILE = {"width": 10, "depth": 5, "max_nodes": 2500, "tier2_depth": 1, "time_ms": 20000}
-TRAIN_SEEDS = (11, 23, 37, 41)
-HOLDOUT_SEEDS = (101, 202, 303)
+TRAIN_SEEDS = (11, 23, 37, 41, 53, 67, 71, 89, 97, 113, 127, 139)
+HOLDOUT_SEEDS = (101, 202, 303, 404, 505, 606, 707, 808)
 SEARCH_KEYS = [("reward", "attack"), ("reward", "b2b_keep"), ("reward", "plain_single"), ("reward", "plain_double"),
                ("state", "holes"), ("state", "overhang"), ("state", "bumpiness"), ("state", "height_excess"),
                ("state", "tsd_ready"), ("state", "tst_ready"), ("state", "edge_well"), ("state", "row_transitions"),
@@ -80,7 +80,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m solver.tune")
     ap.add_argument("cmd", choices=["evaluate", "search"])
     ap.add_argument("--weights", default=str(Path(__file__).with_name("weights.json")))
-    ap.add_argument("--pieces", type=int, default=50)
+    ap.add_argument("--pieces", type=int, default=40)
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--sweeps", type=int, default=1)
     ap.add_argument("--out", default="")

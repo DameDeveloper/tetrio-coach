@@ -102,3 +102,7 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 720px) { .practice { grid-template-columns: 1fr; } }
 
 .banner.warn { border-style: solid; border-color: var(--warn); } .warnchip { background: var(--warn); color: #000; }
+
+/* 추천 / 홈 분석 진행 */
+.recs { display: grid; gap: 12px; margin: 12px 0; } .rec h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .rec h4 { margin: 8px 0 2px; }
+.analyses { padding-left: 18px; } progress { width: 100%; max-width: 320px; }

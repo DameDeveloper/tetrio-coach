@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.e2e
 @pytest.mark.skipif(shutil.which("node") is None, reason="node 없음")
-def test_e2e_suite():
-    r = subprocess.run(["node", "tests/e2e/run_e2e.mjs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+@pytest.mark.parametrize("script", ["run_e2e.mjs", "run_e2e_practice.mjs"])
+def test_e2e_suite(script):
+    r = subprocess.run(["node", f"tests/e2e/{script}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                        timeout=300, env={**__import__("os").environ, "PYTHON": sys.executable})
     out = r.stdout + r.stderr
     if "playwright 를 찾지 못함" in out:

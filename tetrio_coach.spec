@@ -31,6 +31,7 @@ a = Analysis(
         'training.cold_clear_engine',
         'training.board_simulator',
         'lab_server',
+        'lab_bridge',
         'sklearn',
         'sklearn.ensemble',
         'sklearn.ensemble._forest',

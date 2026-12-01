@@ -53,6 +53,7 @@ class LabServer:
         self.port = httpd.server_address[1]
         self.jobs: dict[str, dict] = {}
         self.jobs_lock = threading.Lock()
+        self.cancels: dict[str, threading.Event] = {}  # job_id -> 분석 스레드가 확인하는 취소 이벤트
 
     @property
     def url(self) -> str:
@@ -77,10 +78,41 @@ class LabServer:
         with self.jobs_lock:
             self.jobs.setdefault(job_id, {'id': job_id, 'progress': 0.0, 'stage': '', 'state': 'running'}).update(fields)
 
+    def register_cancel(self, job_id: str, event: threading.Event) -> None:
+        with self.jobs_lock:
+            self.cancels[job_id] = event
+
     def stop(self) -> None:
         self.httpd.shutdown()
         self.httpd.server_close()
         self.thread.join(timeout=5)
+
+
+SURVEY_ATTRS = ('tspin', 'tsd', 'tst', 'pc', 'quad', 'combo', 'defense', 'stacking', 'hold_needed')
+SURVEY_GOALS = ('apm', 'vs', 'pc', 'consistency', 'fun')
+
+
+def clean_survey(body: dict) -> dict:
+    """설문 입력 검증(신뢰 경계): 알려진 값만 통과시킨다. 반환 키: prefs, avoid, goal, memorization_max, hold_ok."""
+    out: dict = {}
+    for k in ('prefs', 'avoid'):
+        v = body.get(k) or []
+        if not isinstance(v, list) or any(x not in SURVEY_ATTRS for x in v):
+            raise ValueError(f'bad {k}')
+        out[k] = sorted(set(v))
+    g = body.get('goal')
+    if g is not None and g not in SURVEY_GOALS:
+        raise ValueError('bad goal')
+    out['goal'] = g
+    m = body.get('memorization_max')
+    if m is not None and (isinstance(m, bool) or not isinstance(m, int) or not 1 <= m <= 5):
+        raise ValueError('bad memorization_max')
+    out['memorization_max'] = m
+    h = body.get('hold_ok')
+    if h is not None and not isinstance(h, bool):
+        raise ValueError('bad hold_ok')
+    out['hold_ok'] = h
+    return out
 
 
 def _make_handler(srv_ref: list):
@@ -223,6 +255,20 @@ def _make_handler(srv_ref: list):
                 name = time.strftime('%Y%m%d_%H%M%S') + f'_{secrets.token_hex(2)}.json'
                 (d / name).write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
                 return self._json(200, {'ok': True, 'name': name})
+            if path.startswith('/api/jobs/') and path.endswith('/cancel') and method == 'POST':
+                with self.lab.jobs_lock:
+                    ev = self.lab.cancels.get(path[len('/api/jobs/'):-len('/cancel')])
+                if ev is None:
+                    return self._err(404, 'no such job')
+                ev.set()
+                return self._json(200, {'ok': True})
+            if path == '/api/recommend/status' and method == 'GET':
+                return self._json(200, self._agg_status())
+            if path == '/api/recommend' and method == 'POST':
+                return self._recommend(self._parse_obj(self._read_body()))
+            if path == '/api/jobs' and method == 'GET':  # 목록은 항상 200 (작업이 없을 때 브라우저 콘솔에 404 가 찍히지 않게)
+                with self.lab.jobs_lock:
+                    return self._json(200, {'jobs': {k: dict(v) for k, v in self.lab.jobs.items()}})
             if path.startswith('/api/jobs/') and method == 'GET':
                 with self.lab.jobs_lock:
                     job = self.lab.jobs.get(path[len('/api/jobs/'):])
@@ -239,6 +285,39 @@ def _make_handler(srv_ref: list):
             except (ValueError, UnicodeDecodeError):
                 return None
             return obj if isinstance(obj, dict) else None
+
+        # --- 추천 (recommender 는 요청 시점에 지연 import: 서버 기동은 training/sklearn 에 의존하지 않는다) ---------
+        def _load_agg(self):
+            fp = self.lab.lab_dir / 'agg.json'
+            if not fp.is_file():
+                return None
+            try:
+                doc = json.loads(fp.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                return None
+            return doc if isinstance(doc, dict) and isinstance(doc.get('agg'), dict) else None
+
+        def _agg_status(self) -> dict:
+            doc = self._load_agg()
+            return {'has_agg': doc is not None, 'username': (doc or {}).get('username', ''), 'saved': (doc or {}).get('saved')}
+
+        def _recommend(self, body) -> None:
+            doc = self._load_agg()
+            if doc is None:
+                return self._err(409, 'no analysis data')
+            if body is None:
+                return self._err(400, 'bad json')
+            try:
+                survey = clean_survey(body)
+            except ValueError as e:
+                return self._err(400, str(e))
+            try:
+                from recommender import recommend
+                res = recommend(doc['agg'], survey, None, top_n=5, username=doc.get('username', ''))
+            except Exception as e:
+                return self._err(500, f'recommend failed: {type(e).__name__}: {e}')
+            res['survey'] = survey
+            return self._json(200, res)
 
         def _locale(self, lang: str) -> None:
             """lab.* 키만 반환. Tkinter t()와 같은 규칙: 요청 언어 -> ko 폴백."""
