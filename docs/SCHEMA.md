@@ -52,6 +52,7 @@
 
 ## coverage_report/1, build_path/1, discovered_builds/1  (소유: solver)
 solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHEMA.md` 변경 요청으로 확정).
+- `discovered_builds.json`(solver.discover, 하위호환 추가): 각 `builds[]` 항목에 `family`("tsd"|"tst", UI 그룹용)와 `generator{id,tool}`(재현용), 최상위에 `dt_probe[]`(builds 아님: `{family:"dt",c,stack_key,fumen,coverage:null,output{kind:"DT",sequence},note}`; TSD->TST 시뮬레이션 확인만, 커버리지 없음)와 `generator.families`. id: tsd `disc-<해시>`, tst `disc-tst-<해시>`. `requires.pieces_any[0].pieces`는 같은 피스를 개수만큼 반복(TST는 중복 가능).
 
 ## practice_session/1  (소유: webui)
 ```jsonc
@@ -91,3 +92,12 @@ placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0
 ## builds/1 추가 규약 3 (P3 researcher 반영)
 - `execution{soft_drop,...}`, `audience{level:beginner|advanced|null,...}`, `warnings[{code,text_ko,source}]`(예: `misc_not_for_beginners` = four.lol의 "기타 분류, 초보자는 다른 셋업 먼저" 경고 요약), `conflicts[]`(출처 간 상충은 값을 고르지 않고 모든 주장을 출처와 병기), `output.attack_basis`(예: DT Cannon 11줄=빈 필드 기준, 12줄=B2B 유지 상태 가정)를 허용한다. 모두 출처 서술에서만 채운다.
 - 추천(`recommendation/1`)은 `tags`, `rating.tier_hint`, `tier_recommendations`(편집값)를 점수에 쓰지 않는다. 값이 null인 성분은 제외 후 가중치를 재정규화하고 caveat에 적는다. item에 `data_coverage`(채워진 가중치 비율)와 `warnings`(출처 경고 인용)를 포함한다.
+
+## replay_compare/1 추가 필드 (webui 3a, 하위호환)
+- `bot_level{attack_per_piece,tier,tier_attack_per_piece,basis,verified}`: 비교 봇의 수준. 수치는 `solver/weights.json`의 `bot_level.attack_per_piece`(단일 출처, 재보정 시 여기만 갱신), `tier`는 `training/models/tier_benchmarks_all.json`의 티어별 APM/(PPS*60)에서 가장 가까운 티어(생성 시 계산). 합성 데이터 기준이라 `verified:false`. 없을 수 있음.
+- `user_ahead[]`: 같은 피스 인덱스에서 `eval.mine[i].value >= eval.bot[i].value`인 인덱스. 이 구간은 개선 제안을 하지 않는다. 없으면 소비자가 `eval`에서 직접 계산한다.
+- `divergence[]`(분기점)는 이전과 같이 봇 최선수 평가가 내 수보다 `min_gain` 이상 높은 곳만 담는다(사용자가 봇 이상인 곳은 분기점이 아니다).
+
+## builds/1 `completeness` (파생값, 저장하지 않음)
+UI/로더가 계산한다. `fumen.pages` 비어있지 않음(F), `difficulty != null`(D), `output.attack_lines != null` 또는 `output.sequence` 비어있지 않음(O) 세 조건 중: 3개 충족 = `"full"`, 1~2개 = `"partial"`, 0개 = `"empty"`. 현재 68개 중 full 10 / partial 53 / empty 5(2026-12-01). `coverage.computed`가 null이어도 completeness와 무관하다(computed는 솔버 지원 여부).
+- 2026-12-01 재검증 메모: legacy 항목은 validate.py 규칙상 `status:"unverified"`로 고정된다. dt-cannon은 출처 페이지 fumen과 완전 일치(verified 자격)하나 이 규칙 때문에 status를 올리지 못했다. tki/pco/hachispin/stsd/mko는 출처 페이지에서 같은 fumen을 못 찾아 `fumen.verified:false` (사유는 해당 `sources[]` 재검증 항목의 note에 기록, `warnings`에는 넣지 않음: 추천 caveat로 노출되므로).

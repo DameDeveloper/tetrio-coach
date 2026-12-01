@@ -42,6 +42,7 @@ T = {
     'WEAK_SOFT': '{label} {value}{thr} → 출처가 이 빌드의 소프트드롭 {sd}을(를) 서술합니다.',
     'WEAK_CAT': '{label} {value}{thr} → 이 빌드는 수비 분류입니다.',
     'QUEUE': '내 리플레이 큐에서 이 빌드를 만들 수 있었던 비율이 {value}%입니다.',
+    'QUEUE_N': '내 최근 {n}판 중 {value}% 가능 ({k}판).',
     'PREF': '선호 속성({attrs})과 일치합니다.',
     'GOAL_ATTRS': '목표({goal})와 연관된 속성({attrs})을 가집니다.',
     'GOAL_PC': '목표(pc): 출처가 적은 PC 확률이 {value}%입니다.',
@@ -139,7 +140,8 @@ def _weakness_weights(profile, agg, use_ml):
 
 
 def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None = None,
-              builds_doc: dict | None = None, top_n: int = 5, username: str = '', use_ml: bool = False) -> dict:
+              builds_doc: dict | None = None, top_n: int = 5, username: str = '', use_ml: bool = False,
+              queue_meta: dict | None = None) -> dict:
     """근거 없는 편집 태그(tags/tier_hint/tier_recommendations)는 점수에 쓰지 않는다. 값이 null인 성분은 그 빌드에서 제외하고
     가중치를 재정규화하며 caveat에 적는다. 데이터 충족률(data_coverage)이 낮으면 점수를 감쇠한다."""
     survey = survey or {}
@@ -210,7 +212,13 @@ def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None
             comp['queue_fit'] = q
             if q is not None:
                 v = round(q * 100, 1)
-                reasons.append({'code': 'QUEUE', 'text': T['QUEUE'].format(value=fmt(v)), 'evidence': {'field': 'queue_coverage', 'value': v, 'threshold': None}})
+                ev = {'field': 'queue_coverage', 'value': v, 'threshold': None}
+                txt = T['QUEUE'].format(value=fmt(v))
+                nq, kq = (queue_meta or {}).get('n'), ((queue_meta or {}).get('counts') or {}).get(b['id'])
+                if nq and kq is not None:  # N판 중 k판: 근거에 판 수를 남긴다
+                    ev.update(n_queues=nq, n_possible=kq)
+                    txt = T['QUEUE_N'].format(n=nq, value=fmt(v), k=kq)
+                reasons.append({'code': 'QUEUE', 'text': txt, 'evidence': ev})
             else:
                 caveats.append(C['QUEUE_MISSING'])
 
