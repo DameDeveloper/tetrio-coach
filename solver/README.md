@@ -91,3 +91,15 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 
 ## Cold Clear 어댑터 (UNVERIFIED)
 `training.cold_clear_engine.best_move()`는 Cold Clear(`lib/cold_clear.dll`, `libcold_clear.so`, `libcold_clear.dylib`)를 시도하고, 라이브러리가 없거나 자체 점검에 실패하거나 불법 수를 내면 내장 빔서치로 폴백한다. 라이브러리 없음/가짜 라이브러리로만 테스트했고 실제 라이브러리로는 실행하지 못했다. 홀드 초기화는 미구현이며 ABI·구조체 배치는 가정이다. 아직 호출하는 모듈이 없다.
+
+## 새 빌드 발굴 `solver.discover` (UNREVIEWED)
+```
+python -m solver.discover [--builds data/builds/builds.json] [--max-nodes 400000] [--n 5] [--out solver/discovered_builds.json] [--report solver/discovery_report.md]
+```
+- 탐색: T가 아래를 향한 TSD 슬롯(열 c=1..8)을 고정하고 아래 두 줄 16칸을 T를 뺀 서로 다른 피스(I O S Z L J)로 정확 피복한 뒤, 위쪽(줄 2 이상, 높이 4 이하)에 피스를 최대 2개 더 얹는다(총 5~6피스). 난수 없이 고정 순서로 열거하며 노드 수 상한(`MAX_NODES`)이 결정성을 보장한다(상한에 닿으면 `stats.truncated=true`).
+- 필터: 완성 스택 위에서 `core.reachable`로 T가 `spin=="full"`이고 2줄을 지우는 수가 있어야 한다(출력 종류 TSD). 모양(좌우 거울·색 무시 점유 포함)이 `builds.json` 어떤 fumen 페이지와 같거나 후보끼리 같으면 버린다.
+- 점수/확정: 정확 DP(`solver.coverage`)로 점수를 매겨 `mirror_union >= 0.30`인 상위 후보를 `coverage.compute_build`(열거 교차검증 포함)로 확정한다. `exact_dp`가 아니거나 `cross_check.matches_dp`가 true가 아니면 버린다. fumen은 `core.fumen.encode`로 만들고 decode 왕복을 확인한다.
+- 출력: `discovered_builds.json`(`builds/1` 항목, `status:"unverified"`, `fumen.verified:false`, `coverage.kind:"computed"`, `coverage.source:"computed"`, `coverage.report`에 `coverage_report/1` 값) + `discovery_report.md`. `data/builds/`에는 쓰지 않는다(승격은 researcher).
+- **검토되지 않은 후보다.** `verified:false`는 solver가 계산했다는 뜻이지 플레이 가치·후속 연결·공격량을 검증했다는 뜻이 아니다. 커버리지는 위 정의의 하한(도해 한 모양+거울)이다.
+- 실행 시간 예산(4코어급 Windows, CPython 3.13): 열거 약 1.6k노드/0.5초, 확정(점수 38개 + 상위 5개 compute_build) 약 9초, 전체 약 10초. 노드 상한 400,000은 이 문제 크기의 수백 배라 정상 실행에서는 닿지 않는다. 시간 안전장치 `TIME_MS`=240s.
+- 한계: 위 한 가지 TSD 슬롯 계열만 탐색한다. PC 셋업, T를 포함한 빌드, 다른 T-스핀 형태, 줄이 도중에 지워지는 빌드는 탐색하지 않는다.

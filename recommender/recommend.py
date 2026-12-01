@@ -47,6 +47,7 @@ T = {
     'GOAL_PC': '목표(pc): 출처가 적은 PC 확률이 {value}%입니다.',
     'GOAL_PC_ATTR': '목표(pc): 출력에 PC가 포함됩니다(확률 수치는 출처에 없음).',
     'GOAL_COV': '목표(consistency): 출처가 적은 구성 가능률이 {value}%입니다.',
+    'GOAL_COV_COMPUTED': '목표(consistency): solver 계산 커버리지(그려진 배치 한 가지+거울, 하한)가 {value}%입니다.',
     'AUDIENCE': '추정 티어 {tier}에서 출처의 대상 서술({level})에 맞습니다.',
 }
 C = {
@@ -238,11 +239,15 @@ def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None
                 elif _attrs_known(b):
                     gv = 0.0
             elif grule['kind'] == 'coverage':
-                cv = (b.get('coverage') or {}).get('value')
+                cov = b.get('coverage') or {}
+                cv, cfield = cov.get('value'), 'coverage.value'
+                if cv is None and cov.get('computed') is not None:  # 출처 수치가 없을 때만 solver 계산값(하한)을 쓴다. 합치지 않는다
+                    cv, cfield = cov['computed'], 'coverage.computed'
                 if cv is not None:
                     gv = cv
                     v = round(cv * 100, 2)
-                    reasons.append({'code': 'GOAL', 'text': T['GOAL_COV'].format(value=fmt(v)), 'evidence': {'field': 'coverage.value', 'value': v, 'threshold': None}})
+                    txt = T['GOAL_COV'] if cfield == 'coverage.value' else T['GOAL_COV_COMPUTED']
+                    reasons.append({'code': 'GOAL', 'text': txt.format(value=fmt(v)), 'evidence': {'field': cfield, 'value': v, 'threshold': None}})
             comp['goal_fit'] = gv
 
         lvl = (b.get('audience') or {}).get('level')

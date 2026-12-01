@@ -2120,8 +2120,16 @@
     "basis": "거울형을 함께 쓸 때 모든 첫 백에서 구성 가능(출처 서술).",
     "source": "https://four.lol/openers/gamushiro",
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 1.0,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -2952,8 +2960,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.6904761904761905,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -3477,8 +3493,16 @@
     "basis": "four.lol의 \"약 5번에 1번\"(근사).",
     "source": "https://four.lol/perfect-clears/grace-system",
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.12857142857142853,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -3618,8 +3642,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.8333333333333333,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -3917,8 +3949,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4507,8 +4547,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.8555555555555555,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4630,8 +4678,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5666666666666667,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4741,8 +4797,16 @@
     "basis": "출처가 첫 TSD 세팅 가능률을 \"약 3번 중 1번\"이라 서술(근사).",
     "source": "https://four.lol/openers/black-tea-cannon",
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.3658730158730158,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4854,8 +4918,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5277777777777778,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -4973,8 +5045,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.8460317460317462,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -5083,8 +5163,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.75,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 7,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -5244,8 +5332,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.8333333333333333,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 8,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -6513,8 +6609,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -6714,8 +6818,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.2857142857142857,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -6911,8 +7023,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -7012,8 +7132,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.14285714285714285,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -7113,8 +7241,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.14285714285714285,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 3,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": 12,
@@ -7214,8 +7350,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -7313,8 +7457,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.5238095238095238,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 2,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -7522,8 +7674,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.16666666666666666,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 5,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,
@@ -7623,8 +7783,16 @@
     "basis": null,
     "source": null,
     "verified": false,
-    "computed": null,
-    "assumptions": null
+    "computed": 0.12380952380952381,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 5,
+     "scope": "fumen page 0 pieces only (finisher pieces not drawn are not required)"
+    }
    },
    "output": {
     "attack_lines": null,

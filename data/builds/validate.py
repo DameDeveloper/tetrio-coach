@@ -119,6 +119,10 @@ def _validate_build(b: dict, ids: set, err) -> None:
             e('value가 null이면 kind=none')
         if c['verified'] and (c.get('value') is None or not c.get('source')):
             e('coverage.verified=true는 value와 source 필요')
+        cc = c.get('computed')
+        if cc is not None and (not isinstance(cc, (int, float)) or isinstance(cc, bool) or not 0 <= cc <= 1
+                               or not isinstance(c.get('assumptions'), dict)):
+            e('coverage.computed는 0~1(없으면 null)이고 assumptions 객체 필요')
 
     # execution / audience / conflicts (출처가 서술한 속성만; 모르면 null)
     ex = b.get('execution')
