@@ -16,7 +16,7 @@ for (const p of P) {
 const fromLoc = (p, loc, r) => [loc[0] + T[p].t[r][0], Math.floor(loc[1]) - (T[p].h - 1) + T[p].t[r][1], r];
 const mk = () => new Engine({
   queue: { seed: 1, type: '7-bag', minLength: 10 }, board: { width: 10, height: 20, buffer: 20 }, kickTable: 'SRS+',
-  options: { spinBonuses: 'T-spins', comboTable: 'multiplier', garbageTargetBonus: 'none', clutch: false, garbageBlocking: 'none', stock: 0 },
+  options: { spinBonuses: 'all-mini+', comboTable: 'multiplier', garbageTargetBonus: 'none', clutch: false, garbageBlocking: 'none', stock: 0 },
   gravity: { value: 0.02, increase: 0, marginTime: 0 },
   garbage: { cap: { value: 8, marginTime: 0, increase: 0, absolute: 0, max: 40 }, messiness: { change: 0, within: 0, nosame: false, timeout: 0, center: false }, garbage: { speed: 20, holeSize: 1 }, multiplier: { value: 1, increase: 0, marginTime: 0 }, bombs: false, seed: 1, boardWidth: 10, rounding: 'down', openerPhase: 0, specialBonus: false },
   handling: { arr: 0, das: 5, dcd: 0, sdf: 41, safelock: false, cancel: false, may20g: true, irs: 'off', ihs: 'off' },

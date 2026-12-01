@@ -1,4 +1,4 @@
-// Rule configuration (twin of core/rules.py). Defaults are a fallback (UNVERIFIED against real TETR.IO).
+// Rule configuration (twin of core/rules.py). Defaults = TETRA LEAGUE values (verified on 140 real league rounds, G2).
 export const COMBO_TABLES = {
   'classic guideline': [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5],
   'modern guideline': [0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4],
@@ -6,8 +6,8 @@ export const COMBO_TABLES = {
 };
 
 const DEFAULTS = {
-  kickset: 'SRS+', spin_mode: 'T-spins', allow180: true, combo_table: 'multiplier', b2b_chaining: false,
-  b2b_charging: null, garbage_multiplier: 1.0, garbage_special_bonus: false, pc_garbage: 10, pc_b2b: 0,
+  kickset: 'SRS+', spin_mode: 'all-mini+', allow180: true, combo_table: 'multiplier', b2b_chaining: false,
+  b2b_charging: [4, 3], garbage_multiplier: 1.0, garbage_special_bonus: true, pc_garbage: 5, pc_b2b: 1,
   rounding: 'down', bagtype: '7-bag',
 };
 

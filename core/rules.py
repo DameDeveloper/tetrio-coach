@@ -1,4 +1,4 @@
-"""Rule configuration. Defaults are a *fallback* that differs from TETRA LEAGUE (see TETRA_LEAGUE / docs/RULES.md); prefer Rules.from_replay_options()."""
+"""Rule configuration. Defaults = TETRA LEAGUE values verified on 140 real league rounds (G2, docs/RULES.md); prefer Rules.from_replay_options() for replays."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields, replace
@@ -14,15 +14,15 @@ COMBO_TABLES = {
 @dataclass(frozen=True)
 class Rules:
     kickset: str = "SRS+"
-    spin_mode: str = "T-spins"
+    spin_mode: str = "all-mini+"
     allow180: bool = True
     combo_table: str = "multiplier"  # "multiplier" | COMBO_TABLES keys
     b2b_chaining: bool = False
-    b2b_charging: tuple | None = None  # (at, base) or None
+    b2b_charging: tuple | None = (4, 3)  # (at, base) or None
     garbage_multiplier: float = 1.0
-    garbage_special_bonus: bool = False
-    pc_garbage: int = 10  # 0/None = no PC attack
-    pc_b2b: int = 0
+    garbage_special_bonus: bool = True
+    pc_garbage: int = 5  # 0/None = no PC attack
+    pc_b2b: int = 1
     rounding: str = "down"  # "down" | "none"
     bagtype: str = "7-bag"
 
@@ -58,7 +58,6 @@ class Rules:
         return Rules(**kw)
 
 
-# TETRA LEAGUE as recorded in the options of 140 real league rounds (G2, docs/RULES.md): spinbonuses all-mini+, B2B charging
-# at 4 / base 3, special bonus on, all-clear 5 + B2B 1, SRS+, 180 allowed, multiplier combo table. Rules() itself stays the
-# generic fallback; analysis must still use Rules.from_replay_options(<replay options>).
-TETRA_LEAGUE = Rules(spin_mode="all-mini+", b2b_charging=(4, 3), garbage_special_bonus=True, pc_garbage=5, pc_b2b=1)
+# Rules() defaults are the league values; TETRA_LEAGUE is kept as an explicit alias. Old pre-G2 defaults: LEGACY_DEFAULTS.
+TETRA_LEAGUE = Rules()
+LEGACY_DEFAULTS = Rules(spin_mode="T-spins", b2b_charging=None, garbage_special_bonus=False, pc_garbage=10, pc_b2b=0)
