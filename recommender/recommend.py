@@ -53,6 +53,7 @@ C = {
     'STATUS': '출처 확인 수준이 {status}입니다(unverified면 출처 불명, partial이면 fumen/수치 일부 미확인).',
     'CONFLICT': '출처 간 상충 항목: {fields}.',
     'MISSING': '{what} 정보가 없어 해당 가중치를 제외하고 재정규화했습니다.',
+    'WARNING': '출처 경고: {text}',
     'MISSING_WEAK': '약점 {cats}에 대한 이 빌드의 출처 정보가 없어 해당 약점은 제외하고 가중을 낮췄습니다.',
     'MEMORIZATION': '암기량 {m}이 설문 상한 {limit}을 넘습니다.',
     'MEMORIZATION_UNKNOWN': '암기량 정보가 없습니다.',
@@ -274,13 +275,17 @@ def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None
         elif mem_max is not None and m > mem_max:
             score -= _CFG['penalties']['memorization_per_step'] * (m - mem_max)
             caveats.append(C['MEMORIZATION'].format(m=m, limit=mem_max))
+        for wn in b.get('warnings') or []:
+            caveats.append(C['WARNING'].format(text=wn['text_ko']))
+            if novice:  # 출처가 초보자에게 비권장한다고 경고한 빌드는 초보 티어에서 감점
+                score *= _CFG['novice_warning_factor'].get(wn['code'], 1.0)
         if b.get('conflicts'):
             caveats.append(C['CONFLICT'].format(fields=', '.join(sorted({c['field'] for c in b['conflicts']}))))
         if b['status'] != 'verified':
             caveats.append(C['STATUS'].format(status=b['status']))
 
         if reasons:
-            items.append({'build_id': b['id'], 'score': round(score, 4), 'data_coverage': round(dc, 3), 'reasons': reasons, 'caveats': caveats})
+            items.append({'build_id': b['id'], 'score': round(score, 4), 'data_coverage': round(dc, 3), 'warnings': sorted(w['code'] for w in b.get('warnings') or []), 'reasons': reasons, 'caveats': caveats})
 
     items.sort(key=lambda x: (-x['score'], -len(x['reasons']), x['build_id']))
     items = items[:top_n]

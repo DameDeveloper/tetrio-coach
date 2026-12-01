@@ -1,7 +1,7 @@
 // 빌드 탐색: 필터/정렬/목록, #/builds/<id> 상세. "이 빌드 연습하기"는 P3 까지 비활성.
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
-import { loadBuilds, nameOf, fumenOf, statusBadge, coverageText, attackText, infoPanel, tr, DIFF_ORDER } from '../lib/builds.js';
+import { warningsBox, hasWarnings, loadBuilds, nameOf, fumenOf, statusBadge, coverageText, attackText, infoPanel, tr, DIFF_ORDER } from '../lib/builds.js';
 
 const SORTS = {
   name: (a, b) => nameOf(a).localeCompare(nameOf(b)),
@@ -49,7 +49,7 @@ export async function mount(root, ctx, params) {
       .sort(SORTS[f.sort]);
     count.textContent = t('lab.b.count', { shown: shown.length, total: all.length });
     list.replaceChildren(...(shown.length ? shown.map((b) => h('a', { class: 'card bcard', href: '#/builds/' + encodeURIComponent(b.id), dataset: { id: b.id } },
-      h('b', {}, nameOf(b)), h('div', { class: 'row' }, statusBadge(b), h('span', { class: 'chip' }, tr('lab.b.cat.', b.category)), h('span', { class: 'chip' }, tr('lab.b.diff.', b.difficulty))),
+      h('b', {}, nameOf(b)), h('div', { class: 'row' }, statusBadge(b), hasWarnings(b) ? h('span', { class: 'chip warnchip', title: t('lab.b.warning') }, '⚠') : null, h('span', { class: 'chip' }, tr('lab.b.cat.', b.category)), h('span', { class: 'chip' }, tr('lab.b.diff.', b.difficulty))),
       h('small', { class: 'muted' }, `${t('lab.b.output')}: ${attackText(b)} · ${t('lab.b.coverage')}: ${coverageText(b)}`),
       fumenOf(b).length ? null : h('small', { class: 'muted' }, t('lab.b.no_fumen_short')))) : [h('p', { class: 'muted' }, t('lab.b.none_match'))]));
   }
@@ -65,6 +65,7 @@ function detail(root, ctx, b, id, byId) {
   const hasFumen = fumenOf(b).length > 0;
   setChildren(root, h('p', {}, h('a', { href: '#/builds' }, '← ' + t('lab.b.back'))),
     h('h2', {}, nameOf(b), ' ', statusBadge(b)),
+    warningsBox(b),
     h('div', { class: 'row actions' },
       hasFumen ? h('a', { class: 'card', href: '#/demo/' + encodeURIComponent(id), style: 'padding:4px 12px' }, t('lab.b.demo'))
         : h('span', { class: 'muted' }, t('lab.b.no_fumen')),

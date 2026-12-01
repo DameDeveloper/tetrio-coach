@@ -20,7 +20,8 @@
 ## 출처가 서술한 속성(추천 엔진이 쓰는 필드)
 - `execution{soft_drop:true|false|null, note, source}`: 출처가 소프트드롭 필요 여부를 서술한 경우만(현재 6개). 속도/피니스 약점 매칭에만 쓴다.
 - `audience{level:"beginner"|"advanced"|null, note, source}`: 출처가 대상 수준을 서술한 경우만(현재 5개).
-- `conflicts[{field, claims[{value,basis,source}], note}]`: 출처 간 상충은 값을 하나로 고르지 않고 병기한다(현재: Gamushiro 제작자, DT Cannon 공격량 11 vs 12, C-Spin/TKI 이름 혼용). 상충 field의 단일 값 필드는 null로 둔다(예: dt-cannon `output.attack_lines`).
+- `conflicts[{field, claims[{value,basis,source}], note}]`: 출처 간 상충은 값을 하나로 고르지 않고 병기한다(현재: Gamushiro 제작자, C-Spin/TKI 이름 혼용). 조건이 다른 값은 상충이 아니라 `basis`로 구분한다(예: DT Cannon 11줄=빈 필드에서 시작, 12줄=선행 B2B 유지 상태).
+- `warnings[{code,text_ko,source}]`: 출처가 명시한 경고(현재 `misc_not_for_beginners` 6개: four.lol이 sailboat, black-tea-cannon, viper, sd-pc, tt-pc, sakanas-tsd-pc를 "기타" 분류로 표시하고 초보자에게 다른 셋업을 먼저 배우라고 경고한다. 문구는 four.lol 사이트 컴포넌트의 경고 메시지를 요약). 해당 source는 `claims:["warnings"]`로 표시한다. 추천 엔진은 초보 티어(C/B/B+)에서 점수에 0.6을 곱하고 모든 사용자에게 caveat로 인용한다. sd-pc/tt-pc는 같은 페이지에서 제작자의 초보자 권장과 이 경고가 엇갈려 `audience.level=null` + `conflicts`로 병기했다.
 - `tags`, `rating.tier_hint`, `tier_recommendations`는 **편집값**이라 UI 필터용일 뿐 추천 점수에 쓰이지 않는다(`recommender/tests`가 검증).
 
 ## 추천 엔진 규칙 요약 (`recommender/recommend.py`, `recommender/weights.json`)

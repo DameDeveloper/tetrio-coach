@@ -148,7 +148,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "dt-cannon",
@@ -208,7 +209,7 @@
     "assumptions": null
    },
    "output": {
-    "attack_lines": null,
+    "attack_lines": 11,
     "kind": "TSD→TST",
     "sequence": [
      "TSD",
@@ -216,7 +217,8 @@
     ],
     "pc": false,
     "b2b_after": true,
-    "pc_chance": null
+    "pc_chance": null,
+    "attack_basis": "빈 필드에서 시작해 TSD 후 B2B TST를 낸 경우(four.lol Practical openers). 선행 B2B가 유지되던 상태에서는 12줄이라는 서술이 four.lol Triple Double 페이지에 있다(조건이 다른 값이며 상충 아님)."
    },
    "difficulty": "medium",
    "memorization": null,
@@ -345,24 +347,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": [
-    {
-     "field": "attack_lines",
-     "claims": [
-      {
-       "value": 11,
-       "basis": "TSD + B2B TST (Practical openers 페이지)",
-       "source": "https://four.lol/openers/practical-openers"
-      },
-      {
-       "value": 12,
-       "basis": "B2B 유지 상태의 TD가 DT Cannon과 같은 12줄이라는 서술(Triple Double 페이지)",
-       "source": "https://four.lol/methods/triple-double"
-      }
-     ],
-     "note": "B2B 상태 가정이 달라 보이며 단일 값으로 확정하지 않음."
-    }
-   ]
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "pco",
@@ -521,7 +507,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "hachispin",
@@ -688,7 +675,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "albatross",
@@ -832,7 +820,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "mko",
@@ -982,7 +971,8 @@
     "note": "잠재력을 쓰려면 상당한 스태킹 실력이 필요하고 초보자에겐 DT Cannon이 낫다고 서술.",
     "source": "https://four.lol/openers/mko"
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "c-spin",
@@ -1126,7 +1116,8 @@
      ],
      "note": "이름이 혼용되어 같은 빌드를 가리키는지 확정하지 않음."
     }
-   ]
+   ],
+   "warnings": []
   },
   {
    "id": "stsd",
@@ -1270,7 +1261,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "lst-stacking",
@@ -1384,7 +1376,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "imperial-cross",
@@ -1517,7 +1510,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "fractal",
@@ -1639,7 +1633,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "4-wide",
@@ -1752,7 +1747,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "6-3-stacking",
@@ -1864,7 +1860,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "downstacking",
@@ -1965,7 +1962,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "cheese-race",
@@ -2058,7 +2056,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "gamushiro-stacking",
@@ -2222,7 +2221,8 @@
      ],
      "note": "제작자 표기가 출처마다 다르다(미확정)."
     }
-   ]
+   ],
+   "warnings": []
   },
   {
    "id": "dot-cannon",
@@ -2324,7 +2324,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "ms2",
@@ -2425,7 +2426,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "stray-cannon",
@@ -2520,7 +2522,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "breakerspin",
@@ -2619,7 +2622,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "eagle-sp",
@@ -2712,7 +2716,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sdt-cannon",
@@ -2809,7 +2814,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "okey-cannon",
@@ -2908,7 +2914,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "bt-cannon",
@@ -3024,7 +3031,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "ajanba-tsd",
@@ -3130,7 +3138,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "blue-dire-mondo",
@@ -3228,7 +3237,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sdpc-spin",
@@ -3335,7 +3345,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "rainfall-stacking",
@@ -3421,7 +3432,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "grace-system",
@@ -3542,7 +3554,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "dpc-setups",
@@ -3676,7 +3689,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "pc-spin",
@@ -3770,7 +3784,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "trinity",
@@ -3864,7 +3879,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "anchor-set",
@@ -3962,7 +3978,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "tsd-upgrade",
@@ -4050,7 +4067,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "4-wide-setups",
@@ -4161,7 +4179,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "combo-setups",
@@ -4252,7 +4271,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "9-0-stacking",
@@ -4337,7 +4357,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "mountainous-stacking",
@@ -4447,7 +4468,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sailboat",
@@ -4515,7 +4537,8 @@
    "prereqs": [],
    "tags": [
     "tspin",
-    "tst"
+    "tst",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "ゆう가 만든 TSS→TSS→TST 오프너. 셋째 백의 T 위치에 따라 3D Cannon, SMBC, Jinius Tower, Fractal, RJ Special 등으로 이어가는 흐름도가 있다.",
@@ -4530,12 +4553,13 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
+      "followups",
+      "fumen",
       "names",
       "sequence",
-      "followups",
-      "fumen"
+      "warnings"
      ],
-     "note": "개요와 후속 흐름도."
+     "note": "개요와 후속 흐름도. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     },
     {
      "url": "https://harddrop.com/wiki/Sailboat",
@@ -4561,7 +4585,14 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/sailboat"
+    }
+   ]
   },
   {
    "id": "new-dt-cannon",
@@ -4671,7 +4702,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "black-tea-cannon",
@@ -4740,7 +4772,8 @@
    "prereqs": [],
    "tags": [
     "tsd",
-    "pc"
+    "pc",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "TSD→TSD→PC 오프너. 의존성이 많아 첫 TSD를 세팅할 수 있는 경우가 3번 중 1번 정도이며 체감은 더 낮다. 두 번째 TSD 후 필드는 PC 확률이 100%다.",
@@ -4755,13 +4788,14 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
-      "names",
-      "sequence",
       "coverage",
+      "fumen",
+      "names",
       "pc_chance",
-      "fumen"
+      "sequence",
+      "warnings"
      ],
-     "note": "개요, 6높이/8높이 PC 경로."
+     "note": "개요, 6높이/8높이 PC 경로. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     }
    ],
    "status": "verified",
@@ -4776,7 +4810,14 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/black-tea-cannon"
+    }
+   ]
   },
   {
    "id": "viper",
@@ -4843,7 +4884,8 @@
    "prereqs": [],
    "tags": [
     "tsd",
-    "pc"
+    "pc",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "TSD 후 PC로 이어지는 오프너. 첫 TSD 이후 PC 확률이 이론상 99.999%이고 실패 시퀀스는 둘뿐이다(OITZSJLST, IOTZSJLST). J가 늦게 오면 TSD로 이어갈 수도 있다. pwn_by_numbers의 setup-finder로 발견.",
@@ -4858,12 +4900,13 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
+      "fumen",
       "names",
-      "sequence",
       "pc_chance",
-      "fumen"
+      "sequence",
+      "warnings"
      ],
-     "note": "개요와 실패 시퀀스."
+     "note": "개요와 실패 시퀀스. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     }
    ],
    "status": "verified",
@@ -4878,7 +4921,14 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/viper"
+    }
+   ]
   },
   {
    "id": "mr-tspin-std",
@@ -4987,7 +5037,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sd-pc",
@@ -5067,7 +5118,8 @@
     "tspin",
     "tsd",
     "pc",
-    "beginner_friendly"
+    "beginner_friendly",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "ゆう가 초보자용으로 권하는 TSS→TSD→(TSS→)PC 오프너. 요건은 초반 O뿐이고 TSD 뒤 지형이 깨끗하지만 소프트드롭이 많아 느리다. PC 확률 97.18%(첫 피스가 T면 100%).",
@@ -5082,14 +5134,15 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
+      "fumen",
       "names",
+      "pc_chance",
       "requires",
       "sequence",
-      "pc_chance",
-      "weaknesses",
-      "fumen"
+      "warnings",
+      "weaknesses"
      ],
-     "note": "개요, 확률, 약점."
+     "note": "개요, 확률, 약점. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     }
    ],
    "status": "verified",
@@ -5100,11 +5153,35 @@
     "source": "https://four.lol/openers/sd-pc"
    },
    "audience": {
-    "level": "beginner",
-    "note": "제작자가 초보자용으로 권장한다고 서술.",
-    "source": "https://four.lol/openers/sd-pc"
+    "level": null,
+    "note": "제작자 권장(초보자용)과 사이트의 초보자 비권장 경고가 상충해 값을 정하지 않음.",
+    "source": null
    },
-   "conflicts": []
+   "conflicts": [
+    {
+     "field": "audience",
+     "claims": [
+      {
+       "value": "제작자가 초보자용으로 권장",
+       "basis": "페이지 본문 서술",
+       "source": "https://four.lol/openers/sd-pc"
+      },
+      {
+       "value": "기타 분류: 초보자는 다른 셋업을 먼저 배우라는 사이트 경고",
+       "basis": "페이지 상단 경고 문구",
+       "source": "https://four.lol/openers/sd-pc"
+      }
+     ],
+     "note": "같은 페이지 안에서 대상 수준 서술이 엇갈려 audience.level은 null로 두고 둘 다 병기(추천 엔진은 경고를 우선 적용)."
+    }
+   ],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/sd-pc"
+    }
+   ]
   },
   {
    "id": "tt-pc",
@@ -5195,7 +5272,8 @@
    "tags": [
     "tst",
     "pc",
-    "beginner_friendly"
+    "beginner_friendly",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "ゆう가 초보자용으로 권하는 TST→(TSS/TSD/TST→)PC 오프너. 첫 백에서 O보다 S 또는 Z가 먼저 올 때 쓰며, 3백째 PC 후 Double PC로 이어가는 길과 5백 PC 길이 있다.",
@@ -5210,12 +5288,13 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
+      "fumen",
       "names",
       "requires",
       "sequence",
-      "fumen"
+      "warnings"
      ],
-     "note": "개요와 두 경로(3백째 PC, 5백 PC)."
+     "note": "개요와 두 경로(3백째 PC, 5백 PC). 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     }
    ],
    "status": "verified",
@@ -5226,11 +5305,35 @@
     "source": null
    },
    "audience": {
-    "level": "beginner",
-    "note": "제작자가 초보자용으로 권장한다고 서술.",
-    "source": "https://four.lol/openers/tt-pc"
+    "level": null,
+    "note": "제작자 권장(초보자용)과 사이트의 초보자 비권장 경고가 상충해 값을 정하지 않음.",
+    "source": null
    },
-   "conflicts": []
+   "conflicts": [
+    {
+     "field": "audience",
+     "claims": [
+      {
+       "value": "제작자가 초보자용으로 권장",
+       "basis": "페이지 본문 서술",
+       "source": "https://four.lol/openers/tt-pc"
+      },
+      {
+       "value": "기타 분류: 초보자는 다른 셋업을 먼저 배우라는 사이트 경고",
+       "basis": "페이지 상단 경고 문구",
+       "source": "https://four.lol/openers/tt-pc"
+      }
+     ],
+     "note": "같은 페이지 안에서 대상 수준 서술이 엇갈려 audience.level은 null로 두고 둘 다 병기(추천 엔진은 경고를 우선 적용)."
+    }
+   ],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/openers/tt-pc"
+    }
+   ]
   },
   {
    "id": "luna-special",
@@ -5328,7 +5431,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "3d-cannon",
@@ -5432,7 +5536,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "rabbit-stacking",
@@ -5550,7 +5655,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "honey-cup",
@@ -5671,7 +5777,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "pelican-opener",
@@ -5783,7 +5890,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "fast-dt",
@@ -5877,7 +5985,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "perfect-dt",
@@ -5973,7 +6082,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sbsd",
@@ -6069,7 +6179,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "dt-cannon-2",
@@ -6167,7 +6278,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "air-tsd",
@@ -6261,7 +6373,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "hajin-stacking",
@@ -6361,7 +6474,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "donation",
@@ -6462,7 +6576,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "kaidan",
@@ -6560,7 +6675,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "parapet",
@@ -6659,7 +6775,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "polymer-tspin",
@@ -6755,7 +6872,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "shachiku-train",
@@ -6855,7 +6973,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "stmb-cave",
@@ -6955,7 +7074,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "triple-double",
@@ -7055,7 +7175,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "tst-setups",
@@ -7153,7 +7274,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "yoshihiro-sd",
@@ -7250,7 +7372,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "sakanas-tsd-pc",
@@ -7319,7 +7442,8 @@
    ],
    "tags": [
     "tsd",
-    "pc"
+    "pc",
+    "beginner_warning"
    ],
    "text": {
     "summary_ko": "Sakana가 찾은 시작 TSD 뒤 PC 패턴 모음. 모든 패턴이 TSD 이후 PC 확률 100%이며 첫 TSD부터 네 번째 TSD까지 TKI 이후 따라올 TSD별로 정리돼 있다.",
@@ -7334,11 +7458,12 @@
      "accessed": "2026-11-30",
      "kind": "doc",
      "claims": [
+      "fumen",
       "names",
       "pc_chance",
-      "fumen"
+      "warnings"
      ],
-     "note": "개요와 TSD 단계별 패턴."
+     "note": "개요와 TSD 단계별 패턴. 페이지 상단 경고(기타 분류, 초보자 비권장)를 warnings로 반영."
     }
    ],
    "status": "verified",
@@ -7353,7 +7478,14 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": [
+    {
+     "code": "misc_not_for_beginners",
+     "text_ko": "four.lol이 이 글을 \"기타(miscellaneous)\" 분류로 표시하며, 초보자는 취미 삼아 하는 게 아니라면 이 내용보다 다른 셋업을 먼저 배우라고 경고한다.",
+     "source": "https://four.lol/perfect-clears/sakanas-tsd-pc"
+    }
+   ]
   },
   {
    "id": "ilsz-pc",
@@ -7453,7 +7585,8 @@
     "note": "풀기가 매우 어렵고 초보자는 PCO나 Grace System을 권한다고 서술.",
     "source": "https://four.lol/perfect-clears/ILSZ"
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   },
   {
    "id": "pc-2nd",
@@ -7549,7 +7682,8 @@
     "note": null,
     "source": null
    },
-   "conflicts": []
+   "conflicts": [],
+   "warnings": []
   }
  ],
  "tier_recommendations": {

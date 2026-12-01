@@ -48,6 +48,14 @@ export function fumenNote(b) {
   if (!fumenOf(b).length) return null;
   return [f.note, f.page_count ? t('lab.b.page_count', { n: f.page_count }) : null].filter(Boolean).join(' · ') || null;
 }
+export function executionText(b) {
+  const e = b.execution; if (!e || (e.soft_drop == null && !e.note)) return null;
+  return [e.soft_drop == null ? null : t(e.soft_drop ? 'lab.b.soft_drop_yes' : 'lab.b.soft_drop_no'), e.note].filter(Boolean).join(' · ');
+}
+export function audienceText(b) {
+  const a = b.audience; if (!a || (a.level == null && !a.note)) return null;
+  return [a.level ? tr('lab.b.level.', a.level) : null, a.note].filter(Boolean).join(' · ');
+}
 export const attackText = (b) => { const o = b.output || {}; return o.attack_lines == null ? '—' : String(o.attack_lines) + (o.kind ? ` (${o.kind})` : ''); };
 
 // 상세 패널 (builds 화면과 demo 화면이 공유)
@@ -72,9 +80,22 @@ export function infoPanel(b, byId) {
         rq.mirror_ok ? t('lab.b.mirror_ok') : null, rq.note].filter(Boolean).join(' · ')),
       row(t('lab.b.pc_chance'), pcChanceText(b)),
       row(t('lab.b.fumen_note'), fumenNote(b)),
+      row(t('lab.b.execution'), executionText(b)), row(t('lab.b.audience'), audienceText(b)),
+      ...(b.conflicts || []).map((c) => h('div', { class: 'kv' }, h('dt', {}, t('lab.b.conflict', { field: c.field })),
+        h('dd', {}, (c.claims || []).map((cl) => h('div', {}, String(cl.value) + (cl.basis ? ` [${cl.basis}]` : ''), cl.source && safeHref(cl.source) ? h('a', { href: safeHref(cl.source), target: '_blank', rel: 'noopener noreferrer' }, ' ↗') : null)),
+          c.note ? h('div', { class: 'muted' }, c.note) : null))),
       row(t('lab.b.strengths'), tx.strengths_ko), row(t('lab.b.weaknesses'), tx.weaknesses_ko), row(t('lab.b.counters'), tx.counters_ko),
       (b.followups || []).length ? h('div', { class: 'kv' }, h('dt', {}, t('lab.b.followups')), h('dd', {}, join(links(b.followups)))) : null,
       (b.prereqs || []).length ? h('div', { class: 'kv' }, h('dt', {}, t('lab.b.prereqs')), h('dd', {}, join(links(b.prereqs)))) : null,
       (b.tags || []).length ? h('div', { class: 'kv' }, h('dt', {}, t('lab.b.tags')), h('dd', {}, b.tags.map((x) => h('span', { class: 'chip' }, x)))) : null),
     h('h3', {}, t('lab.b.sources')), srcs.length ? h('ul', { class: 'srcs' }, srcs) : h('p', { class: 'muted' }, t('lab.b.no_sources')));
 }
+
+// 빌드 경고(warnings[{code,text_ko,source}]): 초보 사용자 눈에 띄도록 배너로 표시. 출처는 http/https 링크만.
+export function warningsBox(b) {
+  const ws = Array.isArray(b.warnings) ? b.warnings.filter((w) => w && w.text_ko) : [];
+  if (!ws.length) return null;
+  return h('div', { class: 'banner warn', role: 'alert' }, ws.map((w) => h('div', {}, h('b', {}, '⚠ ' + t('lab.b.warning') + ' '), w.text_ko,
+    w.source && safeHref(w.source) ? h('a', { href: safeHref(w.source), target: '_blank', rel: 'noopener noreferrer' }, ' ↗') : null)));
+}
+export const hasWarnings = (b) => Array.isArray(b.warnings) && b.warnings.some((w) => w && w.text_ko);

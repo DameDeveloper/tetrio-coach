@@ -3,7 +3,7 @@ import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
 import * as G from '../lib/gamefacade.js';
-import { loadBuilds, nameOf, fumenOf } from '../lib/builds.js';
+import { loadBuilds, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
 import { loadDoc } from './compare.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
@@ -34,18 +34,22 @@ async function prepare(kind, a, b, ctx) {
     const strings = fumenOf(bd);
     if (!strings.length) throw new Error(t('lab.b.practice_no_fumen'));
     const pages = G.decodeFumenList(strings);
-    let guide = G.guideFromPages(pages), start, queue, unordered = false;
+    let guide = G.guideFromPages(pages), start, queue, unordered = false, pageInfo = null;
     if (guide.length) { // 피스 순서가 있는 fumen (op 가 있음)
       start = G.fumenStart(pages[0]); queue = guide.map((g) => g.piece);
-    } else { // 도해형 fumen: 목표 모양만 있음 -> 색별 타일 분해, 순서 무관, 첫 페이지를 목표로 사용
-      const dg = pages.length ? G.diagramFromPage(pages[0]) : { ok: false, reason: 'no pages' };
+    } else { // 도해형 fumen: 목표 모양만 있음 -> 색별 타일 분해, 놓는 순서는 자유. 목표 페이지는 URL 로 고르고 기본은 처음으로 분해 가능한 페이지
+      const results = pages.map((pg) => G.diagramFromPage(pg));
+      const idx = b !== undefined && b !== '' ? Number(b) : results.findIndex((r) => r.ok);
+      const dg = results[idx];
+      if (!dg) throw new Error(t('lab.pr.no_guide_gray'));
       if (!dg.ok) throw new Error(dg.reason === 'empty' ? t('lab.pr.no_guide_gray') : t('lab.pr.no_guide') + ` (${dg.reason})`);
       guide = dg.guide; start = dg.start; unordered = true;
-      // 큐는 '놓을 수 있는 순서'(받침이 먼저 오는 순서)로 준다. 무작위 순서는 받침 순서가 어긋나 완성이 불가능해질 수 있다. 순서를 못 찾으면 아래쪽 가이드부터.
+      pageInfo = { page: idx, count: pages.length, ok: results.map((r) => r.ok) };
+      // 큐는 '놓을 수 있는 순서'(받침이 먼저 오는 순서)로 준다. 무작위 순서는 받침이 어긋나 완성이 불가능해질 수 있다. 순서를 못 찾으면 아래쪽 가이드부터.
       const ord = G.solveOrder(start.rows, guide, G.makeRules());
       queue = (ord || guide).map((g) => g.piece);
     }
-    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered,
+    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered, pageInfo, buildId: bd.id, warnBox: warningsBox(bd),
       rows: start.rows, garb: start.garb, grid: start.grid, hold: null, rules: null,
       target: { build_id: bd.id, fumen: strings[0], guide_pieces: guide, alternatives: [] } };
   }
@@ -87,14 +91,18 @@ export async function mount(root, ctx, params) {
   const ghostChk = h('input', { type: 'checkbox', checked: st.showGhost, onchange: (e) => { st.showGhost = e.target.checked; } });
   const btn = (txt, fn) => h('button', { type: 'button', onclick: fn }, txt);
   const keyList = KEY_ACTIONS.map((k) => `${t('lab.key.' + k)}: ${st.keys[k] || '—'}`).join(' · ');
-  setChildren(root, h('p', {}, h('a', { href: '#/practice' }, '← ' + t('lab.pr.back'))), h('h2', {}, cfg.title), banner,
+  setChildren(root, h('p', {}, h('a', { href: '#/practice' }, '← ' + t('lab.pr.back'))), h('h2', {}, cfg.title), cfg.warnBox, banner,
     h('div', { class: 'practice' },
       h('div', { class: 'side' }, h('div', { class: 'board-wrap' },
         h('div', { class: 'col' }, h('small', {}, t('lab.cmp.hold')), holdCv), cv, h('div', { class: 'col' }, h('small', {}, t('lab.cmp.next')), nextCv)), stats),
       h('div', {}, h('div', { class: 'row actions' }, btn(t('lab.pr.restart'), () => session.restart()), btn(t('lab.pr.undo'), () => session.undo()), btn(t('lab.pr.hint'), () => session.hint()),
         h('label', { class: 'row' }, ghostChk, t('lab.set.show_ghost'))), hintBox, resultBox, h('p', { class: 'muted keys' }, keyList),
         cfg.target && session.guideCount ? h('p', { class: 'muted' }, t('lab.pr.guide_count', { n: session.guideCount })) : null,
-        cfg.unordered ? h('p', { class: 'muted', role: 'note' }, t('lab.pr.unordered_note')) : null)));
+        cfg.unordered ? h('p', { class: 'muted', role: 'note' }, t('lab.pr.unordered_note')) : null,
+        cfg.pageInfo && cfg.pageInfo.count > 1 ? h('label', { class: 'row' }, t('lab.pr.page'),
+          h('select', { 'aria-label': t('lab.pr.page'), onchange: (e) => { location.hash = `#/practice/build/${encodeURIComponent(cfg.buildId)}/${e.target.value}`; } },
+            cfg.pageInfo.ok.map((ok, i) => h('option', { value: i, selected: i === cfg.pageInfo.page, disabled: !ok }, t('lab.pr.page_item', { n: i + 1 }) + (ok ? '' : ' ' + t('lab.pr.page_bad'))))),
+          ) : null)));
   const view = new BoardView(cv);
   const det = ctx.testmode && !ctx.realtime; // 결정론 모드: rAF 없음 + 이벤트 시각 미사용
   const input = createInput(() => st.keys, { stamp: !det });
@@ -150,7 +158,7 @@ export async function mount(root, ctx, params) {
       setGhost: (v) => { st.showGhost = !!v; ghostChk.checked = !!v; },
     },
     getState: () => { const g = S.game, p = g.piece; return {
-      mode: cfg.mode, state: S.state, reason: S.reason, frames: S.frames, pieces: g.pieces, topout: g.topout, piece: p ? { t: p.t, x: p.x, y: g.y(), r: p.r, spin: p.spin } : null,
+      mode: cfg.mode, pageInfo: cfg.pageInfo || null, state: S.state, reason: S.reason, frames: S.frames, pieces: g.pieces, topout: g.topout, piece: p ? { t: p.t, x: p.x, y: g.y(), r: p.r, spin: p.spin } : null,
       hold: g.hold, next: cfg.queue.slice(g.qi, g.qi + 5), qi: g.qi, rows: g.rows.slice(0, 40), gridHash: cellsHash(), colorHash: G.hashGrid(S.grid),
       b2b: g.b2b, combo: g.combo, attack: Math.round(S.attack * 100) / 100, onTrack: session.onTrack(), deviating: S.deviating, mistakes: S.mistakes.length, undoCount: S.undoCount,
       hint: S.hint ? (S.hint.none ? { none: true } : { piece: S.hint.placement.piece, cells: S.hint.placement.cells, needsHold: S.hint.needsHold, path: S.hint.path }) : null,

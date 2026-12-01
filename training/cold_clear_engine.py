@@ -103,9 +103,20 @@ def init(dll_path: str | None = None) -> bool:
         _LIB.cc_default_options.restype = None
         _LIB.cc_default_weights.restype = None
         _AVAILABLE = True
+        if not _selftest():  # 로드는 됐지만 ABI가 맞지 않거나 불법 수를 내면 사용하지 않는다(빔서치로 폴백)
+            _AVAILABLE = False
+            return False
         return True
     except Exception:
         _AVAILABLE = False
+        return False
+
+
+def _selftest() -> bool:
+    """빈 보드 + 7피스 큐에서 합법적인 첫 수가 나오는지 확인."""
+    try:
+        return suggest([], list("TIOSZLJ"), timeout=3.0) is not None
+    except Exception:
         return False
 
 
@@ -120,9 +131,10 @@ class ColdClearBot:
         if not globals()['_AVAILABLE']:
             raise RuntimeError("Cold Clear DLL이 로드되지 않았습니다. init()을 먼저 호출하세요.")
         lib = globals()['_LIB']
-        opts = ctypes.create_string_buffer(128)
+        # 구조체 레이아웃은 DLL 버전별로 달라질 수 있어(미검증) 출력 버퍼를 넉넉히 잡는다
+        opts = ctypes.create_string_buffer(max(ctypes.sizeof(_CCOptions), 1024))
         lib.cc_default_options(opts)
-        weights = ctypes.create_string_buffer(256)
+        weights = ctypes.create_string_buffer(max(ctypes.sizeof(_CCWeights), 1024))
         lib.cc_default_weights(weights)
         self._handle = ctypes.cast(lib.cc_launch_async(opts, weights), ctypes.c_void_p)
 
@@ -157,28 +169,13 @@ class ColdClearBot:
 
     def poll_move(self, timeout: float = 2.0) -> dict | None:
         lib = self._lib()
-        buf = ctypes.create_string_buffer(256)
+        buf = ctypes.create_string_buffer(max(ctypes.sizeof(_CCMove), 512))
         deadline = time.time() + timeout
         while time.time() < deadline:
             status = lib.cc_poll_next_move(self._handle, buf, None, None)
-            if status == 0:
-                raw = bytes(buf)
-                hold = bool(raw[0])
-                cells = [(raw[1+i], raw[5+i]) for i in range(4)]
-                mc = raw[9]
-                movements = []
-                base = 12
-                for i in range(min(mc, 32)):
-                    v = int.from_bytes(raw[base+i*4:base+i*4+4], 'little', signed=True)
-                    if 0 <= v <= 4:
-                        movements.append(Movement(v).name)
-                nodes = int.from_bytes(raw[base+32*4:base+32*4+4], 'little')
-                depth = int.from_bytes(raw[base+33*4:base+33*4+4], 'little')
-                return {
-                    'hold': hold, 'cells': cells,
-                    'movements': movements, 'nodes': nodes, 'depth': depth,
-                }
-            if status == 2:
+            if status == PollStatus.MOVE_PROVIDED:
+                return parse_move(bytes(buf))
+            if status == PollStatus.DEAD:
                 return None
             time.sleep(0.02)
         return None
@@ -227,6 +224,50 @@ def evaluate_sequence(pieces: list[str], count: int = 0, timeout_per_move: float
     except Exception:
         pass
     return results
+
+
+def parse_move(raw: bytes) -> dict:
+    """cc_poll_next_move가 채운 바이트열 -> dict. _CCMove 구조체 레이아웃(미검증)에 의존한다."""
+    mv = _CCMove.from_buffer_copy(raw[:ctypes.sizeof(_CCMove)].ljust(ctypes.sizeof(_CCMove), b"\0"))
+    movements = [Movement(v).name for v in mv.movements[:min(mv.movement_count, 32)] if 0 <= v <= 4]
+    return {
+        'hold': bool(mv.hold), 'cells': [(mv.expected_x[i], mv.expected_y[i]) for i in range(4)],
+        'movements': movements, 'nodes': mv.nodes, 'depth': mv.depth,
+    }
+
+
+def suggest(rows, queue, hold=None, b2b=-1, combo=0, rules=None, timeout: float = 1.0) -> dict | None:
+    """Cold Clear의 최적 수를 solver 형식으로 돌려준다. 사용 불가/불법/시간초과면 None -> 호출자는 빔서치로 폴백.
+
+    rows: core 비트 행(rows[0]=바닥), queue: 현재 피스부터의 대문자 큐, hold: 대문자 또는 None.
+    반환: {"piece","x","y","r","cells","hold","spin","engine":"coldclear","nodes","depth"}. 합법성은 core로 재검증한다(경로 도달성 포함).
+    """
+    if not _AVAILABLE or not queue:
+        return None
+    try:
+        from core.movegen import reachable
+        from core.pieces import cells as piece_cells
+        with ColdClearBot() as bot:
+            field = [[bool((rows[y] >> x) & 1) if y < len(rows) else False for x in range(10)] for y in range(40)]
+            bot.reset_board(field, b2b >= 0, max(combo, 0))
+            for p in queue[:7]:
+                bot.add_piece(p)
+            if hold:
+                pass  # TODO(미검증): Cold Clear 홀드 초기화 API는 DLL 버전별로 달라 보드/큐만 전달한다
+            bot.request_move(0)
+            mv = bot.poll_move(timeout)
+        if not mv:
+            return None
+        cells = frozenset(mv['cells'])
+        piece = (hold or queue[1 if len(queue) > 1 else 0]) if mv['hold'] else queue[0]
+        piece = piece.upper()
+        for m in reachable(tuple(rows), piece, rules, dedupe_cells=True):
+            if frozenset(piece_cells(piece, m.x, m.y, m.r)) == cells:
+                return {"piece": piece, "x": m.x, "y": m.y, "r": m.r, "cells": sorted(cells), "hold": bool(mv['hold']),
+                        "spin": m.spin, "engine": "coldclear", "nodes": mv['nodes'], "depth": mv['depth']}
+        return None  # 불법/도달 불가: 사용하지 않는다
+    except Exception:
+        return None
 
 
 # ── 내장 휴리스틱 폴백 (Cold Clear 없을 때) ──

@@ -18,9 +18,10 @@ PIECES = "IOTSZLJ"
 
 
 class Model:
-    def __init__(self, targets, mode="reach", hold=True):
+    def __init__(self, targets, mode="reach", hold=True, skip=False):
         self.t = targets
         self.hold = hold
+        self.skip = skip  # True: 빌드 밖 피스는 다른 곳에 두고 건너뛴다(첫 bag 구성률 정의)
         self.k = targets[0].k
         self.by = []  # variant -> {S: {piece: [S']}}
         for t in targets:
@@ -42,6 +43,8 @@ class Model:
         out = set()
         for vi, S, h in F:
             d = self.by[vi].get(S, {})
+            if self.skip:
+                out.add((vi, S, h))
             for S2 in d.get(p, ()):
                 if S2 == self.full[vi]:
                     return None, True
@@ -142,11 +145,14 @@ def compute_build(b, page=0, rules=None, cross_check=True):
     v_uni = coverage_exact(uni)
     v_drop = coverage_exact(Model(tg["standard"] + tg["mirror"], mode="drop"))
     v_nohold = coverage_exact(Model(tg["standard"] + tg["mirror"], hold=False), steps=k)
+    v_bag_std = coverage_exact(Model(tg["standard"], skip=True), steps=7)
+    v_bag_uni = coverage_exact(Model(tg["standard"] + tg["mirror"], skip=True), steps=7)
     mirror_ok = (b.get("requires") or {}).get("mirror_ok")
     item.update({
         "method": "exact_dp", "k": k, "pieces": tg["pieces"], "variants": {"standard": len(tg["standard"]), "mirror": len(tg["mirror"])},
         "value": v_uni if mirror_ok is not False else v_std,
-        "values": {"standard": v_std, "mirror_union": v_uni, "mirror_union_harddrop_only": v_drop, "mirror_union_no_hold": v_nohold},
+        "values": {"standard": v_std, "mirror_union": v_uni, "mirror_union_harddrop_only": v_drop, "mirror_union_no_hold": v_nohold,
+                   "first_bag_skip": v_bag_std, "first_bag_skip_mirror_union": v_bag_uni},
         "n_queues": 5040 if steps <= 7 else None,
         "assumptions": {"hold": 1, "mirror": mirror_ok is not False, "slack": 0, "preview": "full", "reach": "core.reachable",
                         "steps": steps, "scope": "fumen page %d pieces only (finisher pieces not drawn are not required)" % page},
@@ -165,13 +171,32 @@ def compute_build(b, page=0, rules=None, cross_check=True):
     return item
 
 
-def build_report(builds, ids=None, statuses=("verified", "partial"), page=0, progress=None):
+def user_queue_rates(b, queues, page=0):
+    """사용자 리플레이 큐들에서의 가능 비율: 모든 오프셋 / bag 경계(offset%7==0) 두 가지."""
+    tg = pathfind.build_targets(b["fumen"]["pages"][0], page, None, mirror=True)
+    m = Model(tg["standard"] + tg["mirror"])
+    steps = tg["k"] + 1
+    tot = {"all": [0, 0], "bag_aligned": [0, 0]}
+    for q in queues:
+        h, w, offs = queue_windows(m, q, steps)
+        tot["all"][0] += h
+        tot["all"][1] += w
+        al = [o for o in offs if o % 7 == 0]
+        tot["bag_aligned"][0] += len(al)
+        tot["bag_aligned"][1] += len([o for o in range(0, len(q) - steps + 1) if o % 7 == 0])
+    return {k: {"hits": v[0], "windows": v[1], "rate": round(v[0] / v[1], 4) if v[1] else None} for k, v in tot.items()}
+
+
+def build_report(builds, ids=None, statuses=("verified", "partial"), page=0, progress=None, queues=None):
     items = []
     sel = [b for b in builds if (not ids or b["id"] in ids) and (ids or b.get("status") in statuses)]
     for n, b in enumerate(sel):
         if progress:
             progress(n / max(len(sel), 1), b["id"])
-        items.append(compute_build(b, page))
+        it = compute_build(b, page)
+        if queues and it.get("method") == "exact_dp":
+            it["user_queues"] = user_queue_rates(b, queues, page)
+        items.append(it)
     return {"schema": "coverage_report/1", "generator": {"tool": "solver", "version": "p3-0"}, "items": items}
 
 
@@ -184,10 +209,16 @@ def main(argv=None):
     ap.add_argument("--out", default="")
     ap.add_argument("--page", type=int, default=0)
     ap.add_argument("--progress", action="store_true")
+    ap.add_argument("--ttrm", default="", help="사용자 리플레이: 이 파일 라운드들의 큐에서 가능 비율을 user_queues로 추가")
+    ap.add_argument("--player", default="")
     a = ap.parse_args(argv)
+    queues = None
+    if a.ttrm:
+        from core.replay import extract_rounds
+        queues = [r.queue for r in extract_rounds(a.ttrm, a.player) if r.queue and r.queue_check != "no_events"]
     d = json.load(open(a.builds, encoding="utf-8"))
     cb = (lambda f, s: print(f"[{f * 100:5.1f}%] {s}", file=sys.stderr)) if a.progress else None
-    rep = build_report(d["builds"], a.ids, page=a.page, progress=cb)
+    rep = build_report(d["builds"], a.ids, page=a.page, progress=cb, queues=queues)
     text = json.dumps(rep, ensure_ascii=False, indent=1)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text)

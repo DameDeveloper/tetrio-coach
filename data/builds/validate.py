@@ -129,6 +129,11 @@ def _validate_build(b: dict, ids: set, err) -> None:
     if au is not None and (not isinstance(au, dict) or au.get('level') not in (None, 'beginner', 'advanced')
                            or (au.get('level') is not None and not au.get('source'))):
         e('audience{level:beginner|advanced|null, note, source}: 값이 있으면 source 필수')
+    for w in b.get('warnings') or []:
+        if not (isinstance(w, dict) and w.get('code') and w.get('text_ko') and len(w['text_ko']) <= MAX_TEXT and str(w.get('source', '')).startswith('http')):
+            e('warnings[]는 {code, text_ko(400자 이하), source(URL)}')
+        elif not any(sx.get('url', '').rstrip('/') == w['source'].rstrip('/') and 'warnings' in sx.get('claims', []) for sx in b['sources'] if isinstance(sx, dict)):
+            e('warnings의 source는 sources[]에 claims:["warnings"]로 있어야 한다')
     for cf in b.get('conflicts') or []:
         cl = cf.get('claims') if isinstance(cf, dict) else None
         if not (isinstance(cl, list) and len(cl) >= 2 and cf.get('field') and all(isinstance(c, dict) and c.get('source') for c in cl)):

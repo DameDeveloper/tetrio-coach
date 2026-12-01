@@ -120,7 +120,7 @@ def test_conflicts_are_flagged_not_resolved():
     for it in r['items']:
         if BY[it['build_id']]['conflicts']:
             assert any('상충' in c for c in it['caveats']), it['build_id']
-    assert BY['dt-cannon']['output']['attack_lines'] is None and BY['dt-cannon']['conflicts']
+    assert BY['gamushiro-stacking']['conflicts'] and BY['dt-cannon']['output']['attack_lines'] == 11 and not BY['dt-cannon']['conflicts']
 
 
 def test_no_queue_data_is_reported_not_faked():
@@ -160,3 +160,22 @@ def test_partial_weakness_data_ranks_below_full_data():
     assert full['score'] > partial['score']
     assert any('약점 speed' in c and '출처 정보가 없어' in c for c in partial['caveats'])
     assert not any('출처 정보가 없어' in c for c in full['caveats'] if '약점' in c)
+
+
+def test_source_beginner_warning_demotes_for_novice_only():
+    warned = {b['id'] for b in DOC['builds'] if b['warnings']}
+    assert {'sailboat', 'black-tea-cannon', 'viper', 'sd-pc', 'tt-pc', 'sakanas-tsd-pc'} <= warned
+    novice = dict(AGG, avg_pps=1.0, avg_apm=18, avg_vs=25)
+    exp = dict(AGG, avg_pps=2.3, avg_apm=80, avg_vs=130)
+    sv = {'prefs': ['pc'], 'goal': 'pc'}
+    rn = recommend(novice, sv, None, top_n=60)
+    rx = recommend(exp, sv, None, top_n=60)
+    assert rn['context']['est_tier'] in ('C', 'B', 'B+') and rx['context']['est_tier'] not in ('C', 'B', 'B+')
+    for it in rn['items']:
+        if it['build_id'] in warned:
+            assert 'misc_not_for_beginners' in it['warnings'] and any(c.startswith('출처 경고') for c in it['caveats'])
+    top_n = [i['build_id'] for i in rn['items'][:5]]
+    assert not (set(top_n) & warned), top_n  # 초보 티어 상위 5에 경고 빌드 없음
+    # 같은 빌드의 점수는 초보 티어에서만 감쇠(경고 인용 caveat은 모두에게 표시)
+    a = next(i for i in rx['items'] if i['build_id'] == 'viper')
+    assert any(c.startswith('출처 경고') for c in a['caveats'])
