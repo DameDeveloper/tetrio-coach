@@ -80,6 +80,8 @@ try {
   st = await state();
   check('compare engine self-checks all zero', ['mine', 'bot'].every((s) => Object.values(st.view[s].checks ?? { x: 0 }).every((x) => x === 0)), st.view.mine.checks);
   check('compare mismatches 0', st.view.mine.mismatches === 0 && st.view.bot.mismatches === 0, [st.view.mine.mismatches, st.view.bot.mismatches]);
+  check('bot level shown', /0\.35/.test(await page.locator('[data-bot-level]').innerText()), null);
+  check('bot level in state', st.view.botLevel?.attack_per_piece === 0.35, st.view.botLevel);
   check('divergence indices within range', st.view.divergence.every((i) => Number.isInteger(i) && i >= 0 && i <= max), st.view.divergence);
 
   // 재생 결정론: play + step 으로만 진행, 같은 입력 -> 같은 위치
@@ -116,10 +118,20 @@ try {
 
   // 4) builds/demo (합성 builds.json)
   await go(synth, '#/builds'); st = await state();
-  check('synthetic builds total 3', st.view.total === 3 && st.view.shown === 3, st.view);
-  await page.evaluate(() => window.__lab.call('setFilter', { cat: 'pc' })); st = await state();
+  check('incomplete builds hidden by default (total 3, shown 1, hidden 2)', st.view.total === 3 && st.view.shown === 1 && st.view.hidden === 2 && st.view.ids[0] === 'has', st.view);
+  const lbl = await page.locator('[data-testid=incomplete-label]').innerText();
+  check('toggle label shows hidden count', /2/.test(lbl), lbl);
+  await page.waitForFunction(() => document.querySelectorAll('.bcard canvas.bthumb[data-thumb]').length >= 1, null, { timeout: 5000 });
+  check('visible card has decoded thumbnail canvas', (await page.locator('.bcard canvas.bthumb[data-thumb=ok]').count()) === 1, null);
+  await shot('builds.png');
+  await page.locator('[data-testid=show-incomplete]').check(); st = await state();
+  check('toggle on -> all 3 shown', st.view.shown === 3, st.view);
+  await page.waitForFunction(() => document.querySelectorAll('.bcard canvas.bthumb[data-thumb]').length === 3, null, { timeout: 5000 });
+  check('broken fumen thumbnail is placeholder, no crash', (await page.locator('.bcard[data-id=broken] canvas[data-thumb=none]').count()) === 1, null);
+  await page.locator('[data-testid=show-incomplete]').uncheck();
+  await page.evaluate(() => window.__lab.call('setFilter', { incomplete: true, cat: 'pc' })); st = await state();
   check('filter cat=pc -> 1 (nofumen)', st.view.shown === 1 && st.view.ids.includes('nofumen'), st.view);
-  await page.evaluate(() => window.__lab.call('setFilter', { cat: '', fumen: true })); st = await state();
+  await page.evaluate(() => window.__lab.call('setFilter', { incomplete: true, cat: '', fumen: true })); st = await state();
   check('filter only fumen -> has (+broken)', st.view.ids.includes('has') && !st.view.ids.includes('nofumen'), st.view.ids);
   await go(synth, '#/builds/has');
   const hrefs = await page.$$eval('.srcs a', (as) => as.map((a) => [a.getAttribute('href'), a.rel]));
@@ -134,6 +146,36 @@ try {
   check('broken fumen shows error, no crash', !!st.view.error && (await page.locator('.error').count()) === 1, st.view);
   await go(synth, '#/demo/zzz');
   check('unknown demo id shows message', (await page.locator('.error').count()) === 1, null);
+
+  // 4b) 실험적 빌드 탭 (solver/discovered_builds.json) — 일반 목록과 분리
+  await go(synth, '#/builds'); st = await state();
+  check('exp: normal list does not contain disc-* ids', !st.view.ids.some((i) => i.startsWith('disc-')) && (await page.locator('[data-testid=tab-exp]').count()) === 1, st.view);
+  await page.locator('[data-testid=tab-exp]').click();
+  await page.waitForFunction(() => window.__lab.getState().view?.tab === 'experimental', null, { timeout: 5000 });
+  st = await state();
+  check('exp: tab shows 4 candidates sorted by coverage with temp names (family or derived from kind)',
+    st.view.total === 4 && JSON.stringify(st.view.names) === JSON.stringify(['실험 TST-01', '실험 TSD-01', '실험 PC-01', '실험 TSD-02']), st.view);
+  check('exp: unverified badge x4, notice, no raw ids as names', (await page.locator('.exp-badge').count()) === 4 && (await page.locator('[data-testid=exp-notice]').count()) === 1
+    && !(await page.locator('.bcard b').allInnerTexts()).some((x) => x.startsWith('disc-')), null);
+  await page.waitForFunction(() => document.querySelectorAll('.bcard canvas.bthumb[data-thumb=ok]').length === 4, null, { timeout: 5000 });
+  check('exp: thumbnails drawn', true, null);
+  await page.locator('.chipbtn[data-fam=tsd]').click(); st = await state();
+  check('exp: family chip filters to TSD (2)', st.view.shown === 2 && st.view.family === 'tsd', st.view);
+  await shot('experimental.png');
+  await page.reload(); await page.waitForFunction(() => window.__lab && window.__lab.ready, null, { timeout: 10000 });
+  check('exp: deep link #/builds/experimental survives reload', (await state()).view.tab === 'experimental', null);
+  await go(synth, '#/demo/disc-bbbb0002'); st = await state();
+  check('exp: demo resolves disc id with notice', st.view.buildId === 'disc-bbbb0002' && st.view.pages === 3 && (await page.locator('[data-testid=exp-notice]').count()) === 1 && (await page.locator('h2').first().innerText()).includes('실험 TST-01'), st.view);
+  await page.reload(); await page.waitForFunction(() => window.__lab && window.__lab.ready, null, { timeout: 10000 });
+  check('exp: demo deep link survives reload', (await state()).view.buildId === 'disc-bbbb0002', null);
+  logs.length = 0; await go(synth, '#/practice/build/disc-bbbb0002');
+  check('exp: practice resolves disc id with notice, no errors', (await page.locator('[data-testid=exp-notice]').count()) === 1 && (await page.locator('.error').count()) === 0 && logs.length === 0, logs);
+  await go(synth, '#/builds/disc-bbbb0002');
+  check('exp: detail resolves disc id with notice', (await page.locator('[data-testid=exp-notice]').count()) === 1 && (await page.locator('.error').count()) === 0, null);
+  await go(url, '#/builds/experimental');
+  check('exp: absent discovered file -> fallback message', (await page.locator('[data-testid=exp-empty]').innerText()).includes('python -m solver.discover'), null);
+  await go(url, '#/demo/disc-zzz');
+  check('exp: unknown disc id with absent file -> not found, no crash', (await page.locator('.error').count()) === 1, null);
 
   // 5) 서버 계약: 토큰 없이 데이터 접근 불가(브라우저 컨텍스트)
   const status = await page.evaluate(async () => (await fetch('/api/ping')).status);

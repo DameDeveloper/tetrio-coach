@@ -148,7 +148,8 @@ def open_lab(lang: str, open_url, lab_dir: Path | None = None, builder=None, sta
         running = (_state['thread'] is not None and _state['thread'].is_alive()) or _state['started_key'] == key
     srv = server or lab_server.ensure_started(lab_dir=lab_dir)
     if agg:
-        srv.write_data('agg.json', {'schema': 'lab_agg/1', 'username': username, 'saved': time.strftime('%Y-%m-%d %H:%M:%S'), 'agg': agg})
+        srv.write_data('agg.json', {'schema': 'lab_agg/1', 'username': username, 'saved': time.strftime('%Y-%m-%d %H:%M:%S'), 'agg': agg,
+                                 'sources': [str(p) for p in sources]})  # 추천의 큐 커버리지가 큐를 다시 뽑는 데 쓴다
     started = 0
     if start_thread and sources and username and not running:
         ev = threading.Event()

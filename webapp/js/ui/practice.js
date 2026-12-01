@@ -3,7 +3,7 @@ import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
 import * as G from '../lib/gamefacade.js';
-import { loadBuilds, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
+import { loadBuildsFor, isDiscId, experimentalNotice, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
 import { loadDoc } from './compare.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
@@ -29,7 +29,7 @@ async function prepare(kind, a, b, ctx) {
       target: d && d.best ? { build_id: null, fumen: null, guide_pieces: [d.best], alternatives: (d.alternatives || []).map((x) => (x && x.placement) || x).filter((x) => x && x.piece).map((x) => [x]) } : null }; // 솔버 alternatives 는 {placement, value}
   }
   if (kind === 'build') {
-    const all = await loadBuilds(), bd = all.find((x) => x.id === a);
+    const all = await loadBuildsFor(a), bd = all.find((x) => x.id === a);
     if (!bd) throw new Error(t('lab.b.not_found', { id: a }));
     const strings = fumenOf(bd);
     if (!strings.length) throw new Error(t('lab.b.practice_no_fumen'));
@@ -49,7 +49,7 @@ async function prepare(kind, a, b, ctx) {
       const ord = G.solveOrder(start.rows, guide, G.makeRules());
       queue = (ord || guide).map((g) => g.piece);
     }
-    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered, pageInfo, buildId: bd.id, warnBox: warningsBox(bd),
+    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered, pageInfo, buildId: bd.id, warnBox: isDiscId(bd.id) ? experimentalNotice() : warningsBox(bd),
       rows: start.rows, garb: start.garb, grid: start.grid, hold: null, rules: null,
       target: { build_id: bd.id, fumen: strings[0], guide_pieces: guide, alternatives: [] } };
   }

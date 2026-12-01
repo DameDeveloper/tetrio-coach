@@ -1,7 +1,7 @@
 // 설정 화면 껍데기: 핸들링/키 바인딩/언어/색약 팔레트. 저장은 서버 settings.json (토큰 필요).
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
-import { postJSON, token } from '../api.js';
+import { getJSON, postJSON, token } from '../api.js';
 import { applyPalette } from '../render/theme.js';
 
 export const DEFAULTS = {
@@ -39,6 +39,15 @@ export async function mount(root, ctx) {
     }
     catch (e) { status.textContent = t('lab.set.save_failed', { error: e.message }); }
   };
+  const cacheInfo = h('span', { class: 'muted', role: 'status' });
+  const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+  const showCache = (c) => { cacheInfo.textContent = t('lab.set.cache_info', { entries: c.entries, size: fmtSize(c.bytes) }); };
+  const loadCache = async () => { try { showCache(await getJSON('/api/cache')); } catch (_) { cacheInfo.textContent = ''; } };
+  const clearCache = async () => {
+    try { const r = await postJSON('/api/cache/clear', {}); cacheInfo.textContent = t('lab.set.cache_cleared', { entries: r.cleared.entries }); }
+    catch (e) { cacheInfo.textContent = t('lab.set.cache_failed', { error: e.message }); }
+  };
+  if (token) loadCache();
   setChildren(root, 
     h('h2', {}, t('lab.nav.settings')),
     h('div', { class: 'settings-grid' },
@@ -53,6 +62,8 @@ export async function mount(root, ctx) {
     h('div', { class: 'settings-grid' }, Object.keys(st.keys).flatMap((a) => [h('label', {}, t('lab.key.' + a)), keyBtn(a)])),
     h('p', { class: 'row' }, h('button', { type: 'button', class: 'primary', disabled: !token, onclick: save }, t('lab.set.save')),
       h('button', { type: 'button', onclick: () => { Object.assign(st, structuredClone(DEFAULTS), { lang: st.lang }); mount(root, ctx); } }, t('lab.set.reset')), status),
+    h('h3', { style: 'margin-top:16px' }, t('lab.set.cache')),
+    h('p', { class: 'row' }, h('button', { type: 'button', id: 'cache-clear', disabled: !token, onclick: clearCache }, t('lab.set.cache_clear')), cacheInfo),
     h('p', { class: 'muted' }, t('lab.set.note')));
   return { unmount() {} };
 }

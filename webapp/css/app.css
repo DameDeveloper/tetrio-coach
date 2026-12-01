@@ -93,6 +93,7 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 .comment { min-height: 1.5em; margin: 8px 0; } .pick { columns: 2; }
 @media (max-width: 720px) { .demo { grid-template-columns: 1fr; } .kv { grid-template-columns: 90px 1fr; } .pick { columns: 1; } }
 .bcard small { display: block; }
+.bthumb { width: 60px; height: 120px; align-self: flex-start; border: 1px solid var(--border); border-radius: 4px; background: var(--board-bg); }
 
 /* 연습 */
 .practice { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; align-items: start; }
@@ -106,3 +107,12 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 /* 추천 / 홈 분석 진행 */
 .recs { display: grid; gap: 12px; margin: 12px 0; } .rec h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .rec h4 { margin: 8px 0 2px; }
 .analyses { padding-left: 18px; } progress { width: 100%; max-width: 320px; }
+
+.tabs { display: flex; gap: 6px; margin: 8px 0; } .tabs a { padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; } .tabs a[aria-current="page"] { background: var(--border); font-weight: 600; }
+.chips { flex-wrap: wrap; margin: 8px 0; } .chipbtn[aria-pressed="true"] { font-weight: 700; outline: 2px solid currentColor; }
+.exp-badge { border-style: dashed; }
+
+/* 홈: 리플레이 업로드 카드 */
+.upl { margin: 12px 0; } .upl-drop { border: 2px dashed var(--border); border-radius: 8px; padding: 12px; margin: 8px 0; } .upl-drop.over { border-color: var(--accent2); }
+.upl-drop p { margin: 0 0 6px; } .upl-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; } .upl-list li { overflow-wrap: anywhere; }
+.upl select { max-width: 100%; }

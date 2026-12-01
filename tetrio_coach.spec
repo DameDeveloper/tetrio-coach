@@ -21,6 +21,7 @@ a = Analysis(
         ('data/builds', 'data/builds'),
         ('recommender/weights.json', 'recommender'),
         ('solver/weights.json', 'solver'),
+        ('solver/discovered_builds.json', 'solver'),
     ],
     hiddenimports=[
         'training',

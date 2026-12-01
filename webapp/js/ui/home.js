@@ -1,6 +1,7 @@
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
+import { mountUpload } from './upload.js';
 
 export async function mount(root, ctx) {
   const card = (href, key) => h('a', { class: 'card', href }, h('b', {}, t('lab.nav.' + key)), h('span', { class: 'muted' }, t('lab.home.desc.' + key)));
@@ -32,14 +33,15 @@ export async function mount(root, ctx) {
     if (!stopped && (!job || job.state === 'running')) timer = setTimeout(pollJob, 1500);
   }
 
+  const upload = mountUpload(() => loadItems());
   setChildren(root,
     h('h2', {}, t('lab.home.heading')),
     h('div', { class: 'cards' }, card('#/compare', 'compare'), card('#/builds', 'builds'), card('#/recommend', 'recommend'), card('#/demo', 'demo'), card('#/practice', 'practice'), card('#/settings', 'settings')),
-    jobBox, h('h3', {}, t('lab.home.analyses')), list,
+    upload.el, jobBox, h('h3', {}, t('lab.home.analyses')), list,
     h('p', {}, h('a', { href: '#/compare/mock' }, t('lab.home.open_mock'))));
   await loadItems();
   await pollJob();
   ctx.hooks.view = { name: 'home', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},
-    getState: () => ({ analyses: items.map((i) => i.id), job: lastState || null }) };
-  return { unmount() { stopped = true; clearTimeout(timer); ctx.hooks.view = null; } };
+    getState: () => ({ analyses: items.map((i) => i.id), job: lastState || null, upload: upload.state() }) };
+  return { unmount() { stopped = true; clearTimeout(timer); upload.unmount(); ctx.hooks.view = null; } };
 }
