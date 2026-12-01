@@ -138,10 +138,15 @@ try {
   check('only https source links, rel noopener, no javascript:', hrefs.length === 1 && hrefs[0][0].startsWith('https://') && hrefs[0][1].includes('noopener'), hrefs);
   await go(synth, '#/demo/has'); st = await state();
   check('demo decodes 3 pages', st.view.pages === 3 && st.view.page === 0 && st.view.opPiece === 'L', st.view);
+  check('demo: unverified fumen shows 모양 미확인 warning', (await page.locator('[data-testid=shape-unverified]').innerText()).includes('모양 미확인'), null);
   const cells0 = st.view.opCells;
   await page.evaluate(() => window.__lab.call('setMirror', true)); st = await state();
   const mir = JSON.stringify(st.view.opCells.map(([x, y]) => [9 - x, y]).sort());
   check('mirror: L->J and x->9-x', st.view.opPiece === 'J' && mir === JSON.stringify(cells0.slice().sort()), st.view);
+  logs.length = 0; await go(synth, '#/practice/build/has');
+  check('practice: unverified fumen shows 모양 미확인 warning', (await page.locator('[data-testid=shape-unverified]').count()) === 1 && logs.length === 0, logs);
+  const vb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'builds', 'builds.json'), 'utf8')).builds.find((x) => x.fumen && x.fumen.verified === true && (x.fumen.pages || []).length), vid = vb && vb.id;
+  if (vid) { await go(url, '#/demo/' + vid); check('demo: verified fumen (' + vid + ') shows no shape warning', (await page.locator('[data-testid=shape-unverified]').count()) === 0, vid); }
   await go(synth, '#/demo/broken'); st = await state();
   check('broken fumen shows error, no crash', !!st.view.error && (await page.locator('.error').count()) === 1, st.view);
   await go(synth, '#/demo/zzz');

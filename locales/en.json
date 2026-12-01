@@ -345,6 +345,7 @@
   "lab.b.no_link": "No link",
   "lab.b.no_summary": "No summary.",
   "lab.b.coverage_none": "No figure",
+  "lab.b.shape_unverified": "Shape unverified",
   "lab.b.unverified": "unverified",
   "lab.b.cov_kind.published": "published figure",
   "lab.b.cov_kind.computed": "computed",

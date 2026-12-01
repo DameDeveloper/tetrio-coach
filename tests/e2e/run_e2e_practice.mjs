@@ -133,10 +133,10 @@ try {
   await tap('hardDrop'); // 첫 피스(L)를 스폰 열에 떨어뜨림 = 가이드(L at x=1) 이탈
   v = await view();
   check('deviation detected after wrong placement', v.deviating === true && v.onTrack === false && v.mistakes === 1, { dev: v.deviating, mistakes: v.mistakes });
-  check('deviation banner visible', (await page.locator('.banner:not([hidden])').count()) === 1, null);
+  check('deviation banner visible', (await page.locator('.banner[role=alert]:not([hidden])').count()) === 1, null);
   await tap('undo'); v = await view();
   check('undo restores: not deviating, 0 pieces, undoCount 1', v.deviating === false && v.pieces === 0 && v.undoCount === 1 && v.mistakes === 0, { dev: v.deviating, p: v.pieces, u: v.undoCount, m: v.mistakes });
-  check('banner hidden after undo', (await page.locator('.banner:not([hidden])').count()) === 0, null);
+  check('banner hidden after undo', (await page.locator('.banner[role=alert]:not([hidden])').count()) === 0, null);
 
   // ---------- (d) 설정(handling) 반영 ----------
   const post = postTo;

@@ -345,6 +345,7 @@
   "lab.b.no_link": "リンクなし",
   "lab.b.no_summary": "要約がありません。",
   "lab.b.coverage_none": "数値なし",
+  "lab.b.shape_unverified": "形状未確認",
   "lab.b.unverified": "未検証",
   "lab.b.cov_kind.published": "公開値",
   "lab.b.cov_kind.computed": "計算値",

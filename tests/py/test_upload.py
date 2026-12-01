@@ -2,6 +2,7 @@
 import hashlib
 import http.client
 import json
+import os
 import socket
 import threading
 import time
@@ -228,3 +229,68 @@ def test_cancel_upload_job(srv, monkeypatch):
     assert started.wait(30)
     assert call(srv, "POST", "/api/jobs/upload/cancel", b"{}")[0] == 200
     assert wait_job(srv)["state"] == "cancelled"
+
+
+# --- 캐시 크기 상한 / 오래된 항목 제거 -------------------------------------------------------------
+def _put(srv, i, size=1000, age=None):
+    lab_upload.cache_put(srv, "round", f"k{i:02d}", {"pad": "x" * size})
+    fp = lab_upload.cache_dir(srv) / f"round_k{i:02d}.json"
+    if age is not None:
+        t = time.time() - age
+        os.utime(fp, (t, t))
+    return fp
+
+
+def test_cache_prune_evicts_oldest_keeps_newest(srv):
+    fps = [_put(srv, i, age=1000 - i * 10) for i in range(5)]  # k00 이 가장 오래됨
+    one = fps[0].stat().st_size
+    removed = lab_upload.cache_prune(srv, max_bytes=one * 2 + 10)
+    assert removed == 3 and [fp.exists() for fp in fps] == [False, False, False, True, True]
+    assert lab_upload.cache_prune(srv, max_bytes=one * 2 + 10) == 0  # 이미 상한 이하
+
+
+def test_cache_put_enforces_cap_and_never_deletes_just_written(srv):
+    one = _put(srv, 0).stat().st_size
+    for i in range(1, 6):
+        lab_upload.cache_put(srv, "round", f"k{i:02d}", {"pad": "x" * 1000}, max_bytes=one * 2 + 10)
+    assert lab_upload.cache_stats(srv)["bytes"] <= one * 2 + 10
+    assert (lab_upload.cache_dir(srv) / "round_k05.json").exists()
+    lab_upload.cache_put(srv, "round", "big", {"pad": "x" * 5000}, max_bytes=10)  # 상한보다 큰 항목도 방금 쓴 것은 남는다
+    assert [p.name for p in lab_upload.cache_dir(srv).glob("*.json")] == ["round_big.json"]
+
+
+def test_cache_hit_refreshes_recency(srv):
+    fps = [_put(srv, i, age=1000 - i * 10) for i in range(3)]
+    key = "k00"
+    doc = {"key": key, "version": lab_upload.analysis_version(), "data": {"pad": "x"}}
+    fps[0].write_text(json.dumps(doc), encoding="utf-8")
+    t = time.time() - 5000
+    os.utime(fps[0], (t, t))
+    assert lab_upload.cache_get(srv, "round", key) == {"pad": "x"}  # 히트 -> 가장 최근으로
+    lab_upload.cache_prune(srv, max_bytes=fps[0].stat().st_size + fps[1].stat().st_size + 10)
+    assert fps[0].exists() and not fps[1].exists() and fps[2].exists()
+
+
+def test_cache_prune_tolerates_locked_files(srv, monkeypatch):
+    fps = [_put(srv, i, age=1000 - i * 10) for i in range(4)]
+    real = type(fps[0]).unlink
+
+    def locked(self, *a, **k):
+        if self.name == "round_k00.json":
+            raise PermissionError("locked")
+        return real(self, *a, **k)
+    monkeypatch.setattr(type(fps[0]), "unlink", locked)
+    one = fps[1].stat().st_size
+    assert lab_upload.cache_prune(srv, max_bytes=one * 2 + 10) == 2  # k00 은 건너뛰고 k01,k02 제거, k03 유지
+    assert [fp.exists() for fp in fps] == [True, False, False, True]
+
+
+def test_cache_prune_on_first_use_with_env_cap(srv, monkeypatch):
+    for i in range(4):
+        _put(srv, i, age=1000 - i * 10)
+    monkeypatch.setenv("LAB_CACHE_MAX_MB", "0.0025")  # ~2.6 KB
+    lab_upload._pruned_dirs.clear()
+    assert lab_upload.cache_get(srv, "round", "none") is None
+    names = sorted(p.name for p in lab_upload.cache_dir(srv).glob("*.json"))
+    assert names == ["round_k02.json", "round_k03.json"]
+    assert lab_upload.cache_max_bytes() == int(0.0025 * 1024 * 1024)

@@ -3,7 +3,7 @@ import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
 import * as G from '../lib/gamefacade.js';
-import { loadBuildsFor, isDiscId, experimentalNotice, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
+import { loadBuildsFor, isDiscId, experimentalNotice, shapeWarning, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
 import { loadDoc } from './compare.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
@@ -49,7 +49,7 @@ async function prepare(kind, a, b, ctx) {
       const ord = G.solveOrder(start.rows, guide, G.makeRules());
       queue = (ord || guide).map((g) => g.piece);
     }
-    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered, pageInfo, buildId: bd.id, warnBox: isDiscId(bd.id) ? experimentalNotice() : warningsBox(bd),
+    return { mode: 'build', title: t('lab.pr.mode.build', { name: nameOf(bd) }), queue: queue.concat(G.generateQueue(7, 7)), seed: 7, unordered, pageInfo, buildId: bd.id, shapeBox: shapeWarning(bd), warnBox: isDiscId(bd.id) ? experimentalNotice() : warningsBox(bd),
       rows: start.rows, garb: start.garb, grid: start.grid, hold: null, rules: null,
       target: { build_id: bd.id, fumen: strings[0], guide_pieces: guide, alternatives: [] } };
   }
@@ -91,7 +91,7 @@ export async function mount(root, ctx, params) {
   const ghostChk = h('input', { type: 'checkbox', checked: st.showGhost, onchange: (e) => { st.showGhost = e.target.checked; } });
   const btn = (txt, fn) => h('button', { type: 'button', onclick: fn }, txt);
   const keyList = KEY_ACTIONS.map((k) => `${t('lab.key.' + k)}: ${st.keys[k] || '—'}`).join(' · ');
-  setChildren(root, h('p', {}, h('a', { href: '#/practice' }, '← ' + t('lab.pr.back'))), h('h2', {}, cfg.title), cfg.warnBox, banner,
+  setChildren(root, h('p', {}, h('a', { href: '#/practice' }, '← ' + t('lab.pr.back'))), h('h2', {}, cfg.title), cfg.shapeBox, cfg.warnBox, banner,
     h('div', { class: 'practice' },
       h('div', { class: 'side' }, h('div', { class: 'board-wrap' },
         h('div', { class: 'col' }, h('small', {}, t('lab.cmp.hold')), holdCv), cv, h('div', { class: 'col' }, h('small', {}, t('lab.cmp.next')), nextCv)), stats),
