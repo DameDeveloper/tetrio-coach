@@ -48,7 +48,6 @@ jobs:
   e2e:
     name: playwright (headless)
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('tests/e2e/run_e2e.mjs') != '' }}   # P2부터 활성
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

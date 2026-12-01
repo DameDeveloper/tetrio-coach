@@ -72,7 +72,7 @@ def test_seed_queue_matches_replay():
 
 
 def test_ige_handler_crossing_attacks():
-    """passthrough zero: incoming garbage is cancelled by our unacknowledged outgoing attacks (G2, jy8897 R1)."""
+    """passthrough zero: incoming garbage is cancelled by our unacknowledged outgoing attacks (G2, p06 R1)."""
     from core._replay_frame import IGEHandler
 
     h = IGEHandler()

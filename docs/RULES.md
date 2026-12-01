@@ -30,16 +30,16 @@ Grade V-replay means "matched on these 10 files only". Checks per round: piecesp
 
 | File (top = X+, mid = A/B/S) | rounds exact | stats matched | final board / hold / next |
 |---|---|---|---|
-| top_blaarg | 26/26 | 234/234 | 26 / 26 / 26 |
-| top_flyingdiarrhea | 18/18 | 162/162 | 18 / 18 / 18 |
-| top_torawo_is_asleep | 26/26 | 234/234 | 26 / 26 / 26 |
-| top_turtle | 18/18 | 162/162 | 18 / 18 / 18 |
-| top_vexsery | 18/18 | 162/162 | 18 / 18 / 18 |
-| mid_jy8897 | 8/8 | 72/72 | 8 / 8 / 8 |
-| mid_maxelcerdito | 6/6 | 54/54 | 6 / 6 / 6 |
-| mid_mywifehot | 6/6 | 54/54 | 6 / 6 / 6 |
-| mid_necci | 6/10 | 68/90 | 6 / 7 / 7 |
-| mid_yozakura187 | 4/4 | 36/36 | 4 / 4 / 4 |
+| top_p01 | 26/26 | 234/234 | 26 / 26 / 26 |
+| top_p02 | 18/18 | 162/162 | 18 / 18 / 18 |
+| top_p03 | 26/26 | 234/234 | 26 / 26 / 26 |
+| top_p04 | 18/18 | 162/162 | 18 / 18 / 18 |
+| top_p05 | 18/18 | 162/162 | 18 / 18 / 18 |
+| mid_p06 | 8/8 | 72/72 | 8 / 8 / 8 |
+| mid_p07 | 6/6 | 54/54 | 6 / 6 / 6 |
+| mid_p08 | 6/6 | 54/54 | 6 / 6 / 6 |
+| mid_p09 | 6/10 | 68/90 | 6 / 7 / 7 |
+| mid_p10 | 4/4 | 36/36 | 4 / 4 / 4 |
 | **total** | **136/140** | **1238/1260** | 136 / 137 / 137 |
 
 Seed -> queue: `full.bag` == `generate_queue(seed)[:7]` in 140/140 rounds (`queue_check == "match"`).
@@ -54,7 +54,7 @@ What the replays showed (all implemented in `core/`; no rule value had to change
 Handling values observed (all reproduced): ARR 0-2, DAS 4-10, DCD 0-2.2, SDF 6/24/41, cancel on/off, safelock on/off, may20g on/off, irs/ihs `tap` or `off`.
 
 Not proven / known differences (UNVERIFIED):
-- 4 rounds drift slightly (mid_necci R3 and R5, both players; 13.3k-13.5k frames, i.e. past the 10800-frame garbage-multiplier margin; a few lines / attack off). triangle's own `Engine` reproduces the same wrong numbers, so this is a game behaviour neither engine implements (triangle's source notes an "active garbage" system as a TODO). Scaling gravity growth by 0.25-4 did not fix it. Rounds up to 10454 frames match.
+- 4 rounds drift slightly (mid_p09 R3 and R5, both players; 13.3k-13.5k frames, i.e. past the 10800-frame garbage-multiplier margin; a few lines / attack off). triangle's own `Engine` reproduces the same wrong numbers, so this is a game behaviour neither engine implements (triangle's source notes an "active garbage" system as a TODO). Scaling gravity growth by 0.25-4 did not fix it. Rounds up to 10454 frames match.
 - Only the frame-0 and final `full`/`end` snapshots exist, so mid-game piece poses (`falling.x/y`), the kick actually used, and ARE are not directly observable. `irs`/`ihs` `hold` and `are > 0` are not exercised (league ARE is 0). Non-league modes (zen, quick play, custom rooms), other kicksets, other spin modes than all-mini+, `combotable`/`b2bchaining`, rounding `rng`, 14-bag are not covered by these files.
 - The mid-game queue beyond 7 pieces is only checked through the exact stats, not by an independent queue dump.
 
