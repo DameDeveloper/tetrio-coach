@@ -1,0 +1,56 @@
+{
+  "version": "w0-draft-2026-11-30",
+  "note": "초기값은 설계자의 추정(미검증). P2에서 합성 시드 좌표탐색으로 보정. Cold Clear 가중치는 복사하지 않음.",
+  "t_avail_factor": 0.4,
+  "state": {
+    "holes": -18.0,
+    "hole_cover": -3.0,
+    "overhang": -5.0,
+    "height_excess": -1.0,
+    "jeopardy": -25.0,
+    "bumpiness": -1.2,
+    "bumpiness_sq": -0.15,
+    "row_transitions": -0.8,
+    "edge_well": 3.0,
+    "mid_well": -2.0,
+    "tsd_ready": 14.0,
+    "tst_ready": 22.0,
+    "hold_t": 3.0,
+    "hold_i": 2.0,
+    "b2b_level": 6.0
+  },
+  "reward": {
+    "attack": 10.0,
+    "b2b_keep": 6.0,
+    "b2b_break": -4.0,
+    "plain_single": -4.0,
+    "plain_double": -2.0,
+    "pc": 60.0
+  },
+  "tags": {
+    "min_share": 0.2,
+    "map": {
+      "holes": "hole_created",
+      "hole_cover": "hole_created",
+      "overhang": "bumpy",
+      "height_excess": "overstack",
+      "jeopardy": "overstack",
+      "bumpiness": "bumpy",
+      "bumpiness_sq": "bumpy",
+      "row_transitions": "bumpy",
+      "edge_well": "well_ruined",
+      "mid_well": "well_ruined",
+      "tsd_ready": "missed_tsd",
+      "tst_ready": "missed_tst",
+      "hold_t": "bad_hold",
+      "hold_i": "bad_hold",
+      "b2b_level": "b2b_break",
+      "attack": "low_attack",
+      "b2b_keep": "b2b_break",
+      "b2b_break": "b2b_break",
+      "plain_single": "combo_break",
+      "plain_double": "combo_break",
+      "pc": "pc_missed"
+    }
+  }
+}

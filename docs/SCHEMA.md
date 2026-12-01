@@ -11,7 +11,7 @@
 ## placement
 ```jsonc
 { "piece":"T", "x":4, "y":1, "r":2, "cells":[[x,y],[x,y],[x,y],[x,y]],
-  "hold":false,              // 이 피스를 홀드에서 꺼내 썼는가 / 홀드 교환 후 배치했는가
+  "hold":false,              // 이 피스를 홀드 교환(또는 홀드 저장 후 새 피스)으로 얻었는가
   "spin":"none|mini|full", "lines":2, "attack":4, "b2b":1, "combo":0, "pc":false,
   // 선택 필드
   "t": 1234,                 // 라운드 시작 후 ms (내 플레이 재생 타이밍, 리플레이 전용)
@@ -68,3 +68,6 @@ solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHE
 - `memorization_basis`(예: "editorial") 허용. 기존 15개 legacy 항목은 `legacy` 블록(원문 보존)과 `legacy_ref`를 가진다.
 - `coverage.kind="none"`이면 `value`는 반드시 null. `value`가 있으면 `kind`는 published|computed이고 `source`와 `basis`가 필수.
 - `training/build_patterns.BUILD_DATABASE`/`get_all_builds()`는 기존 15개만 반환(출력 불변). 신규 포함 전체는 `load_builds_v1()`.
+
+## b2b / combo 규약 (확정)
+placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0`은 B2B 체인 시작(보너스 없음), `>=1`부터 보너스. `combo==0`은 콤보 첫 클리어. core 함수는 락 *이전* 값을 받아 이후 값을 돌려준다(`docs/RULES.md`).
