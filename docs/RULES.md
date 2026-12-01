@@ -42,6 +42,23 @@ Grade V-replay means "matched on these 10 files only". Checks per round: piecesp
 | mid_p10 | 4/4 | 36/36 | 4 / 4 / 4 |
 | **total** | **136/140** | **1238/1260** | 136 / 137 / 137 |
 
+### G2 follow-up: ln_01..ln_10 (10 more league files, 162 player-rounds; re-run after the `_lock()` rotation fix)
+Same checks as above. Result: **156/162 rounds exact, 1429/1458 stats, final board 158 / hold 159 / next 158.** The `_lock()` fix (0a01606) changed nothing: identical numbers before and after, and the 140-round table above is unchanged (136/140). Failing rounds: ln_02 R6 (2 players) and ln_04 R8 (2 players), both 460-520-piece marathons where piece counts and lines diverge (same class as the long-round drift above, UNVERIFIED), and ln_10 R1 (2 players, `garbage_sent`/`attack` off by 2-4 only). The file owner's own rounds are 78/81 exact.
+
+| File | rounds exact | stats matched | final board / hold / next |
+|---|---|---|---|
+| ln_01 | 18/18 | 162/162 | 18 / 18 / 18 |
+| ln_02 | 16/18 | 149/162 | 16 / 16 / 16 |
+| ln_03 | 18/18 | 162/162 | 18 / 18 / 18 |
+| ln_04 | 16/18 | 150/162 | 16 / 17 / 16 |
+| ln_05 | 16/16 | 144/144 | 16 / 16 / 16 |
+| ln_06 | 14/14 | 126/126 | 14 / 14 / 14 |
+| ln_07 | 18/18 | 162/162 | 18 / 18 / 18 |
+| ln_08 | 18/18 | 162/162 | 18 / 18 / 18 |
+| ln_09 | 10/10 | 90/90 | 10 / 10 / 10 |
+| ln_10 | 12/14 | 122/126 | 14 / 14 / 14 |
+| **total** | **156/162** | **1429/1458** | 158 / 159 / 158 |
+
 Seed -> queue: `full.bag` == `generate_queue(seed)[:7]` in 140/140 rounds (`queue_check == "match"`).
 
 What the replays showed (all implemented in `core/`; no rule value had to change):
