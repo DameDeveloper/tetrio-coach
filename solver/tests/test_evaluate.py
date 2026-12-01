@@ -111,3 +111,18 @@ def test_explain_gap_tags():
     good = board("XXX.......", "XXX.......", "XXX.......")
     cb, cm = ev.evaluate(good)["contrib"], ev.evaluate(bad)["contrib"]
     assert "hole_created" in ev.explain_gap(cb, cm)
+
+
+def test_cached_value_bit_identical_to_value():
+    import random
+    w = ev.load_weights()
+    assert ev.fast_ok(w)
+    rnd, cache = random.Random(7), {}
+    for _ in range(2000):
+        rows = [sum(1 << x for x in range(10) if rnd.random() < 0.6) for _ in range(rnd.randint(0, 14))]
+        while rows and rows[-1] == 0:
+            rows.pop()
+        hold, q, b2b = rnd.choice([None, "T", "I", "O"]), "".join(rnd.choice("TIOSZLJ") for _ in range(6)), rnd.randint(-1, 6)
+        f = ev.features(rows, hold, q, b2b, True)
+        t_av = hold == "T" or "T" in q[:5]
+        assert ev.cached_value(cache, w, tuple(rows), hold, t_av, b2b) == ev.value(f, w)

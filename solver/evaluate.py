@@ -83,16 +83,23 @@ def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
         while rows and rows[-1] == 0:
             rows.pop()
     n = len(rows)
-    h = heights(rows)
-    maxh = max(h) if n else 0
-
-    # 구멍/오버행: 위에서 아래로 내려오며 '덮인 빈칸'을 센다
+    # 한 번의 위->아래 순회로 열 높이와 구멍/오버행을 함께 구한다(heights()와 같은 결과).
+    h = [0] * W
     covered = 0
     sealed_n = over_n = 0
     over_cells = []
     sealed_top = {}  # 열 -> 가장 위쪽 밀폐 구멍의 y
+    rt = 0  # 행 전이 (벽은 채움). 가득 찬 줄은 제외
     for y in range(n - 1, -1, -1):
         r = rows[y]
+        if r != FULL:
+            w = 1 | (r << 1) | (1 << (W + 1))
+            rt += ((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).bit_count()
+        new = r & ~covered
+        while new:
+            b = new & -new
+            h[b.bit_length() - 1] = y + 1
+            new ^= b
         ec = ~r & covered & FULL
         if ec:
             left = ((r << 1) | 1) & FULL
@@ -114,6 +121,7 @@ def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
                     over_cells.append((b.bit_length() - 1, y))
                     m ^= b
         covered |= r
+    maxh = max(h) if n else 0
     cover_n = 0
     for c, yh in sealed_top.items():  # 구멍 위에 쌓인 칸 수(열당 상한 6)
         cover_n += min(6, sum((rows[yy] >> c) & 1 for yy in range(yh + 1, n)))
@@ -134,7 +142,10 @@ def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
         elif c == W - 1:
             dd = h[W - 2] - h[W - 1]
         else:
-            dd = min(h[c - 1], h[c + 1]) - h[c]
+            dd = h[c - 1]
+            if h[c + 1] < dd:
+                dd = h[c + 1]
+            dd -= h[c]
         if dd > well_depth:
             well_col, well_depth = c, dd
     hh = h
@@ -147,14 +158,6 @@ def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
         d = hh[i + 1] - hh[i]
         bump += d if d >= 0 else -d
         bump_sq += d * d
-
-    # 행 전이 (벽은 채움). 가득 찬 줄은 제외
-    rt = 0
-    for r in rows:
-        if r == FULL:
-            continue
-        w = 1 | (r << 1) | (1 << (W + 1))
-        rt += ((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).bit_count()
 
     t_av = hold == "T" or "T" in tuple(queue)[:5]
     return {
@@ -201,6 +204,44 @@ def value(f: dict, w: dict = None) -> float:
     total = 0.0
     for k, wk in st.items():
         total += f.get(k, 0) * wk * (fac if k in _T_TERMS else 1.0)
+    return total
+
+
+_ROW_KEYS = ("holes", "hole_cover", "overhang", "height_excess", "jeopardy", "bumpiness", "bumpiness_sq",
+             "row_transitions", "edge_well", "mid_well")
+_STATE_ORDER = _ROW_KEYS + ("tsd_ready", "tst_ready", "hold_t", "hold_i", "b2b_level")
+_ROW_CACHE_MAX = 200000
+
+
+def fast_ok(w: dict) -> bool:
+    """cached_value()가 value()와 비트 단위로 같은 합산 순서를 보장하는 가중치 구성인가."""
+    return tuple(w["state"]) == _STATE_ORDER
+
+
+def cached_value(cache: dict, w: dict, rows, hold, t_av: bool, b2b: int) -> float:
+    """value(features(rows, hold, queue, b2b, True), w)와 같은 값. 보드(rows)만으로 정해지는 항은 cache에 저장한다.
+
+    rows는 clean(10비트 마스크, 끝 빈 행 없음) 튜플. fast_ok(w)가 참일 때만 사용(합산 순서를 value()와 동일하게 유지).
+    """
+    p = cache.get(rows)
+    if p is None:
+        f = features(rows, None, (), 0, True)
+        st = w["state"]
+        base = 0.0
+        for k in _ROW_KEYS:
+            base += f[k] * st[k]
+        p = (base, f["tsd_ready"], f["tst_ready"])
+        if len(cache) > _ROW_CACHE_MAX:
+            cache.clear()
+        cache[rows] = p
+    st = w["state"]
+    fac = 1.0 if t_av else w["t_avail_factor"]
+    total = p[0]
+    total += p[1] * st["tsd_ready"] * fac
+    total += p[2] * st["tst_ready"] * fac
+    total += (1 if hold == "T" else 0) * st["hold_t"]
+    total += (1 if hold == "I" else 0) * st["hold_i"]
+    total += (b2b if 0 < b2b < 3 else (3 if b2b >= 3 else 0)) * st["b2b_level"]
     return total
 
 

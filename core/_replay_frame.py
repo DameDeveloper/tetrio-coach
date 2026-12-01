@@ -545,11 +545,11 @@ class FrameSim:
             for ev in res.attack_events:  # attack cancels incoming garbage first, remainder is sent
                 if int(ev) == 0:
                     continue
-                r = self.gq.cancel(int(ev), self.pieces)
-                sent += r
-                if r > 0 and self.ige_network:
+                rem = self.gq.cancel(int(ev), self.pieces)
+                sent += rem
+                if rem > 0 and self.ige_network:
                     for t in self.targets:
-                        self.ige.send(t, r)
+                        self.ige.send(t, rem)
         else:
             self._tank(hard)
         self.pieces += 1

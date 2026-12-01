@@ -78,12 +78,62 @@ def agg_key(shas: list[str], player: str) -> str:
     return _key('agg', ','.join(sorted(shas)), norm(player))
 
 
+CACHE_MAX_BYTES = 200 * 1024 * 1024   # 캐시 크기 상한. 환경변수 LAB_CACHE_MAX_MB(MB) 로 덮어쓴다
+_pruned_dirs: set[str] = set()         # 이 프로세스에서 시작 시 정리를 이미 한 캐시 디렉터리
+
+
+def cache_max_bytes() -> int:
+    try:
+        return max(0, int(float(os.environ['LAB_CACHE_MAX_MB']) * 1024 * 1024))
+    except (KeyError, ValueError):
+        return CACHE_MAX_BYTES
+
+
+def cache_prune(srv, max_bytes: int | None = None, keep: Path | None = None) -> int:
+    """상한을 넘으면 마지막 접근(mtime; 히트 시 갱신)이 가장 오래된 항목부터 지운다. keep 은 지우지 않는다. 지운 개수를 돌려준다.
+    잠긴 파일(Windows) 등 OSError 는 건너뛴다."""
+    limit = cache_max_bytes() if max_bytes is None else max_bytes
+    items, total = [], 0
+    for fp in cache_dir(srv).glob('*.json'):
+        try:
+            st = fp.stat()
+        except OSError:
+            continue
+        total += st.st_size
+        items.append((st.st_mtime, fp.name, st.st_size, fp))
+    removed = 0
+    for _, name, size, fp in sorted(items):
+        if total <= limit:
+            break
+        if keep is not None and name == keep.name:
+            continue
+        try:
+            fp.unlink()
+        except OSError:
+            continue
+        total -= size
+        removed += 1
+    return removed
+
+
+def _prune_once(srv) -> None:
+    k = str(cache_dir(srv))
+    if k not in _pruned_dirs:
+        _pruned_dirs.add(k)
+        cache_prune(srv)
+
+
 def cache_get(srv, kind: str, key: str):
-    """캐시 항목(dict) 또는 None. 없거나 깨졌거나 버전/키가 다르면 None (깨진 파일은 지운다)."""
+    """캐시 항목(dict) 또는 None. 없거나 깨졌거나 버전/키가 다르면 None (깨진 파일은 지운다). 히트하면 mtime 을 갱신(LRU)."""
+    _prune_once(srv)
     fp = cache_dir(srv) / f'{kind}_{key}.json'
     try:
         doc = json.loads(fp.read_text(encoding='utf-8'))
         if isinstance(doc, dict) and doc.get('key') == key and doc.get('version') == analysis_version() and isinstance(doc.get('data'), dict):
+            try:
+                os.utime(fp)
+            except OSError:
+                pass
             return doc['data']
     except FileNotFoundError:
         return None
@@ -96,9 +146,10 @@ def cache_get(srv, kind: str, key: str):
     return None
 
 
-def cache_put(srv, kind: str, key: str, data: dict) -> None:
+def cache_put(srv, kind: str, key: str, data: dict, max_bytes: int | None = None) -> None:
     d = cache_dir(srv)
     d.mkdir(parents=True, exist_ok=True)
+    _prune_once(srv)
     fp = d / f'{kind}_{key}.json'
     tmp = fp.with_name(fp.name + f'.{os.getpid()}.{threading.get_ident()}.tmp')
     try:
@@ -109,6 +160,8 @@ def cache_put(srv, kind: str, key: str, data: dict) -> None:
             tmp.unlink()
         except OSError:
             pass
+        return
+    cache_prune(srv, max_bytes, keep=fp)
 
 
 def cache_stats(srv) -> dict:

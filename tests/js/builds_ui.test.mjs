@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const imp = (p) => import(pathToFileURL(path.join(ROOT, 'webapp', 'js', p)).href);
-const { isComplete } = await imp('lib/complete.js');
+const { isComplete, isShapeUnverified } = await imp('lib/complete.js');
 const { thumbGrid } = await imp('render/thumb.js');
 const { encodeFumen } = await imp('lib/gamefacade.js');
 
@@ -19,6 +19,13 @@ test('isComplete: needs fumen + difficulty + output', () => {
   assert.equal(isComplete({ ...ok, fumen: null }), false);
   assert.equal(isComplete({ ...ok, difficulty: null }), false);
   for (const o of [null, undefined, {}, { attack_lines: null, sequence: [], pc: false, pc_chance: { value: null } }]) assert.equal(isComplete({ ...ok, output: o }), false, JSON.stringify(o));
+});
+
+test('isShapeUnverified: only fumen.verified === false (read at runtime)', () => {
+  assert.equal(isShapeUnverified({ fumen: { pages: ['x'], verified: false } }), true);
+  for (const b of [{ fumen: { pages: ['x'], verified: true } }, { fumen: { pages: ['x'] } }, { fumen: null }, {}, null, undefined]) assert.equal(isShapeUnverified(b), false, JSON.stringify(b));
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'builds', 'builds.json'), 'utf8'));
+  for (const b of d.builds) assert.equal(isShapeUnverified(b), !!b.fumen && b.fumen.verified === false, b.id);
 });
 
 test('thumbGrid: picks the fullest page; bad fumen -> null', () => {

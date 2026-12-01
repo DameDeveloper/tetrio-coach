@@ -3,7 +3,8 @@ import { getJSON } from '../api.js';
 import { h } from './dom.js';
 import { t } from '../i18n.js';
 import { isDiscId, nameDiscovered } from './discovered.js';
-export { isComplete } from './complete.js';
+import { isShapeUnverified } from './complete.js';
+export { isComplete, isShapeUnverified } from './complete.js';
 export { isDiscId };
 
 let cache = null;
@@ -20,6 +21,7 @@ export function loadDiscovered() {
 // 화면이 다루는 id 에 맞는 목록: disc-* 는 발굴 파일, 나머지는 builds.json (추천/일반 목록과 절대 섞지 않는다)
 export const loadBuildsFor = async (id) => (isDiscId(id) ? (await loadDiscovered()) || [] : loadBuilds());
 export const experimentalNotice = () => h('div', { class: 'banner warn', role: 'note', 'data-testid': 'exp-notice' }, t('lab.exp.notice'));
+export const shapeWarning = (b) => (isShapeUnverified(b) ? h('div', { class: 'banner warn', role: 'note', 'data-testid': 'shape-unverified' }, '⚠ ' + t('lab.b.shape_unverified')) : null);
 export const nameOf = (b) => b.name_ko || (b.names && b.names[0]) || b.id;
 // fumen.pages: fumen 문자열 배열 (각각 독립 fumen 으로 디코드되어 이어 붙는다)
 export const fumenOf = (b) => ((b.fumen && Array.isArray(b.fumen.pages)) ? b.fumen.pages.filter((s) => typeof s === 'string' && s) : []);

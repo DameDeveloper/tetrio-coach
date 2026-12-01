@@ -50,8 +50,9 @@ def _validate_build(b: dict, ids: set, err) -> None:
         miss = [k for k in LEGACY_KEYS if k not in legacy]
         if miss or not b['legacy_ref']:
             e(f'legacy 블록 불완전: {miss}')
-        if b['status'] != 'unverified':
-            e('legacy 항목은 status=unverified여야 한다')
+        if b['status'] == 'verified' and not (b['fumen'].get('verified') and any(
+                x.get('kind') != 'legacy' and 'fumen' in x.get('claims', []) for x in b['sources'] if isinstance(x, dict))):
+            e('legacy 항목의 verified는 fumen.verified=true와 claims:["fumen"] 출처 교차확인이 필요(없으면 partial 이하)')
 
     # memorization
     m = b.get('memorization')

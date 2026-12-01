@@ -133,9 +133,17 @@
      "kind": "doc",
      "claims": [],
      "note": "2026-12-01 재검증: fumen 미확인: four.lol TKI 페이지의 기본 모양은 이미지(openers-tki.png)이고 HTML의 fumen 3개는 모두 후속 셋업이라 builds.json fumen과 일치하는 것이 없음. 본문 서술(I 필요, 첫 TSD 5~6피스, 공격량 수치 없음)은 2026-12-01 확인. coverage.computed는 이 미확인 fumen 기준 하한."
+    },
+    {
+     "url": "https://four.lol/",
+     "title": "coverage.computed 주의 메모",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01: 이 computed는 builds.json의 현재 fumen(모양 미확인, fumen.verified=false) 기준이며 four.lol 첫 bag 완성 모양과 일치한다는 근거가 없다. 공개 수치와의 차이는 docs/FUMEN_CANDIDATES.md 참조. 모양 확인 전에는 참고용."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "TKI",
    "legacy": {
     "full_name": "TKI Opener (TKI-3)",
@@ -351,9 +359,19 @@
       "sequence"
      ],
      "note": "2026-12-01 재검증: 페이지 원문 HTML의 fumen 링크 4개를 core.fumen.decode로 디코드, 첫 페이지 보드가 builds.json fumen과 완전 일치. 본문의 TSD→TST, B2B 유지 시 12줄 서술 확인. status는 legacy 항목 규칙(validate.py) 때문에 unverified 유지(자격은 verified 수준)."
+    },
+    {
+     "url": "https://four.lol/methods/dt-cannon",
+     "title": "DT Cannon (four.lol, 원출처 교차확인)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen"
+     ],
+     "note": "2026-12-01 원출처 교차확인: 출처 페이지 fumen과 builds.json fumen이 완전 일치(디코드/왕복 성공). status=verified는 출처 일치 수준이며 커버리지 재계산과 무관."
     }
    ],
-   "status": "unverified",
+   "status": "verified",
    "legacy_ref": "DT Cannon",
    "legacy": {
     "full_name": "DT Cannon (Double-Triple Cannon)",
@@ -527,9 +545,17 @@
      "kind": "doc",
      "claims": [],
      "note": "2026-12-01 재검증: fumen 미확인: 2026-12-01 four.lol 페이지 원문 fumen 2개와 builds.json fumen이 불일치. 92.46%/84.64%/61.19%는 본문에서 확인. coverage.computed는 미확인 fumen 기준 하한이며 published와 비교 불가."
+    },
+    {
+     "url": "https://four.lol/",
+     "title": "coverage.computed 주의 메모",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01: 이 computed는 builds.json의 현재 fumen(모양 미확인, fumen.verified=false) 기준이며 four.lol 첫 bag 완성 모양과 일치한다는 근거가 없다. 공개 수치와의 차이는 docs/FUMEN_CANDIDATES.md 참조. 모양 확인 전에는 참고용."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "PCO",
    "legacy": {
     "full_name": "Perfect Clear Opener",
@@ -576,7 +602,7 @@
     "pages": [
      "v115@5gAtCewhDeBtCewhAei0AtywAewhilg0RpwwR4whgl?CeRpR4KeAgHDhAtCeQ4DeBtCeQ4AeilAtSpAeQ4g0Cexwxh?KeAAApgh0EewhBeg0DeR4whRpg0wwBtR4AewhRpAexwBtBe?whhlAewwGeglIeglJeAAPAAHhhlEeQ4BeglDexhQ4xwIeg0?JeAAA9gi0ilR4RpBeg0glwwR4AeRpAeBtxwGeBtwwOeAAA"
     ],
-    "verified": false,
+    "verified": true,
     "source": "https://four.lol/openers/hachispin",
     "note": "four.lol Hachispin 페이지 첫 fumen",
     "page_count": 5
@@ -711,9 +737,27 @@
      "kind": "doc",
      "claims": [],
      "note": "2026-12-01 재검증: fumen 미확인: 2026-12-01 four.lol 페이지 fumen(45페이지)에서 builds.json fumen과 같은 보드를 찾지 못함. 69.33%(3494/5040)는 본문에서 확인. coverage.computed는 미확인 fumen 기준 하한."
+    },
+    {
+     "url": "https://four.lol/",
+     "title": "coverage.computed 주의 메모",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01: 이 computed는 builds.json의 현재 fumen(모양 미확인, fumen.verified=false) 기준이며 four.lol 첫 bag 완성 모양과 일치한다는 근거가 없다. 공개 수치와의 차이는 docs/FUMEN_CANDIDATES.md 참조. 모양 확인 전에는 참고용."
+    },
+    {
+     "url": "https://four.lol/openers/hachispin",
+     "title": "Hachispin (four.lol, 첫 fumen 7피스 재구성)",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [
+      "fumen"
+     ],
+     "note": "2026-12-01 재조사: four.lol 페이지의 첫 fumen(45페이지, v115@vhQCKYYAlvs2AWDEfET...)에서 처음 7개 op(L J S O Z I T)를 줄 지움 없이 누적하면 28칸 모양이 builds.json fumen page 0(5행)과 칸·색이 모두 일치한다(core.fumen.decode로 확인, 줄 지움 구간은 지워진 행을 추적해 재구성). 앞선 '같은 보드 없음' 결론은 줄 지움(TSS)을 반영하지 않은 비교라 정정한다. 공개 69.33%와 계산값 80.56%의 차이는 정의(PC 포함 여부)가 달라서일 수 있어 단정하지 않는다."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "Hachispin",
    "legacy": {
     "full_name": "Hachispin (にはち砲)",
@@ -1031,9 +1075,17 @@
      "kind": "doc",
      "claims": [],
      "note": "2026-12-01 재검증: fumen 부분 확인: 2026-12-01 four.lol 페이지 첫 페이지(회색 완성 모양)가 builds.json fumen과 좌우반전 점유 형태만 일치, 피스 색 배치는 원문 대조 불가. 33.33%(280/840) PC는 본문에서 확인. coverage.computed는 하한."
+    },
+    {
+     "url": "https://four.lol/",
+     "title": "coverage.computed 주의 메모",
+     "accessed": "2026-12-01",
+     "kind": "doc",
+     "claims": [],
+     "note": "2026-12-01: 이 computed는 builds.json의 현재 fumen(모양 미확인, fumen.verified=false) 기준이며 four.lol 첫 bag 완성 모양과 일치한다는 근거가 없다. 공개 수치와의 차이는 docs/FUMEN_CANDIDATES.md 참조. 모양 확인 전에는 참고용."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "MKO",
    "legacy": {
     "full_name": "MKO Stacking",
@@ -1331,7 +1383,7 @@
      "note": "2026-12-01 재검증: fumen 미확인: four.lol STSD 페이지 원문에서 fumen을 찾지 못했고 builds.json fumen은 '완성 모양이 아닌 후보'로 기록됨. 본문 서술(TSD 2회)만 2026-12-01 확인. 그래서 coverage.computed는 기록하지 않음."
     }
    ],
-   "status": "unverified",
+   "status": "partial",
    "legacy_ref": "STSD",
    "legacy": {
     "full_name": "Super T-Spin Double",

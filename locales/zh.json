@@ -345,6 +345,7 @@
   "lab.b.no_link": "无链接",
   "lab.b.no_summary": "没有摘要。",
   "lab.b.coverage_none": "无数值",
+  "lab.b.shape_unverified": "形状未确认",
   "lab.b.unverified": "未验证",
   "lab.b.cov_kind.published": "公开数值",
   "lab.b.cov_kind.computed": "计算值",

@@ -40,10 +40,16 @@ class Context:
     profile: dict
     cancel: object = None  # threading.Event 호환(.is_set())
     cache: dict = field(default_factory=dict)
+    rcache: dict = field(default_factory=dict)
+    ecache: dict = field(default_factory=dict)  # 보드 -> 보드 전용 평가항(결과에 영향 없음, 속도용)
     hits: int = 0
     misses: int = 0
     nodes: int = 0
     truncated: bool = False
+    fast_eval: bool = field(init=False)
+
+    def __post_init__(self):
+        self.fast_eval = ev.fast_ok(self.weights)
 
     def moves(self, rows, piece, tier2):
         key = (rows, piece, tier2)
@@ -67,11 +73,17 @@ def _apply(ctx, rows, piece, m, b2b, combo):
     x, y, r, spin, nr, lines = m[0], m[1], m[2], m[3], m[4], m[5]
     pc = lines > 0 and not nr
     le = evaluate_lock(lines, spin, piece, b2b, combo, pc, 0, ctx.rules)
-    rf = ev.reward_features(lines, spin, le.attack, b2b, le.b2b, pc)
-    return nr, ev.reward(rf, ctx.weights), le.b2b, le.combo, (lines, le.attack, pc, rf)
+    k = (lines, spin, le.attack, b2b, le.b2b, pc)  # 보상은 이 값들로만 정해진다(캐시)
+    rr = ctx.rcache.get(k)
+    if rr is None:
+        rf = ev.reward_features(lines, spin, le.attack, b2b, le.b2b, pc)
+        rr = ctx.rcache[k] = (rf, ev.reward(rf, ctx.weights))
+    return nr, rr[1], le.b2b, le.combo, (lines, le.attack, pc, rr[0])
 
 
 def _state_value(ctx, rows, hold, queue, q, limit, b2b):
+    if ctx.fast_eval:
+        return ev.cached_value(ctx.ecache, ctx.weights, rows, hold, hold == "T" or "T" in queue[q:min(q + 5, limit + 1)], b2b)
     f = ev.features(rows, hold, queue[q:limit + 1], b2b, True)
     return ev.value(f, ctx.weights)
 
