@@ -154,12 +154,12 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
     cfg = SimConfig(rules=rules, handling=h, gravity=float(opts.get("g", game.get("g", 0.02)) or 0.02),
                     gravity_increase=float(opts.get("gincrease", 0) or 0), gravity_margin=float(opts.get("gmargin", 0) or 0),
                     lock_time=float(opts.get("locktime", 30)), lock_resets=_i(opts.get("lockresets"), 15),
-                    garbage_speed=float(opts.get("garbagespeed", 20)))
+                    garbage_speed=float(opts.get("garbagespeed", 20)), may20g=bool(opts.get("gravitymay20g")))
     gopts = GarbageOpts.from_options(opts)
     gopts.seed = _i(seed)
     sim = FrameSim(cfg, queue, garbage=gopts)
-    if h.irs not in ("off", "tap", "hold") or h.irs != "off":
-        warnings.append("IRS/IHS handling is not simulated (UNVERIFIED)")
+    if h.irs == "tap" or h.ihs == "tap":
+        warnings.append('irs/ihs "tap" only matters with spawn delay (ARE), which is not simulated (UNVERIFIED)')
     start_board = _board_rows_from_full(game.get("board"))
     if start_board and any(start_board):
         warnings.append("non-empty starting board in full event is ignored")
@@ -178,7 +178,7 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
             t = ev.get("type")
             d = ev.get("data") or {}
             if t == "keydown":
-                sim.keydown(d.get("key", ""), float(d.get("subframe", 0) or 0))
+                sim.keydown(d.get("key", ""), float(d.get("subframe", 0) or 0), bool(d.get("hoisted")))
             elif t == "keyup":
                 sim.keyup(d.get("key", ""), float(d.get("subframe", 0) or 0))
             elif t == "ige":
@@ -218,11 +218,11 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
     pls = []
     for i, lk in enumerate(sim.locks):
         b = Board(lk["rows_after"], lk["garb_after"])
-        # rows_after is the board right after the lock *before* garbage insertion for this piece; recompute with garbage if any
         pls.append({"piece": lk["piece"], "x": lk["x"], "y": lk["y"], "r": lk["r"], "cells": lk["cells"], "hold": bool(lk["hold_used"]),
                     "spin": lk["spin"], "lines": lk["lines"], "attack": lk["attack"], "sent": lk["sent"], "b2b": lk["b2b"],
                     "combo": lk["combo"], "pc": lk["pc"], "t": lk["t"], "frame": lk["frame"], "heights": b.column_heights(),
-                    "holes": b.holes(), "garbage_in": per_piece_garb.get(i, 0), "rows_after": lk["rows_after"]})
+                    "holes": b.holes(), "garbage_in": per_piece_garb.get(i, 0), "rows_after": lk["rows_after"],
+                    "hold_piece": lk["hold_piece"], "next": lk["next"]})
     stats_check = _stats_check(pls, _find_stats(entry))
     for k, v in stats_check.items():
         if not v["ok"]:

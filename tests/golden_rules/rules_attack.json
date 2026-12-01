@@ -1,0 +1,364 @@
+{
+ "schema": "parity_fixture/1",
+ "suite": "qa_rules_attack",
+ "cases": [
+  {
+   "id": "plain-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 1,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   }
+  },
+  {
+   "id": "plain-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 2,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 1
+   }
+  },
+  {
+   "id": "plain-3",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 3,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 2
+   }
+  },
+  {
+   "id": "plain-4",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] single0/double1/triple2/quad4",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   }
+  },
+  {
+   "id": "t-full-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 1,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 2
+   }
+  },
+  {
+   "id": "t-full-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   }
+  },
+  {
+   "id": "t-full-3",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 3,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   }
+  },
+  {
+   "id": "t-mini-1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 1,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   }
+  },
+  {
+   "id": "t-mini-2",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 2,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 1
+   }
+  },
+  {
+   "id": "t-full-0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 0,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   }
+  },
+  {
+   "id": "t-mini-0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] tspin single2/double4/triple6, mini single0/double1, 줄 없음 0",
+   "in": {
+    "lines": 0,
+    "spin": "mini",
+    "piece": "T",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 0
+   }
+  },
+  {
+   "id": "b2b-minus1-no-bonus",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] b2b -1 보너스 없음",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 4
+   }
+  },
+  {
+   "id": "b2b-1-bonus",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 b2b==1 보너스 +1",
+   "in": {
+    "lines": 4,
+    "spin": "none",
+    "piece": "I",
+    "b2b": 0,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   }
+  },
+  {
+   "id": "tst-b2b",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] TST 6 + b2b 1",
+   "in": {
+    "lines": 3,
+    "spin": "full",
+    "piece": "T",
+    "b2b": 0,
+    "combo": -1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 7
+   }
+  },
+  {
+   "id": "tsd-combo-pre0",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 combo 1: 4*1.25",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": 0,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 5
+   }
+  },
+  {
+   "id": "tsd-combo-pre1",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] 락 후 combo 2: 4*1.5",
+   "in": {
+    "lines": 2,
+    "spin": "full",
+    "piece": "T",
+    "b2b": -1,
+    "combo": 1,
+    "pc": false,
+    "rules": {
+     "b2b_charging": null
+    }
+   },
+   "out": {
+    "attack": 6
+   }
+  },
+  {
+   "id": "pc-single-explicit-5",
+   "op": "attack",
+   "match": "subset",
+   "src": "hand",
+   "note": "[T] pc 보너스는 옵션 pc.garbage(여기선 5) 로 가산",
+   "in": {
+    "lines": 1,
+    "spin": "none",
+    "piece": "I",
+    "b2b": -1,
+    "combo": -1,
+    "pc": true,
+    "rules": {
+     "b2b_charging": null,
+     "pc_garbage": 5
+    }
+   },
+   "out": {
+    "attack": 5
+   }
+  }
+ ]
+}

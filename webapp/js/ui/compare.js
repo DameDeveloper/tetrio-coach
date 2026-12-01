@@ -3,7 +3,7 @@
 import { h } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON } from '../api.js';
-import { buildTimeline, hashGrid } from '../lib/gamefacade.js';
+import { buildTimeline, hashGrid, hashRows } from '../lib/gamefacade.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
 import { EvalChart } from '../render/chart.js';
@@ -73,10 +73,14 @@ export async function mount(root, ctx, params) {
       h('span', {}, (d.tags || []).map(tagName).join(', ')), h('span', { class: 'muted' }, t('lab.cmp.gain', { gain: d.gain }))))
   ) : [h('li', { class: 'muted' }, t('lab.cmp.div_none'))]);
   const src = doc.source || {};
+  const bad = ['mine', 'bot'].map((k) => [k, Object.entries(tl[k].checks).filter(([, v]) => v > 0)]).filter(([, e]) => e.length);
+  const warn = !doc.mock && bad.length ? h('div', { class: 'banner', role: 'alert' },
+    t('lab.cmp.check_warn', { detail: bad.map(([k, e]) => k + ': ' + e.map(([n, v]) => n + '=' + v).join(' ')).join(' / ') })) : null;
   root.replaceChildren(
     h('h2', {}, t('lab.nav.compare')),
     h('p', { class: 'muted' }, `${src.file || ''} · R${src.round ?? '?'} · ${src.player || ''}`),
-    doc.mock ? h('div', { class: 'banner', role: 'note' }, t('lab.cmp.mock_banner')) : null,
+    doc.mock ? h('div', { class: 'banner', role: 'note' }, t('lab.cmp.mock_banner')) : null, warn,
+    doc.rules ? null : h('p', { class: 'muted' }, t('lab.cmp.default_rules')),
     h('div', { class: 'cmp-boards' }, S.mine.el, S.bot.el),
     controls, h('h3', {}, t('lab.cmp.eval_title')), chartCv, legend,
     h('h3', {}, t('lab.cmp.div_title')), divList);
@@ -136,9 +140,10 @@ export async function mount(root, ctx, params) {
       const snap = tl[k].snaps[Math.min(state.pos, tl[k].length)], s = snap.stats, o = S[k];
       o.view.setGrid(snap.grid); o.view.draw(overlays(k));
       drawHold(o.hold, snap.hold); drawNext(o.next, snap.next);
+      // b2b/combo: -1 = 없음 (docs/SCHEMA.md)
       const rows = [[t('lab.stat.pieces'), s.pieces], [t('lab.stat.attack'), s.attack], [t('lab.stat.lines'), s.lines],
-        [t('lab.stat.b2b'), s.b2b], [t('lab.stat.combo'), s.combo]];
-      if (s.holes !== null) rows.push([t('lab.stat.holes'), s.holes]);
+        [t('lab.stat.b2b'), s.b2b < 0 ? '—' : s.b2b], [t('lab.stat.combo'), s.combo < 0 ? '—' : s.combo],
+        [t('lab.stat.holes'), s.holes]];
       if (s.tMs !== null) rows.push([t('lab.stat.time'), (s.tMs / 1000).toFixed(1) + 's']);
       renderStats(o.stats, rows);
       o.badge.textContent = state.pos >= tl[k].length ? t('lab.cmp.finished') : '';
@@ -162,7 +167,8 @@ export async function mount(root, ctx, params) {
   ctx.hooks.view = { name: 'compare', setPos, play, pause, step: advance, setSpeed: (v) => { state.speed = v; },
     getState() {
       const side = (k) => { const sn = tl[k].snaps[Math.min(state.pos, tl[k].length)];
-        return { gridHash: hashGrid(sn.grid), hold: sn.hold, next: sn.next, stats: sn.stats, length: tl[k].length, mismatches: tl[k].mismatches }; };
+        return { gridHash: hashRows(sn.rows), colorHash: hashGrid(sn.grid), rows: sn.rows, hold: sn.hold, next: sn.next, stats: sn.stats,
+          length: tl[k].length, checks: tl[k].checks, mismatches: tl[k].checks.queue }; };
       return { pos: state.pos, max, playing: state.playing, speed: state.speed, showBest: state.showBest,
         divergence: divIdx, mock: !!doc.mock, mine: side('mine'), bot: side('bot') };
     } };

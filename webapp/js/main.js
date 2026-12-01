@@ -11,9 +11,9 @@ const VIEWS = {
   '': () => import('./ui/home.js'),
   compare: () => import('./ui/compare.js'),
   settings: () => import('./ui/settings.js'),
-  demo: () => import('./ui/soon.js').then((m) => m.make('demo')),
+  demo: () => import('./ui/demo.js'),
   practice: () => import('./ui/soon.js').then((m) => m.make('practice')),
-  builds: () => import('./ui/soon.js').then((m) => m.make('builds')),
+  builds: () => import('./ui/builds.js'),
 };
 const ctx = { testmode, hooks, settings: withDefaults({}), lang: 'ko' };
 let current = null, navSeq = 0;

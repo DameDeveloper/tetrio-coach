@@ -21,8 +21,8 @@ jobs:
         with: { python-version: "${{ matrix.python }}" }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }          # tests/py/test_js_suite.py가 node --test를 호출
-      - run: python -m pip install -r requirements-dev.txt numpy
-      # sklearn 골든(B)은 별도 job. tkinter는 conftest가 없으면 스텁 처리하므로 apt 설치 불필요.
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      # requirements.txt 에 scikit-learn 이 있어도 골든 A 는 no_ml 픽스처로 ML 경로를 막는다. tkinter 는 conftest 스텁(apt 불필요).
       - run: python -m pytest -q -m "not needs_sklearn and not e2e"
 
   py-ml:
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: python -m pip install -r requirements-dev.txt numpy scikit-learn
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m pytest -q -m needs_sklearn
 
   js:

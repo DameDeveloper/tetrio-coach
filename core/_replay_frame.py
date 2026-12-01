@@ -32,6 +32,7 @@ class Handling:
     sdf: float = 41
     cancel: bool = False
     safelock: bool = False
+    may20g: bool = False
     irs: str = "tap"
     ihs: str = "tap"
 
@@ -39,7 +40,7 @@ class Handling:
     def from_dict(d: dict | None) -> "Handling":
         d = d or {}
         h = Handling()
-        for k in ("arr", "das", "dcd", "sdf", "cancel", "safelock", "irs", "ihs"):
+        for k in ("arr", "das", "dcd", "sdf", "cancel", "safelock", "may20g", "irs", "ihs"):
             if k in d and d[k] is not None:
                 setattr(h, k, d[k])
         return h
@@ -57,6 +58,7 @@ class SimConfig:
     garbage_speed: float = 20.0
     garbage_cap: float = 8.0
     allow_hold: bool = True
+    may20g: bool = False  # options.gravitymay20g (misc.movement.may20G)
 
 
 class _Shift:
@@ -232,6 +234,9 @@ class FrameSim:
         self.l, self.r = _Shift(-1), _Shift(1)
         self.last_shift = 0
         self.sd = False
+        self.keys: set = set()
+        self.wall = False
+        self._safe_carry = 0
         self.locks: list[dict] = []
         self.garbage_events: list[dict] = []
         self.pieces = 0
@@ -251,12 +256,26 @@ class FrameSim:
             self.piece = None
             return
         x, y, r = SPAWN[p]
+        self._dcd()
+        self.wall = False
         self.piece = {"t": p, "x": x, "fy": y + 0.04, "r": r, "locking": 0.0, "lock_resets": 0, "rot_resets": 0,
-                      "highest": float(SPAWN_BOX_TOP), "spin": "none", "force_lock": False, "total_rot": 0}
+                      "highest": float(SPAWN_BOX_TOP), "spin": "none", "force_lock": False, "total_rot": 0, "safe": self._safe_carry}
         if not is_hold:
             self.hold_locked = False
         if not fits(self.rows, p, x, y, r):
             self.topout = True
+            return
+        h = self.cfg.handling
+        irs = 0
+        if h.irs == "hold":  # rotation keys held while the piece spawns (triangle: irs "hold"; "tap" only matters with ARE)
+            irs = (("rotateCW" in self.keys) - ("rotateCCW" in self.keys) + 2 * ("rotate180" in self.keys)) % 4
+        if h.ihs == "hold" and "hold" in self.keys and not is_hold:
+            self._hold()  # the swapped-in piece gets its own IRS inside spawn(is_hold=True)
+            return
+        if irs and self.piece is not None and not self.topout:
+            self._rotate(irs)
+        if self._is_20g():
+            self._slam()
 
     def _y(self):
         return int(math.floor(self.piece["fy"]))
@@ -266,11 +285,28 @@ class FrameSim:
         return fits(self.rows, p["t"], p["x"] if x is None else x, self._y() if y is None else y, p["r"] if r is None else r)
 
     # ---- gravity helpers
+    def _is_20g(self) -> bool:
+        h = self.cfg.handling
+        g20 = self._g() > 20
+        if self.sd:
+            prefer = getattr(h, "may20g", False) or (g20 and self.cfg.may20g)
+            return (h.sdf == 41 or self._g() * h.sdf > 20) and prefer
+        return g20 and self.cfg.may20g
+
+    def _slam(self):
+        while self._internal_fall(1):
+            pass
+
+    def _dcd(self):
+        h = self.cfg.handling
+        if not self.wall or not h.dcd:
+            return
+        for sh in (self.l, self.r):
+            sh.das = min(sh.das, h.das - h.dcd)
+            sh.arr = h.arr
+
     def _g(self):
         return self.grav_t.get()
-
-    def _is_20g(self):
-        return self._g() > 20 and False  # may20G handling UNVERIFIED: treated as off
 
     def _should_lock(self):
         return self.piece["lock_resets"] >= self.cfg.lock_resets
@@ -299,9 +335,13 @@ class FrameSim:
         if d and fits(self.rows, p["t"], p["x"] + d, self._y(), p["r"]):
             p["x"] += d
             p["spin"] = "none"
+            self.wall = False
             if p["lock_resets"] < 31: p["lock_resets"] += 1
+            if self._is_20g():
+                self._slam()
             if not self._should_lock(): p["locking"] = 0.0
             return True
+        self.wall = True
         return False
 
     def _process_shift(self, sh: _Shift, delta: float):
@@ -329,6 +369,8 @@ class FrameSim:
         if p is None:
             return
         h = self.cfg.handling
+        if p["safe"] > 0:
+            p["safe"] -= 1
         fall = self._g() * subframe
         if self.sd:
             if h.sdf == 41: fall = 400 * subframe
@@ -342,19 +384,24 @@ class FrameSim:
             if not self._internal_fall(min(1.0, df)):
                 p["locking"] += subframe
                 if p["locking"] > self.cfg.lock_time or p["force_lock"] or self._should_lock():
+                    self._safe_carry = 7 if h.safelock else 0
                     self._lock(hard=False)
+                    self._safe_carry = 0
                 return
             df -= min(1.0, df)
 
     # ---- inputs
-    def keydown(self, key: str, subframe: float = 0.0):
+    def keydown(self, key: str, subframe: float = 0.0, hoisted: bool = False):
         self._subframe(subframe)
+        if key in ("rotateCW", "rotateCCW", "rotate180", "hold"):
+            self.keys.add(key)
         if self.piece is None:
             return
         p = self.piece
         if key in ("moveLeft", "moveRight"):
             sh = self.l if key == "moveLeft" else self.r
-            sh.held, sh.das, sh.arr = True, 0.0, self.cfg.handling.arr
+            h = self.cfg.handling
+            sh.held, sh.das, sh.arr = True, (h.das - h.dcd if hoisted else 0.0), h.arr
             self.last_shift = sh.dir
             self._internal_shift()
         elif key == "softDrop":
@@ -362,6 +409,8 @@ class FrameSim:
         elif key in ("rotateCW", "rotateCCW", "rotate180"):
             self._rotate({"rotateCW": 1, "rotateCCW": -1, "rotate180": 2}[key])
         elif key == "hardDrop":
+            if p["safe"] != 0:
+                return
             while self._internal_fall(1):
                 pass
             self._lock(hard=True)
@@ -370,6 +419,7 @@ class FrameSim:
 
     def keyup(self, key: str, subframe: float = 0.0):
         self._subframe(subframe)
+        self.keys.discard(key)
         h = self.cfg.handling
         if key == "moveLeft":
             self.l.held, self.l.das = False, 0.0
@@ -406,6 +456,8 @@ class FrameSim:
         if p["rot_resets"] < 63: p["rot_resets"] += 1
         p["total_rot"] += 1
         p["spin"] = detect_spin(self.rows, p["t"], (nx, ny, nr), fr, k, self.cfg.rules)
+        self.wall = self.wall  # STATE_WALL persists across rotations
+        self._dcd()
         if not self._should_lock(): p["locking"] = 0.0
 
     def _hold(self):
@@ -419,7 +471,6 @@ class FrameSim:
             nxt = self._next()
         self.spawn(nxt, is_hold=True)
         self.hold_locked = True
-        self._last_hold = True
 
     # ---- garbage (ige frames)
     def receive_garbage(self, amount: int, size: int, cid, gameid):
@@ -457,11 +508,9 @@ class FrameSim:
         self.pieces += 1
         self.locks.append({"piece": p["t"], "x": x, "y": y, "r": r, "spin": res.spin, "lines": res.lines, "attack": res.attack,
                            "sent": sent, "b2b": res.b2b, "combo": res.combo, "pc": res.pc, "cells": [list(c) for c in res.cells],
-                           "hold_used": self.hold_locked, "frame": self.frame, "t": round((self.frame + self.subframe) / 60 * 1000),
+                           "hold_used": self.hold_locked, "hold_piece": self.hold, "next": self.queue[self.qi:self.qi + 5], "frame": self.frame, "t": round((self.frame + self.subframe) / 60 * 1000),
                            "rows_after": list(self.rows), "garb_after": list(self.garb), "pre_rows": pre_rows})
-        self.sd = self.sd  # softDrop key state persists across pieces
         self.spawn(self._next())
-        self.subframe = self.subframe  # new piece starts mid-frame; remaining subframe time handled by end_frame
 
     # ---- frame end
     def end_frame(self):

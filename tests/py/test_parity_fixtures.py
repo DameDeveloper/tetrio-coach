@@ -13,7 +13,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 DIRS = [ROOT / "tests" / "fixtures" / "parity", ROOT / "tests" / "golden_rules"]
-SRC_OK = {"hand", "oracle", "replay"}
+SRC_OK = {"hand", "oracle", "replay", "qa-ref"}  # qa-ref: qa 독립 참조 구현으로 탐색/계산한 케이스
+
+
+def is_subset(want, got):
+    """want 의 모든 키/값이 got 에 있음(dict 는 키 부분집합, list 는 길이·원소 모두 일치). golden_rules 의 match:"subset" 용."""
+    if isinstance(want, dict):
+        return isinstance(got, dict) and all(k in got and is_subset(v, got[k]) for k, v in want.items())
+    if isinstance(want, list):
+        return isinstance(got, list) and len(want) == len(got) and all(is_subset(a, b) for a, b in zip(want, got))
+    return want == got
 
 
 def _files():
@@ -43,7 +52,7 @@ def test_fixture_files_well_formed():
             assert {"id", "op", "in", "out", "src"} <= set(c), f"{f.name}:{c.get('id')}"
             assert c["src"] in SRC_OK, f"{f.name}:{c['id']} src={c['src']!r}"
             if f.parent.name == "golden_rules":
-                assert c["src"] == "hand" and c.get("note"), f"{f.name}:{c['id']} 수제 케이스는 note(출처) 필수"
+                assert c["src"] in ("hand", "qa-ref") and c.get("note"), f"{f.name}:{c['id']} 수제 케이스는 note(출처) 필수"
 
 
 @pytest.mark.parametrize("fname,case", _cases())
@@ -55,4 +64,8 @@ def test_python_engine_matches_fixture(fname, case):
         if "unsupported op" in str(e):
             pytest.skip(f"op {case['op']} 미구현")
         raise
-    assert json.loads(json.dumps(got)) == case["out"], f"{fname}:{case['id']}"
+    got = json.loads(json.dumps(got))
+    if case.get("match") == "subset":
+        assert is_subset(case["out"], got), f"{fname}:{case['id']}\nwant(subset)={case['out']}\n got={got}"
+    else:
+        assert got == case["out"], f"{fname}:{case['id']}"

@@ -1,4 +1,4 @@
-"""Attack (garbage sent) calculation. ref-match: triangle.js garbageCalcV2 + lock handling; exact TETR.IO values unverified (V-replay pending)."""
+"""Attack (garbage sent) calculation. Derived from triangle.js (MIT, (c) 2025 halp) garbageCalcV2 + lock handling; exact TETR.IO values unverified (V-replay pending)."""
 from __future__ import annotations
 
 import math

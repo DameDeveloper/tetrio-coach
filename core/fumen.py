@@ -1,4 +1,4 @@
-"""fumen v115 codec (clean-room from the public format; tetris-fumen (MIT) used as spec reference/oracle only).
+"""fumen v115 codec (derived from the fumen v115 format as implemented in tetris-fumen (MIT, (c) 2019 knewjade); also used as differential oracle).
 
 Page dict: {"colors": [10-char str per row, bottom-first, chars '_' IOTSZLJ X] | None (None = continue previous field),
             "under": 10-char garbage row below y=0 | None, "op": {"piece","x","y","r"} | None, "comment": str|None,

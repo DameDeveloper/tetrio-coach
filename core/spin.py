@@ -1,4 +1,4 @@
-"""Rotation with kicks and spin detection (ref-match: triangle.js semantics, including its mode quirks)."""
+"""Rotation with kicks and spin detection. Derived from triangle.js (MIT, (c) 2025 halp) semantics, including its spin-mode quirks."""
 from __future__ import annotations
 
 from .board import fits, occupied

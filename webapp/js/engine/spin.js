@@ -1,4 +1,4 @@
-// Rotation with kicks + spin detection (twin of core/spin.py). Pose = [x, y, r].
+// Rotation with kicks + spin detection (twin of core/spin.py; derived from triangle.js, MIT (c) 2025 halp). Pose = [x, y, r].
 import { KICKSETS, ROT_SHIFT } from './data.js';
 import { fits, occupied } from './board.js';
 import { makeRules } from './rules.js';

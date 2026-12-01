@@ -16,6 +16,13 @@ const ENGINE = process.env.PARITY_ENGINE ?? path.join(ROOT, 'webapp', 'js', 'eng
 let runOp = null;
 if (fs.existsSync(ENGINE)) ({ runOp } = await import(pathToFileURL(ENGINE).href));
 
+// match:"subset" (tests/golden_rules): out 의 키/값이 결과에 모두 있으면 통과 (list 는 길이·원소 일치)
+function isSubset(want, got) {
+  if (Array.isArray(want)) return Array.isArray(got) && want.length === got.length && want.every((w, i) => isSubset(w, got[i]));
+  if (want && typeof want === 'object') return got && typeof got === 'object' && Object.entries(want).every(([k, v]) => k in got && isSubset(v, got[k]));
+  return want === got;
+}
+
 const files = DIRS.filter((d) => fs.existsSync(d)).flatMap((d) =>
   fs.readdirSync(d).filter((f) => f.endsWith('.json')).sort().map((f) => path.join(d, f)));
 
@@ -35,7 +42,9 @@ for (const file of files) {
         if (String(e?.message).includes('unsupported op')) return t.skip(`op ${c.op} 미구현`);
         throw e;
       }
-      assert.deepStrictEqual(JSON.parse(JSON.stringify(got)), c.out);
+      const g = JSON.parse(JSON.stringify(got));
+      if (c.match === 'subset') assert.ok(isSubset(c.out, g), `want(subset)=${JSON.stringify(c.out)}\n got=${JSON.stringify(g)}`);
+      else assert.deepStrictEqual(g, c.out);
     });
   }
 }

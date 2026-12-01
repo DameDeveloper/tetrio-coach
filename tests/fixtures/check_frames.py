@@ -15,7 +15,7 @@ from core.rules import Rules  # noqa: E402
 def run_case(c):
     q = generate_queue(c["seed"], 600)
     assert q[:1 + len(c["queue_head"])] == [c["first"]] + c["queue_head"], "queue head mismatch"
-    cfg = SimConfig(rules=Rules(), handling=Handling.from_dict(c["handling"]), gravity=c["gravity"])
+    cfg = SimConfig(rules=Rules(), handling=Handling.from_dict(c["handling"]), gravity=c["gravity"], may20g=bool(c["handling"].get("may20gMode")))
     g = c.get("garbage")
     gopts = GarbageOpts(messiness_change=g["change"], messiness_inner=g["within"], messiness_nosame=g["nosame"], seed=g["seed"],
                         cap_value=g["capValue"], opener_phase=g["opener"]) if g else None
@@ -33,7 +33,7 @@ def run_case(c):
                 else:
                     sim.confirm_garbage(ig["iid"], ig["gameid"], f)
                 continue
-            (sim.keydown if ev["type"] == "keydown" else sim.keyup)(ev["key"], ev["subframe"])
+            (sim.keydown(ev["key"], ev["subframe"], ev.get("hoisted", False)) if ev["type"] == "keydown" else sim.keyup(ev["key"], ev["subframe"]))
         sim.end_frame()
         f += 1
     bad = []

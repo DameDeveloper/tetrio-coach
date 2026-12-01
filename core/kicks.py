@@ -1,5 +1,5 @@
 """Kick tables (y-up, (dx, dy)). Test 0 is always (0,0) and is not listed; kick_index = 0 means no kick, i+1 = i-th listed kick.
-Source: triangle.js `kickData` ("SRS+", "SRS"), converted from y-down to y-up. Status: ref-match (no official document available).
+Data derived from triangle.js (MIT, (c) 2025 halp) `kickData` ("SRS+", "SRS"), converted from y-down to y-up. Status: ref-match (no official document available).
 """
 from __future__ import annotations
 

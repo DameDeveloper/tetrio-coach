@@ -1,4 +1,4 @@
-// fumen v115 codec (twin of core/fumen.py; clean-room from the public format, tetris-fumen (MIT) used as spec reference/oracle).
+// fumen v115 codec (twin of core/fumen.py; derived from the fumen v115 format as implemented in tetris-fumen (MIT, (c) 2019 knewjade); also used as differential oracle).
 // Page: {colors:[10-char rows bottom-first]|null, under, op:{piece,x,y,r}|null, comment, flags:{lock,mirror,colorize,rise}}
 import { cellsOf } from './board.js';
 

@@ -28,6 +28,7 @@
   "garbage_events":[{"piece_index":12,"lines":3,"hole_x":4}],
   "mine":[<placement>...],
   "bot":[<placement>...],                      // (A) 고스트런
+  "rules":{ /* core.Rules 필드(makeRules 형식). 리플레이 옵션에서 읽은 값이면 source에 표시, 없으면 기본값(미검증) */ },
   "bot_policy":{"garbage":"inject_by_piece_index|none"},   // 근사임을 명시
   "bot_info":{"engine":"beam|coldclear","width":60,"lookahead":6,"time_budget_ms":500,"weights_version":".."},
   "eval":{"mine":[{"value":0.0,"features":{}}],"bot":[...]},   // 피스별 "상태 평가값"(누적 아님)

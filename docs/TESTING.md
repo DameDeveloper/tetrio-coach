@@ -5,9 +5,9 @@ Build Lab 테스트 체계 (소유: qa). 새 런타임 의존성 없음. 개발 
 ## 실행
 
 ```bash
-python -m pip install -r requirements-dev.txt numpy
+python -m pip install -r requirements.txt -r requirements-dev.txt   # (tkinter 없어도 됨)
 python -m pytest -q                       # Python 전체 (+ node:test를 test_js_suite.py가 호출)
-node --test tests/js/*.test.mjs           # JS 엔진 테스트만 (Node 22+)
+node --test tests/js/*.test.mjs           # JS 엔진 테스트만 (Node 22+). 주의: `node --test tests/js/`(디렉터리 인자)는 이 Node에서 실패하므로 글롭 형태를 쓴다
 python -m pytest -q -m needs_sklearn      # 골든 B (scikit-learn 필요, 선택/allow-failure)
 ```
 
@@ -43,6 +43,13 @@ tests/
 - **골든 갱신은 리드 승인 필수.** `python tests/golden/gen_golden.py --update` 후 diff를 `docs/QA_REPORT.md`에 남긴다.
 - 알려진 동작(회귀 고정, 버그 아님으로 판정 안 함): 평면 리스트 `rounds`는 단일 스코어보드로 취급(`messy_minimal`).
 
+## 독립 수제 규칙 케이스 (`tests/golden_rules/`)
+
+- `python tests/golden_rules/gen_rules.py`가 `rules_*.json`을 생성한다(결정적). **engine 구현/픽스처를 보지 않고** 작성했고, 기대값은 (a) ASCII 보드로 사람이 설계한 시나리오의 손계산, (b) 생성기 안의 독립 SRS 참조 구현(박스 모델 + 킥 표, 생성 시 자체 단언)으로 산출한다.
+- `match:"subset"`: `out`에 적은 필드만 비교한다(list는 길이·원소 일치). `src`: `hand`(설계), `qa-ref`(참조 구현으로 시드 고정 탐색한 보드, 예: TST/Fin 4번째 킥).
+- 출처 표기(note 접두): `[G]` Tetris Guideline SRS 표준(기억 기반, tetris.wiki 직접 열람 못 함), `[T]` triangle.js(@haelp/teto 4.2.8) 소스(`kicks/data.ts` SRS+, `damageCalc`, `#detectSpinFromCorners`, `#isTSpinKick`)를 사양 참조로만 사용. 외부 공개 문서를 이 세션에서 직접 열람하지 못했으므로(`tetris.wiki`/`harddrop.com`/`four.lol` DNS 차단) **V-source로 승격된 케이스는 0개**; 등급은 V-hand + ref-match(triangle)이다.
+- 기본값 의존을 줄이려고 kick/spin 케이스는 `rules:{kickset:"SRS+", spin_mode:"T-spins"}`, place/attack 케이스는 `b2b_charging:null`을 명시한다.
+
 ## Python/JS 동치성 (parity_fixture/1)
 
 `{ "schema":"parity_fixture/1", "suite":"..", "cases":[{ "id","op","in","out","src","note" }] }`
@@ -58,9 +65,13 @@ Python은 `core.api.run_op(op, in)`, JS는 `webapp/js/engine/index.js`의 `runOp
 | `V-parity` | Python/JS가 같은 픽스처에서 100% 일치(동치성만) |
 | `UNVERIFIED` | 위 어느 것도 없음 — 보고서/UI에 그대로 표기 |
 
-## 레거시 시뮬레이터 결함 (`test_legacy_simulator_bugs.py`)
+## 레거시 시뮬레이터 (`test_legacy_simulator_compat.py`)
 
-`training/board_simulator.py`의 결함 재현은 "올바른 동작"을 단언하는 `xfail(strict=True)`다. 결함이 고쳐지면 XPASS로 실패하므로 마커를 제거한다. 결함4(I 킥 테이블: SRS vs SRS+)는 출처 확인 후 추가 예정, 결함7(시드→큐)은 실제 리플레이 필요(skip, UNVERIFIED).
+`training/board_simulator.py`는 core 호출 호환 레이어가 됐다(engine). 구 결함 7종 중 규칙 단위(T-Spin, 180 킥, I 킥 순서, 공격량)는 `golden_rules`로 이전해 검증하고, 호환 레이어는 키/타입과 180 킥만 확인한다. 프레임/가비지/시드→큐(결함2·6·7)는 G2(실제 리플레이) 전까지 UNVERIFIED.
+
+## 서버 (`test_server.py`)
+
+`lab_server.start()` 임시 포트/127.0.0.1 바인딩, Host(403), Origin(403), 토큰(401), 경로 이탈(404), 본문 검증(400), 데이터 이름 규칙, 405, 404 코드를 고정한다. 정본은 `lab_server.py`이며 값이 바뀌면 webui가 알리고 이 테스트를 갱신한다.
 
 ## 알려진 환경 한계
 

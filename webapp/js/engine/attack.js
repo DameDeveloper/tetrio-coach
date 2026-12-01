@@ -1,4 +1,4 @@
-// Attack calculation (twin of core/attack.py). b2b/combo passed in are values *before* the lock (-1 = none).
+// Attack calculation (twin of core/attack.py; derived from triangle.js, MIT (c) 2025 halp). b2b/combo passed in are values *before* the lock (-1 = none).
 import { COMBO_TABLES } from './rules.js';
 
 const BASE = [0, 0, 1, 2, 4, 5];

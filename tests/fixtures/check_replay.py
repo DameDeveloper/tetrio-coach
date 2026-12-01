@@ -12,9 +12,9 @@ from core.replay import extract_rounds  # noqa: E402
 def to_ttrm(c):
     ev = [{"frame": 0, "type": "start", "data": {}},
           {"frame": 0, "type": "full", "data": {"options": {"seed": c["seed"], "bagtype": "7-bag", "kickset": "SRS+", "spinbonuses": "T-spins",
-                                                              "g": c["gravity"], "locktime": 30, "lockresets": 15, "allow180": True},
+                                                              "g": c["gravity"], "locktime": 30, "lockresets": 15, "allow180": True, "gravitymay20g": bool(c["handling"].get("may20gMode"))},
                                                  "game": {"falling": {"type": c["first"].lower()}, "bag": [x.lower() for x in c["queue_head"]],
-                                                          "handling": dict(c["handling"], irs="off", ihs="off"), "board": []}}}]
+                                                          "handling": dict(c["handling"]), "board": []}}}]
     g = c.get("garbage")
     for f in c["frames"]:
         if f["type"] == "ige":
@@ -24,7 +24,7 @@ def to_ttrm(c):
             else:
                 ev.append({"frame": f["frame"], "type": "ige", "data": {"type": "interaction_confirm", "data": {"type": "garbage", "iid": ig["iid"], "gameid": ig["gameid"]}}})
         else:
-            ev.append({"frame": f["frame"], "type": f["type"], "data": {"key": f["key"], "subframe": f["subframe"]}})
+            ev.append({"frame": f["frame"], "type": f["type"], "data": dict({"key": f["key"], "subframe": f["subframe"]}, **({"hoisted": True} if f.get("hoisted") else {}))})
     opts = {}
     if g:
         opts = {"messiness_change": g["change"], "messiness_inner": g["within"], "messiness_nosame": g["nosame"], "garbagecap": g["capValue"], "openerphase": g["opener"]}

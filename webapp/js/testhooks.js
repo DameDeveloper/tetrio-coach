@@ -18,5 +18,6 @@ export function installHooks(testmode) {
     play: () => hooks.view && hooks.view.play(),
     pause: () => hooks.view && hooks.view.pause(),
     setSpeed: (v) => hooks.view && hooks.view.setSpeed(v),
+    call: (name, ...args) => hooks.view && hooks.view.api && hooks.view.api[name] && hooks.view.api[name](...args),
   };
 }
