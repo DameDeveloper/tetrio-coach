@@ -31,28 +31,43 @@ def evaluate(rows, garb):
     return round(-(0.5 * sum(hs) / 10 + 4 * b.holes() + 0.6 * bump), 2)
 
 
+def choose(rows, garb, idx, hold, b2b, combo, queue, rng, noise):
+    """현재 상태에서 (현재 피스 | 홀드/다음 피스) x 도달 가능한 배치 중 하나를 고른다. 없으면 None."""
+    cur = queue[idx]
+    alt = hold if hold else queue[idx + 1]
+    options = []
+    for use_hold, piece in ((False, cur), (True, alt)):
+        for mv in sorted(reachable(rows, piece, RULES, dedupe_cells=True), key=lambda m: (m.x, m.y, m.r, m.spin)):
+            r2, g2, res = apply_lock_rows(rows, garb, piece, mv.pose, mv.spin, b2b, combo, RULES)
+            score = evaluate(r2, g2) + 3 * res.attack + 1.0 * res.lines + rng.random() * noise
+            options.append((score, use_hold, piece, mv, r2, g2, res))
+    if not options:
+        return None
+    options.sort(key=lambda o: -o[0])
+    return options[0] if noise == 0 else rng.choice(options[:max(1, int(noise * 6))])
+
+
+def placement(pick):
+    _, use_hold, piece, mv, r2, g2, res = pick
+    return {'piece': piece, 'x': mv.x, 'y': mv.y, 'r': mv.r, 'cells': [list(c) for c in sorted(cells(piece, mv.x, mv.y, mv.r))],
+            'hold': use_hold, 'spin': res.spin, 'lines': res.lines, 'attack': _num(res.attack), 'b2b': res.b2b,
+            'combo': res.combo, 'pc': res.pc, 'holes': Board(r2, g2).holes()}
+
+
 def run(queue, garbage, rng, noise):
-    rows, garb, idx, hold, out, evals = [], [], 0, None, [], []
+    rows, garb, idx, hold, out, evals, pre = [], [], 0, None, [], [], []
     b2b, combo = -1, -1
     gmap = {e['piece_index']: e for e in garbage}
     for n in range(MAX_PIECES):
         if idx >= len(queue) - 2:
             break
-        if n in gmap:
-            rows, garb, _ = add_garbage_rows(rows, garb, gmap[n]['lines'], gmap[n]['hole_x'])
-        cur = queue[idx]
-        alt = hold if hold else queue[idx + 1]
-        options = []
-        for use_hold, piece in ((False, cur), (True, alt)):
-            for mv in sorted(reachable(rows, piece, RULES, dedupe_cells=True), key=lambda m: (m.x, m.y, m.r, m.spin)):
-                r2, g2, res = apply_lock_rows(rows, garb, piece, mv.pose, mv.spin, b2b, combo, RULES)
-                score = evaluate(r2, g2) + 3 * res.attack + 1.0 * res.lines + rng.random() * noise
-                options.append((score, use_hold, piece, mv, r2, g2, res))
-        if not options:
+        state = (list(rows), list(garb), idx, hold, b2b, combo)
+        pick = choose(rows, garb, idx, hold, b2b, combo, queue, rng, noise)
+        if pick is None:
             break
-        options.sort(key=lambda o: -o[0])
-        pick = options[0] if noise == 0 else rng.choice(options[:max(1, int(noise * 6))])
+        pre.append(state)
         _, use_hold, piece, mv, r2, g2, res = pick
+        cur = queue[idx]
         if use_hold:
             if hold:
                 hold, idx = cur, idx + 1
@@ -61,19 +76,22 @@ def run(queue, garbage, rng, noise):
         else:
             idx += 1
         rows, garb, b2b, combo = r2, g2, res.b2b, res.combo
-        holes = Board(rows, garb).holes()
-        out.append({'piece': piece, 'x': mv.x, 'y': mv.y, 'r': mv.r, 'cells': [list(c) for c in sorted(cells(piece, mv.x, mv.y, mv.r))],
-                    'hold': use_hold, 'spin': res.spin, 'lines': res.lines, 'attack': _num(res.attack), 'b2b': res.b2b,
-                    'combo': res.combo, 'pc': res.pc, 'holes': holes})
-        evals.append({'value': evaluate(rows, garb), 'features': {'holes': holes, 'height': len(rows)}})
-    return out, evals
+        if n in gmap:  # piece_index=k: k번째(0-based) 락 직후 도착 (core.replay 규약). placement 의 holes/garbage_in/eval 에 반영한다
+            rows, garb, _ = add_garbage_rows(rows, garb, gmap[n]['lines'], gmap[n]['hole_x'])
+        pl = placement(pick)
+        pl['holes'] = Board(rows, garb).holes()
+        if n in gmap:
+            pl['garbage_in'] = gmap[n]['lines']
+        out.append(pl)
+        evals.append({'value': evaluate(rows, garb), 'features': {'holes': pl['holes'], 'height': len(rows)}})
+    return out, evals, pre
 
 
 def main():
     queue = generate_queue(QUEUE_SEED, 80)
     garbage = [{'piece_index': 12, 'lines': 2, 'hole_x': 4}, {'piece_index': 26, 'lines': 3, 'hole_x': 7}]
-    mine, ev_mine = run(queue, garbage, random.Random(1), 0.8)
-    bot, ev_bot = run(queue, garbage, random.Random(2), 0.0)
+    mine, ev_mine, pre_mine = run(queue, garbage, random.Random(1), 0.8)
+    bot, ev_bot, _ = run(queue, garbage, random.Random(2), 0.0)
     for i, p in enumerate(mine):
         p['t'] = int(i * 520 + (i % 5) * 70)
         p['frame'] = int(p['t'] * 60 / 1000)
@@ -84,9 +102,11 @@ def main():
     div = []
     for gain, i in sorted(gains, key=lambda x: x[1]):
         prev_holes = mine[i - 1]['holes'] if i else 0
-        div.append({'index': i, 'gain': round(gain, 2),
+        rows0, garb0, idx0, hold0, b2b0, combo0 = pre_mine[i]  # 내 상태에서 탐욕 최선수 (best 는 내 보드 기준이어야 힌트/연습에 쓸 수 있다)
+        bp = choose(rows0, garb0, idx0, hold0, b2b0, combo0, queue, random.Random(0), 0.0)
+        div.append({'index': i, 'gain': round(gain, 2), 'board_before': list(rows0),
                     'tags': ['hole_created'] if mine[i]['holes'] > prev_holes else ['low_eval'],
-                    'contrib': {'holes': mine[i]['holes'] - prev_holes}, 'mine': mine[i], 'best': bot[i], 'alternatives': [],
+                    'contrib': {'holes': mine[i]['holes'] - prev_holes}, 'mine': mine[i], 'best': placement(bp), 'alternatives': [],
                     'severity': 'high' if gain > 6 else 'mid' if gain > 3 else 'low', 'note': 'mock'})
     doc = {
         'schema': 'replay_compare/1',

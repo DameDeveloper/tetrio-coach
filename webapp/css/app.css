@@ -93,3 +93,10 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 .comment { min-height: 1.5em; margin: 8px 0; } .pick { columns: 2; }
 @media (max-width: 720px) { .demo { grid-template-columns: 1fr; } .kv { grid-template-columns: 90px 1fr; } .pick { columns: 1; } }
 .bcard small { display: block; }
+
+/* 연습 */
+.practice { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; align-items: start; }
+.prac-board { width: 62%; max-width: 280px; }
+.hint { min-height: 1.6em; font-weight: 600; } .keys { font-size: 12px; } .result h3 { color: var(--accent2); margin: 0 0 6px; }
+.practice-btn { display: inline-block; }
+@media (max-width: 720px) { .practice { grid-template-columns: 1fr; } }

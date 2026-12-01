@@ -78,3 +78,12 @@ placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0
 - `coverage.value`는 출처에 적힌 값을 옮긴 것이며 `verified:false`는 "solver 재계산 전"을 뜻한다. 재계산되면 `coverage.computed`(+`assumptions`)에 별도 기록.
 - `requires.pieces_any`: `[{pieces:[...], order?:[a,b]}]`, 하나라도 만족하면 통과하는 사전 필터. `order`는 큐 등장 순서(홀드 때문에 배치 순서와 다를 수 있음). `null` = 미상, `first_n:null` = 첫 bag 7개. `mirror_ok:true`이면 거울(S↔Z, L↔J) 합집합.
 - `output.pc_chance{value,basis,source,verified}`: PC 확률은 커버리지와 별도 필드. `fumen.note`, `fumen.page_count`, `legacy.ref_check{status,found_at,note,checked}` 허용.
+
+## garbage_events 규약 (확정, 정본 = core.replay)
+`garbage_events[i].piece_index = k`는 **0-based k번째 락 직후** 가비지가 올라온다는 뜻이다. 즉 소비자는 배치 k를 적용한 **뒤**, 배치 k+1을 적용하기 **전에** `lines`줄·`hole_x` 열로 가비지를 올린다. `placements[k].garbage_in`/`heights`/`holes`는 이 가비지가 반영된 값이다. 소비자(webui, solver, qa 검증기) 전원이 이 규약을 따른다.
+
+## replay_compare/1 추가 필드 (solver P2 반영, 하위호환)
+`source.queue_check`(match|offset|mismatch|unverified|no_events), `source.queue_trust`(high=match/offset, low), `rules_source`(replay_options|default_fallback), `warnings[]`, `bot_hints[].best_is_mine`, `bot_hints[].alternatives[]`, `bot_info.{nodes,cache_hits,cache_misses,truncated,elapsed_ms,profile}`. 출력 placement에서 `rows_after`/`next`/`hold_piece`는 제거됨. `round_idx`는 `extract_rounds` 결과 목록의 0-based 인덱스.
+
+## practice_session/1 확장 필드 (webui P3 반영)
+`placements[]`, `result.pieces`, `result.pps`, `result.attack` 허용.

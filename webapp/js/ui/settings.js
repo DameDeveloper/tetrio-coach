@@ -1,5 +1,5 @@
 // 설정 화면 껍데기: 핸들링/키 바인딩/언어/색약 팔레트. 저장은 서버 settings.json (토큰 필요).
-import { h } from '../lib/dom.js';
+import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { postJSON, token } from '../api.js';
 import { applyPalette } from '../render/theme.js';
@@ -8,7 +8,7 @@ export const DEFAULTS = {
   lang: '', colorblind: false, showGhost: true,
   handling: { das: 10, arr: 2, sdf: 6, lockDelay: 500 },
   keys: { left: 'ArrowLeft', right: 'ArrowRight', softDrop: 'ArrowDown', hardDrop: 'Space', cw: 'ArrowUp', ccw: 'KeyZ',
-    r180: 'KeyA', hold: 'KeyC', undo: 'Backspace', restart: 'KeyR' },
+    r180: 'KeyA', hold: 'KeyC', undo: 'Backspace', restart: 'KeyR', hint: 'KeyH' },
 };
 export const withDefaults = (s) => ({ ...DEFAULTS, ...s, handling: { ...DEFAULTS.handling, ...(s || {}).handling },
   keys: { ...DEFAULTS.keys, ...(s || {}).keys } });
@@ -34,7 +34,7 @@ export async function mount(root, ctx) {
     try { await postJSON('/api/settings', st); applyPalette(st); status.textContent = t('lab.set.saved'); }
     catch (e) { status.textContent = t('lab.set.save_failed', { error: e.message }); }
   };
-  root.replaceChildren(
+  setChildren(root, 
     h('h2', {}, t('lab.nav.settings')),
     h('div', { class: 'settings-grid' },
       h('label', {}, t('lab.set.language')), langSel,

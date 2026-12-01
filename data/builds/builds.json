@@ -64,7 +64,10 @@
     "source": "editorial"
    },
    "followups": [
-    "imperial-cross"
+    "imperial-cross",
+    "lst-stacking",
+    "kaidan",
+    "sakanas-tsd-pc"
    ],
    "prereqs": [],
    "tags": [
@@ -86,17 +89,19 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://harddrop.com/wiki/TKI_3_Opening",
      "title": "TKI 3 Opening (Hard Drop)",
      "kind": "wiki",
      "claims": [
+      "followups",
       "names",
-      "origin"
+      "origin",
+      "sequence"
      ],
-     "note": "검색 스니펫 기준: 일본어 명칭 開幕TSD, Tetris DS 플레이어 TKI가 고안한 셋업. 본문 미확인.",
+     "note": "본문 확인: 개시 TSD(開幕TSD) 셋업, Tetris DS 플레이어 TKI 고안, 기본형에서 TSD 3회 후 TST 마무리 가능. 이어가기로 LST Stacking, Kaidan 등 소개.",
      "accessed": "2026-11-30"
     },
     {
@@ -132,7 +137,18 @@
      "note": "페이지 실재(200). four.lol은 TKI가 일본 커뮤니티에서 C-Spin을 가리킨다고 주의 표기.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "dt-cannon",
@@ -192,7 +208,7 @@
     "assumptions": null
    },
    "output": {
-    "attack_lines": 11,
+    "attack_lines": null,
     "kind": "TSD→TST",
     "sequence": [
      "TSD",
@@ -212,7 +228,10 @@
     "source": "editorial"
    },
    "followups": [
-    "3d-cannon"
+    "3d-cannon",
+    "c-spin",
+    "anchor-set",
+    "4-wide-setups"
    ],
    "prereqs": [],
    "tags": [
@@ -234,17 +253,20 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://harddrop.com/wiki/Double_Triple_Cannon_Opener",
      "title": "Double Triple Cannon Opener (Hard Drop)",
      "kind": "wiki",
      "claims": [
-      "sequence",
-      "origin"
+      "counters",
+      "followups",
+      "names",
+      "origin",
+      "sequence"
      ],
-     "note": "스니펫 기준: TSD 다음 TST로 시작하는 T-Spin 오프너, TKI가 설계, 후속 스태킹 자유. 본문 미확인.",
+     "note": "본문 확인: 거의 모든 스태킹으로 이어갈 수 있음, 4-wide 후속 가능, DT-REN/DT-PC가 4-wide 오프너의 최고 카운터로 꼽힌다는 서술.",
      "accessed": "2026-11-30"
     },
     {
@@ -252,9 +274,12 @@
      "title": "Double Triple Cannon (Tetris Wiki)",
      "kind": "wiki",
      "claims": [
+      "names",
+      "origin",
+      "sequence",
       "variants"
      ],
-     "note": "스니펫 기준: TZ 베이스 DT Cannon은 초반 T/S/Z로도 가능. 본문 미확인.",
+     "note": "본문 확인: TKI가 설계한 TSD→TST 콤보 셋업. SRS의 TST 월킥을 이용. (이전 노트의 TZ 베이스 서술은 본문에서 확인하지 못함)",
      "accessed": "2026-11-30"
     },
     {
@@ -278,7 +303,17 @@
      "claims": [
       "output"
      ],
-     "note": "DT Cannon이 TSD + B2B TST로 11줄을 보낸다고 서술."
+     "note": "DT Cannon이 TSD + B2B TST로 11줄을 보낸다는 서술."
+    },
+    {
+     "url": "https://four.lol/methods/triple-double",
+     "title": "https://four.lol/methods/triple-double",
+     "accessed": "2026-11-30",
+     "kind": "doc",
+     "claims": [
+      "output"
+     ],
+     "note": "B2B 상태의 TD가 DT Cannon처럼 12줄을 보낸다는 서술."
     }
    ],
    "status": "unverified",
@@ -299,7 +334,35 @@
      "note": "페이지 실재(200). 출력 11줄은 four.lol 서술과 일치.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": false,
+    "note": "첫 백의 L, S, T는 회전·이동 없이 하드드롭만으로 놓을 수 있다고 서술.",
+    "source": "https://four.lol/methods/dt-cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [
+    {
+     "field": "attack_lines",
+     "claims": [
+      {
+       "value": 11,
+       "basis": "TSD + B2B TST (Practical openers 페이지)",
+       "source": "https://four.lol/openers/practical-openers"
+      },
+      {
+       "value": 12,
+       "basis": "B2B 유지 상태의 TD가 DT Cannon과 같은 12줄이라는 서술(Triple Double 페이지)",
+       "source": "https://four.lol/methods/triple-double"
+      }
+     ],
+     "note": "B2B 상태 가정이 달라 보이며 단일 값으로 확정하지 않음."
+    }
+   ]
   },
   {
    "id": "pco",
@@ -369,7 +432,10 @@
     ],
     "source": "editorial"
    },
-   "followups": [],
+   "followups": [
+    "pc-2nd",
+    "kaidan"
+   ],
    "prereqs": [],
    "tags": [
     "pc",
@@ -389,7 +455,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: moved (2026-11-30)."
     },
     {
      "url": "https://four.lol/perfect-clears/opener",
@@ -444,7 +510,18 @@
      "note": "기존 ref(four.lol/openers/pco/)는 404. 실제 페이지는 /perfect-clears/opener. legacy 텍스트의 84.6%는 PC 확률(I 홀드 조건)로 일치, \"coverage ~85%\"는 PC 확률과 커버리지를 섞은 표기(커버리지는 92.46%로 서술됨).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "hachispin",
@@ -529,7 +606,10 @@
     ],
     "source": "editorial"
    },
-   "followups": [],
+   "followups": [
+    "6-3-stacking",
+    "dpc-setups"
+   ],
    "prereqs": [],
    "tags": [
     "tspin",
@@ -549,16 +629,18 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://harddrop.com/wiki/Hachispin",
      "title": "Hachispin (Hard Drop)",
      "kind": "wiki",
      "claims": [
+      "names",
+      "sequence",
       "variants"
      ],
-     "note": "스니펫 기준: Pwn 변형, Surrealist S 변형 언급. 본문 미확인.",
+     "note": "본문 확인: TSS→TST→PC, 두 번째 I를 벽에서 2열 떨어뜨리면 PC 확률 약 69%, PC 후보는 찾기 어렵다고 서술.",
      "accessed": "2026-11-30"
     },
     {
@@ -592,10 +674,21 @@
     "ref_check": {
      "status": "ok",
      "found_at": "https://four.lol/openers/hachispin/",
-     "note": "페이지 실재(200). TSS→TST→PC 서술이 legacy 설명과 일치(출력 14줄은 미확인).",
+     "note": "페이지 실재(200). TSS→TST→PC 서술이 legacy 설명과 일치(출력 14줄은 미확인). four.lol 추가 서술: 실수 시 치명적이고 TSS로 시작해 같은 속도의 상대에게 많은 오프너로 쉽게 카운터된다.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "albatross",
@@ -682,7 +775,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://four.lol/openers/albatross",
@@ -728,7 +821,18 @@
      "note": "four.lol 페이지 실재(200), 위키 제목은 Albatross Special. 시퀀스 서술이 legacy와 일치. legacy의 15줄·커버리지 ~30%는 출처 미확인.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": true,
+    "note": "첫 백에서 소프트드롭이 필요한 경우가 많은 것이 큰 약점이라고 서술.",
+    "source": "https://four.lol/openers/albatross"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "mko",
@@ -800,7 +904,9 @@
     "source": "editorial"
    },
    "followups": [
-    "6-3-stacking"
+    "6-3-stacking",
+    "kaidan",
+    "stmb-cave"
    ],
    "prereqs": [],
    "tags": [
@@ -820,7 +926,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/opener_catalog",
@@ -865,7 +971,18 @@
      "note": "페이지 실재(200).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "잠재력을 쓰려면 상당한 스태킹 실력이 필요하고 초보자에겐 DT Cannon이 낫다고 서술.",
+    "source": "https://four.lol/openers/mko"
+   },
+   "conflicts": []
   },
   {
    "id": "c-spin",
@@ -940,7 +1057,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://avergrove.github.io/avergroves-learning-notes/docs/tetris/TSD_upgrade",
@@ -981,7 +1098,35 @@
      "note": "페이지 실재(200). TST→TSD 서술은 일치하나 legacy의 \"DT Cannon 변형\" 표현은 위키가 별개의 Triple Double Attack으로 설명(불일치 가능). four.lol은 TKI(開幕TSD)를 일본 커뮤니티에서 C-Spin이라 부른다고 주의 표기해 이름이 혼용됨.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "사고가 나기 쉬워 초보자에게 어렵다고 서술.",
+    "source": "https://harddrop.com/wiki/C-Spin"
+   },
+   "conflicts": [
+    {
+     "field": "names",
+     "claims": [
+      {
+       "value": "TKI(開幕TSD)를 일본 커뮤니티에서 C-Spin이라 부른다",
+       "basis": null,
+       "source": "https://four.lol/openers/tki"
+      },
+      {
+       "value": "C-Spin(TKI積み)은 TKI가 고안한 Triple Double Attack(TST 후 TSD)이고 TKI-3 Opening(開幕TSD)과 별개 페이지",
+       "basis": null,
+       "source": "https://harddrop.com/wiki/C-Spin"
+      }
+     ],
+     "note": "이름이 혼용되어 같은 빌드를 가리키는지 확정하지 않음."
+    }
+   ]
   },
   {
    "id": "stsd",
@@ -996,12 +1141,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@1gH8CeI8AeH8BeH8BeG8JeAglJhwwHexwIewwQeAAA?vhAAAe"
+     "v115@1ghlIeglFeh0AeglFeg0BeRpE8g0BeRpE8JeAgH"
     ],
     "verified": true,
     "source": "https://four.lol/methods/stsd",
-    "note": "four.lol STSD 페이지 첫 fumen",
-    "page_count": 3
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -1060,16 +1205,17 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://tetris.wiki/STSD_setups",
      "title": "STSD setups (Tetris Wiki)",
      "kind": "wiki",
      "claims": [
+      "followups",
       "names"
      ],
-     "note": "본문 미확인.",
+     "note": "본문 확인: 빈 열 위에도 STSD를 만들 수 있고 테트리스와 병용 가능, 변환(Trinity: TSD→STSD, King Crimson: TST→STSD) 소개.",
      "accessed": "2026-11-30"
     },
     {
@@ -1113,7 +1259,18 @@
      "note": "/wiki/STSD가 Super T-Spin Double 페이지로 연결(200).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "lst-stacking",
@@ -1185,7 +1342,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
     },
     {
      "url": "https://four.lol/methods/fractal",
@@ -1216,7 +1373,18 @@
      "note": "harddrop.com/wiki/LST_Stacking는 404, 위키 검색에서도 동일 제목 없음, four.lol/methods/lst-stacking도 404. 독립 출처 미발견: 개념 설명은 four.lol Fractal 절에서만 확인.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "imperial-cross",
@@ -1231,12 +1399,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@zgD8BeG8CeG8AeH8CeH8AeF8JeAgHKhwwHexwIewwP?eAAAvhAAAA"
+     "v115@zgC8BeE8RpCeXpAeVphlCenlAellJeAgH2gA8AeAAD?eRaglBewSTaTeyhAe1hJeAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/imperial-cross",
-    "note": "four.lol Imperial Cross 페이지 첫 fumen",
-    "page_count": 3
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 2
    },
    "variants": [],
    "mirror": null,
@@ -1294,16 +1462,17 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://tetris.wiki/Imperial_Cross_setups",
      "title": "Imperial Cross setups (Tetris Wiki)",
      "kind": "wiki",
      "claims": [
-      "names"
+      "names",
+      "variants"
      ],
-     "note": "본문 미확인.",
+     "note": "본문 확인: 두 번째 TSD를 TST로 바꿀 수 있고 그 경우 Triple Double Attack으로 이어질 수 있다고 서술.",
      "accessed": "2026-11-30"
     },
     {
@@ -1337,7 +1506,18 @@
      "note": "페이지 실재(200).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "fractal",
@@ -1352,11 +1532,11 @@
    },
    "fumen": {
     "pages": [
-     "v115@zgC8GeB8CeH8AeH8CeH8AeF8JeAgH/gywHewwjeAAA?vhAAAA"
+     "v115@pgglIeglIehlCeC8BeA8CeH8AeI8AeG8JeAgHVgQ4I?eR4IeQ4DfAAAtgg0Ieg0Heh0seAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/fractal",
-    "note": "four.lol Fractal 페이지 첫 fumen",
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
     "page_count": 3
    },
    "variants": [],
@@ -1415,7 +1595,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://four.lol/methods/fractal",
@@ -1448,7 +1628,18 @@
      "note": "페이지 실재(200). legacy의 \"이론적 무한 공격/실전 유지 극난\"은 출처에서 확인 못 함(출처는 높이 쌓기 가능과 드문 사용을 언급).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "4-wide",
@@ -1519,7 +1710,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: ok (2026-11-30)."
     },
     {
      "url": "https://harddrop.com/wiki/4-Wide_Setups",
@@ -1550,7 +1741,18 @@
      "note": "/wiki/Combo 실재(200, 제목 Combo). 4-wide는 /wiki/4-Wide_Setups에 별도 페이지가 있음.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "6-3-stacking",
@@ -1620,7 +1822,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
     },
     {
      "url": "https://four.lol/openers/mko",
@@ -1651,7 +1853,18 @@
      "note": "harddrop.com/wiki/6-3_Stacking는 404, 위키 검색에 동일 제목 없음. 독립 출처 미발견.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "downstacking",
@@ -1720,7 +1933,7 @@
      "accessed": null,
      "kind": "legacy",
      "claims": [],
-     "note": "기존 dict의 ref. 실재 여부와 내용 일치 미확인."
+     "note": "기존 dict의 ref. 실재 확인 결과: missing (2026-11-30)."
     }
    ],
    "status": "unverified",
@@ -1741,7 +1954,18 @@
      "note": "harddrop.com/wiki/Downstacking는 404. 위키 검색에는 \"Downstacking Guide\"가 있어 대체 후보(내용 미확인).",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "cheese-race",
@@ -1823,7 +2047,18 @@
      "note": "legacy ref가 비어 있고 출처 미발견.",
      "checked": "2026-11-30"
     }
-   }
+   },
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "gamushiro-stacking",
@@ -1914,7 +2149,8 @@
     "source": "editorial"
    },
    "followups": [
-    "dpc-setups"
+    "dpc-setups",
+    "4-wide-setups"
    ],
    "prereqs": [],
    "tags": [
@@ -1958,7 +2194,35 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [
+    {
+     "field": "origin",
+     "claims": [
+      {
+       "value": "Mr. Goods",
+       "basis": null,
+       "source": "https://harddrop.com/wiki/Gamushiro_Stacking"
+      },
+      {
+       "value": "KMGZ",
+       "basis": null,
+       "source": "https://four.lol/openers/gamushiro"
+      }
+     ],
+     "note": "제작자 표기가 출처마다 다르다(미확정)."
+    }
+   ]
   },
   {
    "id": "dot-cannon",
@@ -2030,7 +2294,7 @@
    "text": {
     "summary_ko": "C-Spin으로 시작해 PC로 이어지는 오프너. Gamushiro보다 단순하며 주요 형태는 5개 minimal로 세 번째 백 PC 확률이 85.24%다.",
     "strengths_ko": "경로가 단순해 외울 해법이 적다.",
-    "weaknesses_ko": null,
+    "weaknesses_ko": "PC 확률이 가장 높은 형태가 아니라 PC 실패 시 경로를 알아야 하고, 중반으로 이어가기는 쉽지 않다고 서술.",
     "counters_ko": null
    },
    "sources": [
@@ -2049,7 +2313,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "ms2",
@@ -2139,7 +2414,18 @@
     }
    ],
    "status": "unverified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "stray-cannon",
@@ -2223,7 +2509,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "breakerspin",
@@ -2311,7 +2608,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "eagle-sp",
@@ -2393,7 +2701,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sdt-cannon",
@@ -2479,7 +2798,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "okey-cannon",
@@ -2567,7 +2897,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "두 번째 백에서 Z를 소프트드롭하며 회전해야 하는 경우가 있다고 서술.",
+    "source": "https://harddrop.com/wiki/Okey-Cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "bt-cannon",
@@ -2628,7 +2969,8 @@
    "followups": [
     "trinity",
     "stsd",
-    "4-wide-setups"
+    "4-wide-setups",
+    "c-spin"
    ],
    "prereqs": [
     "dt-cannon"
@@ -2642,7 +2984,7 @@
    "text": {
     "summary_ko": "TCM-β가 고안한 TSD→TST 셋업으로 DT Cannon의 TSD 부분을 한 칸 옮긴 형태. 26_nameless의 BT Cannon→C-Spin→PC 루프가 오프너로 인기이며 T 5개로 TSD, TST, TST, TSD를 만든다. 3번째 백에서 두 경로로 갈라진다.",
     "strengths_ko": "루프가 공격 효율이 좋다고 서술됨.",
-    "weaknesses_ko": null,
+    "weaknesses_ko": "DT Cannon이나 Triple Double처럼 더 찾기 쉽고 만들기 쉬운 비슷한 셋업과 비교해 압도적인 이점이 없다는 서술.",
     "counters_ko": null
    },
    "sources": [
@@ -2671,7 +3013,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "ajanba-tsd",
@@ -2766,7 +3119,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "blue-dire-mondo",
@@ -2853,7 +3217,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sdpc-spin",
@@ -2908,7 +3283,10 @@
     "tier_hint": null,
     "source": "editorial"
    },
-   "followups": [],
+   "followups": [
+    "6-3-stacking",
+    "dt-cannon"
+   ],
    "prereqs": [],
    "tags": [
     "pc",
@@ -2946,7 +3324,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "rainfall-stacking",
@@ -3021,7 +3410,18 @@
     }
    ],
    "status": "unverified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "grace-system",
@@ -3097,7 +3497,7 @@
     "hold_dependent"
    ],
    "text": {
-    "summary_ko": "T를 홀드에 둔 경우 PC 확률 88.57%인 오프너로 약 5번에 1번 쌓을 수 있다. 대전보다 PC 연습용이며 4x4 해법 학습에 좋다. Hard Drop 위키는 4줄 클리어 후 PC 확률을 26.19%(220/840)로 적어 조건이 달라 보인다.",
+    "summary_ko": "T를 홀드에 두고 나머지 6피스로 6x4 직사각형을 만드는 PC 오프너. 이어지는 4피스로 PC 확률은 약 88.6%(four.lol 88.57%, 위키 88.6%)이며 약 5번에 1번 쌓을 수 있다. 대전보다 PC 연습용이고 4x4 해법 학습에 좋다.",
     "strengths_ko": "4x4 해법 학습에 좋다.",
     "weaknesses_ko": "대전에서는 잘 쓰이지 않는다.",
     "counters_ko": null
@@ -3123,13 +3523,26 @@
      "accessed": "2026-11-30",
      "kind": "wiki",
      "claims": [
-      "pc_chance"
+      "names",
+      "pc_chance",
+      "requires"
      ],
-     "note": "위키는 26.19%를 기재(조건 상이)."
+     "note": "위키: T를 첫 백 내내 홀드, 6x4 사각형, PC 확률 88.6%."
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "dpc-setups",
@@ -3252,7 +3665,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "pc-spin",
@@ -3316,7 +3740,7 @@
    "text": {
     "summary_ko": "Aitch가 고안한 Triple Double 오프너. TST로 시작해 TSD 또는 TSS를 거쳐 6줄 또는 8줄 뒤 PC로 끝난다. 이름은 PC와 C-Spin의 합성어이며 6줄 PC용과 8줄 PC용 두 가지 셋업이 같은 이름으로 불린다.",
     "strengths_ko": null,
-    "weaknesses_ko": null,
+    "weaknesses_ko": "제작자가 첫 백이 잘 나오지 않는 것이 큰 단점이라 했고, 첫 백 의존도가 가장 큰 오프너 중 하나로 서술.",
     "counters_ko": null
    },
    "sources": [
@@ -3335,7 +3759,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "trinity",
@@ -3389,7 +3824,9 @@
     "tier_hint": null,
     "source": "editorial"
    },
-   "followups": [],
+   "followups": [
+    "dt-cannon"
+   ],
    "prereqs": [],
    "tags": [
     "tsd",
@@ -3416,7 +3853,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "anchor-set",
@@ -3432,11 +3880,11 @@
    },
    "fumen": {
     "pages": [
-     "v115@ThH8CeG8JeAgHIhg0Ieg0Heh0ReAAAzgwhI8whI8wh?AeH8whceAAA"
+     "v115@hgH8CeI8AeH8BeH8ywH8wwI8AeG8JeAgHJhwwHexwI?ewwQeAAAIhg0Ieg0Heh0ReAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/anchor-set",
-    "note": "four.lol Anchor Set 페이지 첫 fumen",
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
     "page_count": 3
    },
    "variants": [],
@@ -3503,7 +3951,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "tsd-upgrade",
@@ -3580,7 +4039,18 @@
     }
    ],
    "status": "unverified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "4-wide-setups",
@@ -3642,7 +4112,7 @@
     "summary_ko": "4열 콤보 셋업. 가장 어렵고 위험하지만 가장 긴 콤보와 큰 공격이 가능하다. 한 칸 구멍 또는 인접한 2~3칸 구멍이 남도록 줄을 지워야 S/Z/O가 콤보를 끊지 않는다. 홀드가 있어야 제대로 동작한다고 서술.",
     "strengths_ko": "가장 긴 콤보와 큰 공격.",
     "weaknesses_ko": "유지가 어렵고 위험하다.",
-    "counters_ko": null
+    "counters_ko": "DT Cannon 후속(DT-REN, DT-PC)이 4-wide 오프너의 최고 카운터 중 하나로 꼽힌다는 위키 서술."
    },
    "sources": [
     {
@@ -3666,11 +4136,32 @@
      "claims": [
       "rules"
      ],
-     "note": "검색 스니펫만 확인: TETR.IO 콤보 규칙이 4-wide를 약화했다는 서술(본문 미확인)."
+     "note": "본문 확인: TETR.IO 기본 콤보 규칙(Multiplier)이 4-wide를 크게 약화하고 Quad/T-Spin 마무리 콤보에 큰 스파이크를 준다고 서술."
+    },
+    {
+     "url": "https://harddrop.com/wiki/Double_Triple_Cannon_Opener",
+     "title": "Double Triple Cannon Opener (Hard Drop)",
+     "accessed": "2026-11-30",
+     "kind": "wiki",
+     "claims": [
+      "counters"
+     ],
+     "note": "본문 확인: DT-REN/DT-PC가 4-wide 오프너의 최고 카운터로 꼽힌다는 서술."
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "combo-setups",
@@ -3750,7 +4241,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "9-0-stacking",
@@ -3824,7 +4326,18 @@
     }
    ],
    "status": "unverified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "mountainous-stacking",
@@ -3904,7 +4417,7 @@
    "text": {
     "summary_ko": "Triple Double 오프너. 두 번째 백에서 TST, 세 번째 백에서 PC 기회(또는 TSD 후 PC)를 만든다. 초반 I와 L/J 시작에 쓰며 J(거울형은 L)는 홀드에 둔다.",
     "strengths_ko": null,
-    "weaknesses_ko": null,
+    "weaknesses_ko": "일부 방법은 TST 뒤에 L을 놓아야 하거나 L/S를 늦게 받고 S를 계속 홀드해야 하는 등 조립이 까다롭다.",
     "counters_ko": null
    },
    "sources": [
@@ -3923,7 +4436,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sailboat",
@@ -3985,7 +4509,8 @@
    },
    "followups": [
     "3d-cannon",
-    "fractal"
+    "fractal",
+    "stmb-cave"
    ],
    "prereqs": [],
    "tags": [
@@ -4018,13 +4543,25 @@
      "accessed": "2026-11-30",
      "kind": "wiki",
      "claims": [
+      "followups",
       "names"
      ],
-     "note": "위키 페이지(내용 미확인)."
+     "note": "본문 확인: 다양한 첫 백에서 성립해 대전에서 PC에 대한 대응으로 쓸 수 있고, TST 이후 STMB Cave 등 여러 후속이 있다고 서술."
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "new-dt-cannon",
@@ -4123,7 +4660,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "black-tea-cannon",
@@ -4217,7 +4765,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "두 번째 백 스태킹에서 자주 소프트드롭이 필요하다고 서술.",
+    "source": "https://four.lol/openers/black-tea-cannon"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "viper",
@@ -4308,7 +4867,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "mr-tspin-std",
@@ -4406,7 +4976,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": false,
+    "note": "처음 두 T-Spin을 세팅할 때 소프트드롭이 필요 없다고 서술.",
+    "source": "https://four.lol/openers/mr-tspin"
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sd-pc",
@@ -4512,7 +5093,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": true,
+    "note": "TSS와 TSD를 세팅할 때 소프트드롭이 자주 필요(TSD 백에서 최대 3회)해 공격이 느리다고 서술.",
+    "source": "https://four.lol/openers/sd-pc"
+   },
+   "audience": {
+    "level": "beginner",
+    "note": "제작자가 초보자용으로 권장한다고 서술.",
+    "source": "https://four.lol/openers/sd-pc"
+   },
+   "conflicts": []
   },
   {
    "id": "tt-pc",
@@ -4627,7 +5219,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "beginner",
+    "note": "제작자가 초보자용으로 권장한다고 서술.",
+    "source": "https://four.lol/openers/tt-pc"
+   },
+   "conflicts": []
   },
   {
    "id": "luna-special",
@@ -4714,7 +5317,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "3d-cannon",
@@ -4807,7 +5421,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "rabbit-stacking",
@@ -4914,7 +5539,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "honey-cup",
@@ -5024,7 +5660,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "pelican-opener",
@@ -5125,7 +5772,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "fast-dt",
@@ -5208,7 +5866,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "perfect-dt",
@@ -5293,7 +5962,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sbsd",
@@ -5378,7 +6058,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "dt-cannon-2",
@@ -5434,7 +6125,9 @@
     "tier_hint": null,
     "source": "editorial"
    },
-   "followups": [],
+   "followups": [
+    "c-spin"
+   ],
    "prereqs": [
     "dt-cannon"
    ],
@@ -5463,7 +6156,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "air-tsd",
@@ -5546,7 +6250,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "hajin-stacking",
@@ -5635,7 +6350,18 @@
     }
    ],
    "status": "partial",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "donation",
@@ -5725,7 +6451,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "kaidan",
@@ -5741,12 +6478,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@9gF8DeG8CeH8BeI8KeAgH2gzhLeAtHeBtHeAtUeAAA?"
+     "v115@9gE8Q4DeF8Q4CeG8Q4BeH8Q4KeAgH"
     ],
     "verified": true,
     "source": "https://four.lol/methods/kaidan",
-    "note": "four.lol Kaidan 페이지 첫 fumen",
-    "page_count": 2
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -5812,7 +6549,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "parapet",
@@ -5900,7 +6648,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "polymer-tspin",
@@ -5915,12 +6674,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@heQpIeQpAeD8yhAeQpDeA8AewhBeQpCeB8AewhBeQp?B8BeA8yhAeQpB8AeB8DeQpIeQpIeQpBeC8wwBewwQpDeA8x?wAewwQpCeB8wwAexwQpA8BeB8wwBewwQpB8AeB8DeQpIeQp?IeQpBeC8S4AeQpDeA8Q4CeQpDeA8R4BeQpB8BeA8Q4CeQpC?8AeA8JeAqH"
+     "v115@zgA8zhEeR4HeA8R4GeB8BeI8AeF8JeAgligQ4GeBtR?4FewhRpg0EewhQLIeRLkeAAAqgBPIehWQeh0keAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/polymer-tspin",
-    "note": "four.lol Polymer T-Spins 페이지 첫 fumen",
-    "page_count": 1
+    "note": "four.lol 페이지의 3번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 3
    },
    "variants": [],
    "mirror": null,
@@ -5985,7 +6744,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "shachiku-train",
@@ -6001,12 +6771,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@xgD8FeF8DeF8DeI8AeI8AeB8JeAgHigAtHeBtHeAtC?ehlGeR4glFeR4AeglfeAAA2gywHewwseAAAvhAAAAugAtHe?BtHeAtseAAA"
+     "v115@xgD8FeF8AeR4AeF8R4BeI8AeI8AeB8JeAgH5ghlIeg?lIeglfeAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/shachiku-train",
-    "note": "four.lol Shachiku Train 페이지 첫 fumen",
-    "page_count": 5
+    "note": "four.lol 페이지의 4번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 2
    },
    "variants": [],
    "mirror": null,
@@ -6074,7 +6844,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "stmb-cave",
@@ -6163,7 +6944,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "triple-double",
@@ -6179,12 +6971,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@pgD8BeG8CeG8AeI8BeH8AeJ8AeE8JeAgHAhwwIexwH?ewwZeAAAvhAAAA"
+     "v115@pgB8h0FeB8g0GeB8g0AehlG8BeglG8AeA8glH8AeE8?JeAgH"
     ],
     "verified": true,
     "source": "https://four.lol/methods/triple-double",
-    "note": "four.lol Triple Double 페이지 첫 fumen",
-    "page_count": 3
+    "note": "four.lol 페이지의 4번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -6252,7 +7044,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "tst-setups",
@@ -6268,12 +7071,12 @@
    },
    "fumen": {
     "pages": [
-     "v115@zgD8FeC8GeC8AeI8BeH8AeF8JeAgHKhwwIexwHewwP?eAAAvhAAAA"
+     "v115@zgA8ilFeA8glHeC8AeI8BeH8AeF8JeAgH"
     ],
     "verified": true,
     "source": "https://four.lol/methods/tspin-triple",
-    "note": "four.lol TST 페이지 첫 fumen",
-    "page_count": 3
+    "note": "four.lol 페이지의 2번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
+    "page_count": 1
    },
    "variants": [],
    "mirror": null,
@@ -6321,7 +7124,7 @@
    "text": {
     "summary_ko": "중반에 TST를 만드는 4가지 방법을 정리한 문서. 노치와 두 단 계단이 대표적이며 L/J 외의 조합이 스택을 더 깔끔하게 만들 때도 있다. 노치를 보면 반사적으로 TST를 만들지 말고 STMB Cave 등도 비교하라는 조언.",
     "strengths_ko": null,
-    "weaknesses_ko": null,
+    "weaknesses_ko": "Double TST는 스파이크용이지만 중반에 만들기에는 위험하다고 서술.",
     "counters_ko": null
    },
    "sources": [
@@ -6339,7 +7142,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "yoshihiro-sd",
@@ -6355,11 +7169,11 @@
    },
    "fumen": {
     "pages": [
-     "v115@HhF8DeG8CeI8KeAgHQhwwHexwIewwJeAAAvhAAAA"
+     "v115@CgB8GeC8hlDeE8glCeF8glAeI8AeI8AeI8AeI8AeI8?AeI8AeD8JeAgHQgwwIexwHewwJfAAAvhAAAA"
     ],
     "verified": true,
     "source": "https://four.lol/methods/yoshihiro",
-    "note": "four.lol Yoshihiro 페이지 첫 fumen",
+    "note": "four.lol 페이지의 6번째 fumen(첫 페이지에 완성된 피스가 칠해진 첫 fumen, 개요 그림이 아닌 연습용 후보)",
     "page_count": 3
    },
    "variants": [],
@@ -6425,7 +7239,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "sakanas-tsd-pc",
@@ -6517,7 +7342,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   },
   {
    "id": "ilsz-pc",
@@ -6606,7 +7442,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": "advanced",
+    "note": "풀기가 매우 어렵고 초보자는 PCO나 Grace System을 권한다고 서술.",
+    "source": "https://four.lol/perfect-clears/ILSZ"
+   },
+   "conflicts": []
   },
   {
    "id": "pc-2nd",
@@ -6691,7 +7538,18 @@
     }
    ],
    "status": "verified",
-   "legacy_ref": null
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": []
   }
  ],
  "tier_recommendations": {

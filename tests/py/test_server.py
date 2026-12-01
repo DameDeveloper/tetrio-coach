@@ -101,9 +101,47 @@ def test_post_body_validation_400(srv):
     for body in (b"{not json", b"[1,2]", b"\xff\xfe", b"123"):
         st, j, _ = req(srv, "POST", "/api/settings", body=body)
         assert (st, j) == (400, {"error": "bad json"}), body
+
+
+def _raw_post(srv, content_length, body=b""):
+    """원시 소켓으로 POST. 서버가 Content-Length 만 보고 거절하면 본문을 읽지 않고 연결을 닫으므로,
+    본문 전송은 하지 않거나(헤더만) 전송 오류를 허용한다. 응답 상태줄 첫 줄을 반환(없으면 None)."""
+    import socket
+    head = (f"POST /api/settings HTTP/1.1\r\nHost: 127.0.0.1:{srv.port}\r\nX-Lab-Token: {srv.token}\r\n"
+            f"Content-Type: application/json\r\nContent-Length: {content_length}\r\nConnection: close\r\n\r\n").encode()
+    with socket.create_connection(("127.0.0.1", srv.port), timeout=5) as s:
+        s.sendall(head)
+        try:
+            if body:
+                s.sendall(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # 서버가 이미 400 을 쓰고 닫음 — 정상 경쟁
+        data = b""
+        try:
+            while b"\r\n" not in data:
+                chunk = s.recv(4096)
+                if not chunk:
+                    break
+                data += chunk
+        except ConnectionResetError:
+            pass
+        return data.split(b"\r\n", 1)[0].decode("latin-1") if data else None
+
+
+def test_oversized_content_length_rejected_without_body(srv):
+    """결정적: 본문을 보내지 않아도 Content-Length(1,000,001) 만으로 400 이어야 한다(서버는 본문을 읽지 않음)."""
+    for n in (1_000_001, 5_000_000, -1):
+        line = _raw_post(srv, n)
+        assert line is not None and " 400 " in line, (n, line)
+
+
+def test_oversized_actual_body_never_accepted(srv):
+    """실제로 큰 본문을 보내면 400 이거나(응답 도착) 서버가 먼저 닫음(응답 유실). 어느 쪽이든 200 은 아니고, 설정이 저장되지 않아야 한다."""
     big = json.dumps({"x": "a" * 1_000_001}).encode()
-    st, j, _ = req(srv, "POST", "/api/settings", body=big)
-    assert st == 400 and j == {"error": "bad json"}
+    line = _raw_post(srv, len(big), big)
+    assert line is None or " 400 " in line, line
+    st, j, _ = req(srv, "GET", "/api/settings")
+    assert st == 200 and "x" not in (j or {})
 
 
 def test_settings_roundtrip(srv):

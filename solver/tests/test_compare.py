@@ -1,0 +1,100 @@
+"""compare/bot/divergence 종단 테스트(합성 ttrm = engine 오라클 스트림). 실제 사용자 리플레이가 아니므로 '봇 > 사람' 주장은 하지 않는다."""
+import json
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+from check_replay import to_ttrm  # noqa: E402
+
+from core.rules import Rules  # noqa: E402
+from solver import beam, bot, evaluate as ev  # noqa: E402
+from solver.compare import build_replay_compare  # noqa: E402
+from solver.verify_compare import verify  # noqa: E402
+
+CASES = json.loads((ROOT / "tests/fixtures/frames/frames.json").read_text(encoding="utf-8"))["cases"]
+
+
+def short_case(garbage):
+    cands = [(len(c["locks"]), i) for i, c in enumerate(CASES) if (c["garbage"] is not None) == garbage]
+    return min(cands)[1]
+
+
+def test_compare_schema_and_legality_with_garbage():
+    i = short_case(True)
+    res = build_replay_compare(to_ttrm(CASES[i]), "oracle", 0, None, None, "fast")
+    assert res["schema"] == "replay_compare/1"
+    assert res["source"]["queue_trust"] == "high" and res["bot_policy"]["garbage"] == "inject_by_piece_index"
+    assert res["rules_source"] in ("replay_options", "default_fallback")
+    assert len(res["mine"]) == len(res["bot"]) == len(res["bot_hints"]) == len(res["eval"]["mine"])
+    rep = verify(res)
+    assert rep["ok"], rep["errors"]
+    assert rep["counts"]["bot_unreachable"] == 0
+
+
+def test_hints_never_below_mine_and_forced_root_present():
+    i = short_case(False)
+    res = build_replay_compare(to_ttrm(CASES[i]), "oracle", 0, None, None, "fast")
+    for h in res["bot_hints"]:
+        assert h["value_mine"] is not None
+        assert h["value_best"] >= h["value_mine"] - 1e-9
+        if h["best_is_mine"]:
+            assert abs(h["value_best"] - h["value_mine"]) < 1e-9
+    for d in res["divergence"]:
+        assert d["gain"] >= 3.0 and d["severity"] in ("low", "mid", "high") and d["tags"]
+        assert len(d["alternatives"]) <= 3
+
+
+def test_cancel_and_progress():
+    i = short_case(False)
+    ev_ = threading.Event()
+    seen = []
+
+    def cb(f, s):
+        seen.append((f, s))
+        if f > 0.1:
+            ev_.set()
+
+    with pytest.raises(beam.Cancelled):
+        build_replay_compare(to_ttrm(CASES[i]), "oracle", 0, cb, ev_, "fast")
+    assert seen and seen[0][1] == "start"
+
+
+def test_no_events_uses_synthetic_queue():
+    ttrm = {"replay": {"rounds": [[{"username": "nobody", "replay": {}}]]}}
+    res = build_replay_compare(ttrm, "nobody", 0, None, None, "fast", synthetic_pieces=12)
+    assert res["mine"] == [] and len(res["bot"]) == 12 and res["source"]["queue_trust"] == "low"
+    assert verify(res)["ok"]
+
+
+def test_bot_legal_under_nondefault_rules():
+    rules = Rules(allow180=False, spin_mode="all")
+    ctx = beam.Context(rules, ev.load_weights(), beam.PROFILES["fast"])
+    from core.queue import generate_queue
+    q = generate_queue(5, 60, "7-bag")
+    pls, evs, info = bot.ghost_run(ctx, q, [{"piece_index": 3, "lines": 2, "hole_x": 4}], 16)
+    res = {"schema": "replay_compare/1", "rules": dict(rules.__dict__), "queue": q, "garbage_events": [{"piece_index": 3, "lines": 2, "hole_x": 4}],
+           "mine": [], "bot": pls, "bot_policy": {"garbage": "inject_by_piece_index"}}
+    rep = verify(res)
+    assert rep["ok"], rep["errors"]
+
+
+def _run(seed, tmp, i):
+    code = ("import sys, json; sys.path.insert(0, %r); sys.path.insert(0, %r)\n"
+            "from check_replay import to_ttrm\nfrom solver.compare import build_replay_compare\n"
+            "d = json.load(open(%r))['cases'][%d]\n"
+            "r = build_replay_compare(to_ttrm(d), 'oracle', 0, None, None, 'fast')\n"
+            "r['bot_info'].pop('elapsed_ms'); print(json.dumps(r, sort_keys=True))\n") % (
+        str(ROOT), str(ROOT / "tests/fixtures"), str(ROOT / "tests/fixtures/frames/frames.json"), i)
+    env = dict(os.environ, PYTHONHASHSEED=str(seed))
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True).stdout
+
+
+def test_deterministic_across_hash_seeds(tmp_path):
+    i = short_case(True)
+    assert _run(1, tmp_path, i) == _run(2, tmp_path, i)

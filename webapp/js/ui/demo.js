@@ -1,5 +1,5 @@
 // 빌드 시연: fumen 페이지 단계 이동 / 자동 재생 / 미러 토글. fumen 은 engine fumen.decode (gamefacade 경유).
-import { h } from '../lib/dom.js';
+import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { loadBuilds, nameOf, fumenOf, infoPanel, statusBadge } from '../lib/builds.js';
 import { decodeFumenList, pageView, hashGrid as hashOf } from '../lib/gamefacade.js';
@@ -10,11 +10,11 @@ const PAGE_MS = 900;
 
 export async function mount(root, ctx, params) {
   let all;
-  try { all = await loadBuilds(); } catch (e) { root.replaceChildren(h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
+  try { all = await loadBuilds(); } catch (e) { setChildren(root, h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
   const byId = new Map(all.map((b) => [b.id, b]));
   const id = params[0];
   if (!id) { // 선택 화면
-    root.replaceChildren(h('h2', {}, t('lab.nav.demo')), h('p', { class: 'muted' }, t('lab.demo.pick')),
+    setChildren(root, h('h2', {}, t('lab.nav.demo')), h('p', { class: 'muted' }, t('lab.demo.pick')),
       h('ul', { class: 'pick' }, all.map((b) => h('li', {}, fumenOf(b).length ? h('a', { href: '#/demo/' + encodeURIComponent(b.id) }, nameOf(b))
         : h('span', { class: 'muted' }, `${nameOf(b)} — ${t('lab.b.no_fumen_short')}`)))));
     ctx.hooks.view = { name: 'demo', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},
@@ -22,18 +22,18 @@ export async function mount(root, ctx, params) {
     return { unmount() { ctx.hooks.view = null; } };
   }
   const b = byId.get(id);
-  if (!b) { root.replaceChildren(h('p', { class: 'error' }, t('lab.b.not_found', { id })), h('a', { href: '#/demo' }, t('lab.b.back'))); return { unmount() {} }; }
+  if (!b) { setChildren(root, h('p', { class: 'error' }, t('lab.b.not_found', { id })), h('a', { href: '#/demo' }, t('lab.b.back'))); return { unmount() {} }; }
   const head = [h('p', {}, h('a', { href: '#/builds/' + encodeURIComponent(id) }, '← ' + t('lab.b.detail'))), h('h2', {}, nameOf(b), ' ', statusBadge(b))];
   const strings = fumenOf(b);
   const stateOnly = (extra) => { ctx.hooks.view = { name: 'demo', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},
     getState: () => ({ buildId: id, page: 0, pages: 0, mirrored: false, playing: false, ...extra }) }; return { unmount() { ctx.hooks.view = null; } }; };
   if (!strings.length) { // 빈 상태: fumen 이 아직 수집되지 않은 빌드
-    root.replaceChildren(...head, h('div', { class: 'banner', role: 'note' }, t('lab.demo.empty')), infoPanel(b, byId));
+    setChildren(root, ...head, h('div', { class: 'banner', role: 'note' }, t('lab.demo.empty')), infoPanel(b, byId));
     return stateOnly({ empty: true });
   }
   let pages;
   try { pages = decodeFumenList(strings); if (!pages.length) throw new Error('no pages'); } catch (e) {
-    root.replaceChildren(...head, h('p', { class: 'error' }, t('lab.demo.decode_error', { error: e.message })), infoPanel(b, byId));
+    setChildren(root, ...head, h('p', { class: 'error' }, t('lab.demo.decode_error', { error: e.message })), infoPanel(b, byId));
     return stateOnly({ empty: false, error: String(e.message) });
   }
   const last = pages.length - 1, st = { page: 0, playing: false, speed: 1, mirror: false, acc: 0 };
@@ -46,12 +46,12 @@ export async function mount(root, ctx, params) {
   const speedSel = h('select', { 'aria-label': t('lab.cmp.speed'), onchange: (e) => { st.speed = +e.target.value; } },
     [0.5, 1, 2, 4].map((v) => h('option', { value: v, selected: v === 1 }, v + 'x')));
   const mirrorChk = h('input', { type: 'checkbox', onchange: (e) => { st.mirror = e.target.checked; render(); } });
-  root.replaceChildren(...head, h('div', { class: 'demo' },
+  setChildren(root, ...head, h('div', { class: 'demo' },
     h('div', { class: 'side' }, h('div', { class: 'board-wrap' }, cv), comment,
       h('div', { class: 'cmp-controls' }, btn('|<', t('lab.cmp.first'), () => setPage(0)), btn('<', t('lab.cmp.prev_piece'), () => setPage(st.page - 1)), bPlay,
         btn('>', t('lab.cmp.next_piece'), () => setPage(st.page + 1)), btn('>|', t('lab.cmp.last'), () => setPage(last)), slider, label, speedSel,
         h('label', { class: 'row', title: b.mirror === false ? t('lab.demo.no_mirror') : null }, mirrorChk, t('lab.demo.mirror')))),
-    infoPanel(b, byId)));
+    h('div', {}, h('p', { class: 'muted', role: 'note' }, t('lab.demo.overview_note')), infoPanel(b, byId))));
   const view = new BoardView(cv);
   const clamp = (p) => Math.max(0, Math.min(last, Math.round(p)));
   function setPage(p) { st.page = clamp(p); st.acc = 0; render(); }

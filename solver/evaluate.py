@@ -73,22 +73,24 @@ def tslots(rows) -> dict:
     return {"tsd": tsd, "tst": tst, "exempt": exempt}
 
 
-def features(rows, hold=None, queue=(), b2b=0) -> dict:
-    """상태 특징. hold/queue는 대문자 피스 문자, queue는 넥스트(앞 5개만 사용)."""
-    rows = [r & FULL for r in rows]
-    while rows and rows[-1] == 0:
-        rows.pop()
+def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
+    """상태 특징. hold/queue는 대문자 피스 문자, queue는 넥스트(앞 5개만 사용).
+
+    clean=True면 rows가 이미 10비트 마스크·끝 빈 행 없음임을 가정한다(빔서치 핫패스). 기본은 방어적으로 정리한다.
+    """
+    if not clean:
+        rows = [r & FULL for r in rows]
+        while rows and rows[-1] == 0:
+            rows.pop()
     n = len(rows)
     h = heights(rows)
-    maxh = max(h) if h else 0
+    maxh = max(h) if n else 0
 
     # 구멍/오버행: 위에서 아래로 내려오며 '덮인 빈칸'을 센다
     covered = 0
-    sealed_n = over_n = cover_n = 0
+    sealed_n = over_n = 0
     over_cells = []
-    depth = [0] * W  # 열별 위에서부터 채워진 칸 수
-    cover_seen = [False] * W
-    cover = [0] * W
+    sealed_top = {}  # 열 -> 가장 위쪽 밀폐 구멍의 y
     for y in range(n - 1, -1, -1):
         r = rows[y]
         ec = ~r & covered & FULL
@@ -96,38 +98,43 @@ def features(rows, hold=None, queue=(), b2b=0) -> dict:
             left = ((r << 1) | 1) & FULL
             right = (r >> 1) | (1 << (W - 1))
             sealed = ec & left & right
-            sealed_n += bin(sealed).count("1")
             over = ec & ~sealed
-            m = over
-            while m:
-                b = m & -m
-                over_cells.append((b.bit_length() - 1, y))
-                m ^= b
-            over_n += bin(over).count("1")
-            m = sealed
-            while m:
-                b = m & -m
-                c = b.bit_length() - 1
-                if not cover_seen[c]:
-                    cover_seen[c] = True
-                    cover[c] = depth[c]
-                m ^= b
-        m = r
-        while m:
-            b = m & -m
-            depth[b.bit_length() - 1] += 1
-            m ^= b
+            if sealed:
+                sealed_n += sealed.bit_count()
+                m = sealed
+                while m:
+                    b = m & -m
+                    sealed_top.setdefault(b.bit_length() - 1, y)
+                    m ^= b
+            if over:
+                over_n += over.bit_count()
+                m = over
+                while m:
+                    b = m & -m
+                    over_cells.append((b.bit_length() - 1, y))
+                    m ^= b
         covered |= r
-    cover_n = sum(min(c, 6) for c in cover)
+    cover_n = 0
+    for c, yh in sealed_top.items():  # 구멍 위에 쌓인 칸 수(열당 상한 6)
+        cover_n += min(6, sum((rows[yy] >> c) & 1 for yy in range(yh + 1, n)))
 
-    slots = tslots(rows)
-    over_n -= sum(1 for c in over_cells if c in slots["exempt"])
+    if n >= 2:
+        slots = tslots(rows)
+        if over_cells and slots["exempt"]:
+            over_n -= sum(1 for c in over_cells if c in slots["exempt"])
+        tsd, tst = slots["tsd"], slots["tst"]
+    else:
+        tsd = tst = 0
 
     # 울퉁불퉁함: 가장 깊은 우물 열은 제외
     well_col, well_depth = None, 0
     for c in range(W):
-        nb = [h[c + d] for d in (-1, 1) if 0 <= c + d < W]
-        dd = min(nb) - h[c]
+        if c == 0:
+            dd = h[1] - h[0]
+        elif c == W - 1:
+            dd = h[W - 2] - h[W - 1]
+        else:
+            dd = min(h[c - 1], h[c + 1]) - h[c]
         if dd > well_depth:
             well_col, well_depth = c, dd
     hh = h
@@ -135,9 +142,11 @@ def features(rows, hold=None, queue=(), b2b=0) -> dict:
         hh = h[:well_col] + h[well_col + 1:]
     else:
         well_col, well_depth = None, 0
-    diffs = [hh[i + 1] - hh[i] for i in range(len(hh) - 1)]
-    bump = sum(abs(d) for d in diffs)
-    bump_sq = sum(d * d for d in diffs)
+    bump = bump_sq = 0
+    for i in range(len(hh) - 1):
+        d = hh[i + 1] - hh[i]
+        bump += d if d >= 0 else -d
+        bump_sq += d * d
 
     # 행 전이 (벽은 채움). 가득 찬 줄은 제외
     rt = 0
@@ -145,24 +154,23 @@ def features(rows, hold=None, queue=(), b2b=0) -> dict:
         if r == FULL:
             continue
         w = 1 | (r << 1) | (1 << (W + 1))
-        rt += bin((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).count("1")
+        rt += ((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).bit_count()
 
-    q = tuple(queue)[:5]
-    t_av = 1.0 if (hold == "T" or "T" in q) else None
+    t_av = hold == "T" or "T" in tuple(queue)[:5]
     return {
         "holes": sealed_n,
         "hole_cover": cover_n,
-        "overhang": max(over_n, 0),
-        "height_excess": max(0, maxh - 6),
-        "jeopardy": max(0, maxh - 14),
+        "overhang": over_n if over_n > 0 else 0,
+        "height_excess": maxh - 6 if maxh > 6 else 0,
+        "jeopardy": maxh - 14 if maxh > 14 else 0,
         "bumpiness": bump,
         "bumpiness_sq": bump_sq,
         "row_transitions": rt,
         "edge_well": min(well_depth, 4) if well_col in (0, W - 1) else 0,
         "mid_well": min(well_depth, 4) if well_col not in (None, 0, W - 1) else 0,
         # T가 홀드/넥스트5에 없으면 t_avail_factor로 감쇠 (value()에서 적용)
-        "tsd_ready": min(slots["tsd"], 2),
-        "tst_ready": min(slots["tst"], 1),
+        "tsd_ready": min(tsd, 2),
+        "tst_ready": min(tst, 1),
         "hold_t": 1 if hold == "T" else 0,
         "hold_i": 1 if hold == "I" else 0,
         "b2b_level": min(max(b2b, 0), 3),
@@ -228,12 +236,12 @@ def evaluate(rows, hold=None, queue=(), b2b=0, w: dict = None) -> dict:
 def explain_gap(contrib_best: dict, contrib_mine: dict, w: dict = None) -> list:
     """최선 후 상태 대비 내 상태의 항목별 손실 → 태그 목록 (gain 대비 min_share 이상 항목만)."""
     w = w or load_weights()
-    diff = {k: contrib_best.get(k, 0) - contrib_mine.get(k, 0) for k in set(contrib_best) | set(contrib_mine)}
+    diff = {k: contrib_best.get(k, 0) - contrib_mine.get(k, 0) for k in sorted(set(contrib_best) | set(contrib_mine))}
     total = sum(v for v in diff.values() if v > 0)
     if total <= 0:
         return []
     tags = []
-    for k, v in sorted(diff.items(), key=lambda kv: -kv[1]):
+    for k, v in sorted(diff.items(), key=lambda kv: (-kv[1], kv[0])):
         if v / total >= w["tags"]["min_share"]:
             t = w["tags"]["map"].get(k, "other")
             if t not in tags:

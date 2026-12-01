@@ -2,6 +2,8 @@
 const params = new URLSearchParams(location.search);
 export const token = params.get('t') || '';
 export const testmode = params.get('testmode') === '1';
+// testmode 에서도 실제 rAF 루프/키보드 타임스탬프를 쓰고 싶을 때 (&realtime=1): 연습 화면의 실시간 경로 점검용
+export const realtime = params.get('realtime') === '1';
 
 async function req(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'X-Lab-Token': token, ...(opts.headers || {}) }, cache: 'no-store' });

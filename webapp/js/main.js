@@ -1,4 +1,4 @@
-import { token, testmode, getJSON, getLocale } from './api.js';
+import { token, testmode, realtime, getJSON, getLocale } from './api.js';
 import { loadStrings, t } from './i18n.js';
 import { hooks, installHooks } from './testhooks.js';
 import { applyPalette } from './render/theme.js';
@@ -12,10 +12,10 @@ const VIEWS = {
   compare: () => import('./ui/compare.js'),
   settings: () => import('./ui/settings.js'),
   demo: () => import('./ui/demo.js'),
-  practice: () => import('./ui/soon.js').then((m) => m.make('practice')),
+  practice: () => import('./ui/practice.js'),
   builds: () => import('./ui/builds.js'),
 };
-const ctx = { testmode, hooks, settings: withDefaults({}), lang: 'ko' };
+const ctx = { testmode, realtime, hooks, settings: withDefaults({}), lang: 'ko' };
 let current = null, navSeq = 0;
 
 async function route() {

@@ -120,6 +120,20 @@ def _validate_build(b: dict, ids: set, err) -> None:
         if c['verified'] and (c.get('value') is None or not c.get('source')):
             e('coverage.verified=true는 value와 source 필요')
 
+    # execution / audience / conflicts (출처가 서술한 속성만; 모르면 null)
+    ex = b.get('execution')
+    if ex is not None and (not isinstance(ex, dict) or ex.get('soft_drop') not in (None, True, False)
+                           or (ex.get('soft_drop') is not None and not ex.get('source'))):
+        e('execution{soft_drop:bool|null, note, source}: 값이 있으면 source 필수')
+    au = b.get('audience')
+    if au is not None and (not isinstance(au, dict) or au.get('level') not in (None, 'beginner', 'advanced')
+                           or (au.get('level') is not None and not au.get('source'))):
+        e('audience{level:beginner|advanced|null, note, source}: 값이 있으면 source 필수')
+    for cf in b.get('conflicts') or []:
+        cl = cf.get('claims') if isinstance(cf, dict) else None
+        if not (isinstance(cl, list) and len(cl) >= 2 and cf.get('field') and all(isinstance(c, dict) and c.get('source') for c in cl)):
+            e('conflicts[]는 {field, claims[2개 이상, 각 source 필수], note}')
+
     # rating
     r = b['rating']
     if not isinstance(r, dict) or r.get('source') != 'editorial' or (r.get('tier_hint') is not None and not isinstance(r['tier_hint'], list)):

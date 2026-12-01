@@ -46,6 +46,9 @@ def test_rules_are_enforced():
         'requires 대안 형식': lambda d: d['builds'][idx]['requires'].update(pieces_any=[['I']]),
         'requires order 범위': lambda d: d['builds'][idx]['requires'].update(pieces_any=[{'pieces': ['I'], 'order': [['I', 'T']]}]),
         'pc_chance 근거 없음': lambda d: d['builds'][idx]['output'].update(pc_chance={'value': 0.5}),
+        'execution 근거 없음': lambda d: d['builds'][idx].update(execution={'soft_drop': True, 'note': 'x', 'source': None}),
+        'audience 값 오류': lambda d: d['builds'][idx].update(audience={'level': 'pro', 'note': None, 'source': 'https://x'}),
+        'conflicts 단일 주장': lambda d: d['builds'][idx].update(conflicts=[{'field': 'origin', 'claims': [{'value': 'a', 'source': 'https://x'}], 'note': None}]),
         'verified인데 근거 없음': lambda d: d['builds'][idx].update(status='verified'),
     }
     for name, fn in cases.items():

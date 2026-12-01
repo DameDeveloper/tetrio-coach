@@ -48,6 +48,7 @@ export class BoardView {
     ctx.drawImage(this.layer, 0, 0);
     for (const o of overlays) {
       if (!o || !o.cells) continue;
+      if (o.solid) { for (const [x, y] of o.cells) if (y >= 0 && y < this.rows) this._rect(ctx, x, y, colors().piece[o.solid]); continue; }
       ctx.save(); ctx.strokeStyle = o.color; ctx.lineWidth = Math.max(2, c / 8); ctx.setLineDash(o.dash ? [c / 4, c / 6] : []);
       ctx.fillStyle = o.color;
       for (const [x, y] of o.cells) {

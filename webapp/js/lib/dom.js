@@ -11,3 +11,6 @@ export function h(tag, attrs = {}, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 }
+
+// root.replaceChildren(null) 은 "null" 텍스트를 만든다 -> null/false 를 걸러서 교체
+export const setChildren = (el, ...kids) => el.replaceChildren(...kids.flat().filter((c) => c != null && c !== false));

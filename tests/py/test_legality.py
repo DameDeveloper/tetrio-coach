@@ -88,12 +88,14 @@ def test_kick_only_reachable_tsd_slot():
     assert L.box_cells("T", 2, 3, 0) in L.reachable_locks(rows, "T")
 
 
-def test_garbage_event_applied_before_piece():
-    # piece_index 0 에서 가비지 1줄(hole x=0) 이 먼저 올라오면 O 는 y=1 에 놓여야 한다
-    d = doc(["O"], [pl("O", [(5, 1), (6, 1), (5, 2), (6, 2)])], garbage=[{"piece_index": 0, "lines": 1, "hole_x": 0}])
-    assert L.validate_side(d, "mine") == []
-    d2 = doc(["O"], [pl("O", [(5, 0), (6, 0), (5, 1), (6, 1)])], garbage=[{"piece_index": 0, "lines": 1, "hole_x": 0}])
-    assert L.validate_side(d2, "mine")  # 가비지 칸과 겹침
+def test_garbage_event_applied_after_lock_k():
+    """규약: piece_index=k 가비지는 k번째 락(0-based) 직후 도착 -> 배치 k+1 은 가비지가 올라온 보드에 놓인다."""
+    base = [pl("O", O_FLAT, x=0, y=0, r=0)]
+    ev = [{"piece_index": 0, "lines": 1, "hole_x": 5}]
+    ok = doc(["O", "O"], base + [pl("O", [(2, 1), (3, 1), (2, 2), (3, 2)])], garbage=ev)  # 가비지 1줄 위(y=1)에 안착
+    assert L.validate_side(ok, "mine") == []
+    bad = doc(["O", "O"], base + [pl("O", [(2, 0), (3, 0), (2, 1), (3, 1)])], garbage=ev)  # 가비지 행(y=0)과 겹침
+    assert any("겹침" in e for e in L.validate_side(bad, "mine"))
 
 
 def test_mock_replay_compare_is_legal():

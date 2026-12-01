@@ -1,11 +1,11 @@
 # QA 보고서 (소유: qa)
 
-갱신: 2026-11-30. 범위: P1(엔진·fumen·빌드 DB 골격) ~ P2a(서버·웹앱 비교/빌드 화면). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 접속일은 모두 2026-11-30.
+갱신: 2026-11-30. 범위: P1(엔진·fumen·빌드 DB 골격) ~ P2(빌드 DB 68개, 서버·웹앱 비교/빌드 화면, 합법성 검증기). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 접속일은 모두 2026-11-30.
 
 ## 현재 실행 결과
 | 스위트 | 명령 | 결과 |
 |---|---|---|
-| Python 전체 | `python -m pytest -q` | 3741 passed, 3 skipped |
+| Python 전체 | `python -m pytest -q` | 3741 passed, 3 skipped (전체 20회 반복 실행에서 실패 0) |
 | JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail |
 | e2e (Playwright) | `node tests/e2e/run_e2e.mjs` | 29 ok, 0 failed |
 | 골든 B (sklearn) | `python -m pytest -q -m needs_sklearn` | 선택(allow-failure), sklearn 1.9.1에서 통과 |
@@ -47,7 +47,26 @@ skip 3건: 골든 B(sklearn 없음), 결함7 시드→큐(실제 리플레이 �
 | builds.json 스키마 | 독립 검증기 + 음성 13종 + 실제 68개(verified 28/partial 21/unverified 19) | 통과 | V-hand | 값이 null인 항목이 많음(출처 미기재 = 모름, 합의됨) |
 | 빌드 출처 수치 샘플 대조 | 출처 페이지를 curl로 받아 수치 grep | 일치: PCO 92.46%/84.64%/61.19%(four.lol), Gamushiro 99.09%/78.35%(four.lol), Dot Cannon 4620/5040=91.67%·85.24%(harddrop) | V-source | Gamushiro `coverage=1.0` 근거문은 "모든 오프닝 백에서 구성 가능"(four.lol)과 일치하나 basis 문구의 "거울형 병용"은 four.lol 본문에서 확인 못 함(harddrop 쪽 서술일 수 있음) |
 
+## P2 검증 표 (빌드 DB · 출처 · 규약)
+`verified`의 정의(`docs/SCHEMA.md` "builds/1 추가 규약 2"): **출처 본문을 읽고 요약했고 fumen을 출처 페이지에서 직접 수집해 `core.fumen.decode`로 디코드·왕복이 성공함**. 빌드의 정답성이나 커버리지를 독립 재계산했다는 뜻이 아니며, UI·추천에서는 "출처 확인됨" 수준으로만 표현한다. `partial`은 요약만 했거나 fumen/수치 일부 미확인, `unverified`는 스니펫/출처 불명(레거시 15 포함). `coverage.value`는 출처에 적힌 값을 옮긴 것이고 `verified:false`는 "solver 재계산 전"을 뜻한다.
+
+| 항목 | 방법 | 결과 | 태그 | 남은 리스크 |
+|---|---|---|---|---|
+| `builds.json` 68개(verified 24 / partial 25 / unverified 19, fumen.verified 33) | 독립 스키마 검증기(음성 13+ 케이스), 필수 조건(verified/partial은 claims 있는 출처 필요, verified는 fumen 필요) | 통과 | V-hand | null 값 다수(출처 미기재 = 모름, researcher와 합의) |
+| fumen 코덱 교차 | core.fumen vs tetris-fumen(npm) 디코드: 필드·op·페이지 수 | 전부 일치 | V-parity | |
+| verified 24개 이름·분류 대조 | four.lol 원문 23개를 curl로 받아 본문 첫머리의 영문명/일본어명과 대조 | 24개 모두 이름 일치(Sakana's TSD→PC는 기호 때문에 자동 문자열 검사는 실패했으나 본문 제목 "Sakana's TSD → PC" 확인) | V-source | 분류(opener/midgame/pc)는 four.lol의 URL 경로 기준과 일치, 단 sd-pc/tt-pc는 경로가 openers/ 이지만 category=pc(이름이 PC라 합리적) |
+| verified 수치 대조(8개) | 본문에서 퍼센트 문자열 grep | gamushiro PC 99.09% · black-tea-cannon 커버 33.33%(약 3번 중 1번)/PC 100% · grace-system PC 88.57%, 커버 0.2("약 5번에 1번") · viper 99.999% · sd-pc 97.18% · sakanas-tsd-pc 100% · ilsz-pc 100% · (이전) pco 92.46/84.64/61.19, dot-cannon 91.67/85.24 | V-source | 근사 서술을 수치화한 값(0.2, 0.3333)은 `kind:published`이나 정확값이 아님을 basis에 이미 표기됨 |
+| four.lol "miscellaneous" 표시 | 본문 경고 문구 확인 | sailboat, black-tea-cannon, viper, sd-pc, tt-pc, sakanas-tsd-pc 페이지가 "miscellaneous: 초보자는 먼저 다른 셋업을 배우라" 경고를 가짐 | — | 추천 엔진이 초보자에게 이 항목들을 우선 추천하지 않도록 `tags`/`rating` 반영 권고(researcher) |
+| 독립 규칙 케이스 | V-source 45/77 (킥 15, 스핀 15, place 6, attack 9) | 엔진·JS 불일치 0 | V-source/ref-match | 위 P1 표 참조 |
+| e2e | 29 항목 | 통과 | V-hand | 연습 화면(P3) 계약은 추가 예정 |
+| 합법성 검증기를 solver 출력에 적용 | `solver/verify_compare.py`와 별개로 qa `legality.py`로 합성 샘플 2종 검증 | synth_0 통과, **synth_100(가비지 포함) 실패 → 규약 불일치 발견(아래)** | V-hand | 합성 ttrm(oracle 스트림)이라 실제 리플레이 아님 |
+| 서버 테스트 안정성 | `test_post_body_validation_400` 간헐 실패(25회 중 1회) 원인 규명·수정, 전체 pytest 20회 반복 | 수정 후 20/20 통과 | V-hand | 아래 원인 |
+
+### 간헐 실패 원인과 수정
+서버는 `Content-Length`가 1,000,000을 넘으면 본문을 읽지 않고 400을 쓴 뒤 연결을 닫는다(정상 동작). 1MB 본문을 `http.client`로 보내던 테스트는 서버가 먼저 닫으면 `BrokenPipe/ConnectionReset`을 받아 가끔 실패했다(경쟁). 서버 결함이 아니므로 테스트를 고쳤다: (1) 헤더만 보내는 원시 소켓 테스트로 Content-Length 초과(1,000,001, 5,000,000, -1)가 항상 400임을 결정적으로 검증, (2) 실제 큰 본문은 400 또는 연결 종료 둘 다 허용하되 설정이 저장되지 않음을 확인.
+
 ## 중요 발견 (리드/engine 확인 필요)
+0. **`garbage_events.piece_index` 규약 불일치(미결, 리드 결정 필요).** solver 출력/core.replay: k = "배치 k(0-based)를 락한 직후 도착"(placements[k].garbage_in·heights에 이미 반영). webui `gamefacade.js:57`·e2e 참조 모델·qa 검증기: k = "배치 k 직전에 적용". solver 합성 샘플 `replay_compare_synth_100.json`에서 mine/bot 배치 11·12가 겹침으로 판정되고, piece_index에 +1을 하면 통과한다. 이대로면 비교 뷰어가 가비지를 한 피스 일찍 그린다. `docs/SCHEMA.md`에 한 줄로 확정하고 한쪽(webui 소비자 또는 core/solver 출력)을 맞춰야 한다. solver 제안: "k번째 락(0-based) 직후 도착, 소비자는 배치 k+1 전에 적용"(core 규약 유지, webui/qa 쪽 수정).
 1. **TETR.IO 멀티플레이의 기본 스핀 규칙은 All-Mini+, 기본 B2B는 charging**이다(tetris.wiki/TETR.IO: All-Mini+가 Beta 1.5.0부터 모든 멀티플레이·ZEN 기본, B2B Charging이 기본, Chaining은 대체된 구 방식). 엔진 `Rules()` 기본값(spin_mode `T-spins` 등)은 이 기본과 다를 수 있다. 실제 리플레이 옵션에서 읽어야 하며, 기본값 의존은 `docs/RULES.md`의 UNVERIFIED 폴백으로 명시할 것(리드 갱신 요청).
 2. **기본 공격표·180 킥·올클리어 값은 문서 텍스트로 대조 못 함**(이미지/옵션 의존). 올클리어는 문서가 "표의 올클리어 값은 구버전"이라고 명시하고 Quick Play에서 3줄 + B2B 2 서술 → 엔진 기본(pc_garbage 10, pc_b2b 0)은 폴백으로 유지하고 리플레이 옵션으로 확정.
 3. 문서 접근: 내 세션의 WebFetch는 DNS 차단이라 `curl`(Bash)로 받았다. four.lol은 302 리다이렉트(`-L` 필요).

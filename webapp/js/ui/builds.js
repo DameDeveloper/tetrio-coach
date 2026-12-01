@@ -1,5 +1,5 @@
 // 빌드 탐색: 필터/정렬/목록, #/builds/<id> 상세. "이 빌드 연습하기"는 P3 까지 비활성.
-import { h } from '../lib/dom.js';
+import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { loadBuilds, nameOf, fumenOf, statusBadge, coverageText, attackText, infoPanel, tr, DIFF_ORDER } from '../lib/builds.js';
 
@@ -12,15 +12,18 @@ const SORTS = {
 };
 const uniq = (arr) => [...new Set(arr.filter((x) => x != null))].sort();
 
-export function practiceButton() { // disabled 버튼은 title 툴팁이 안 뜨므로 aria-disabled + 보이는 안내 문구를 쓴다
-  return h('span', { class: 'practice-wrap', title: t('lab.b.practice_soon') },
+// 연습 버튼: fumen 이 있는 빌드만 활성. 비활성은 disabled 대신 aria-disabled + 보이는 이유 문구 (disabled 는 title 툴팁이 안 뜬다)
+export function practiceButton(b) {
+  const ok = fumenOf(b).length > 0;
+  if (ok) return h('a', { class: 'card practice-btn', href: '#/practice/build/' + encodeURIComponent(b.id), style: 'padding:4px 12px' }, t('lab.b.practice'));
+  return h('span', { class: 'practice-wrap', title: t('lab.b.practice_no_fumen') },
     h('button', { type: 'button', 'aria-disabled': 'true', class: 'is-disabled', onclick: (e) => e.preventDefault() }, t('lab.b.practice')),
-    h('small', { class: 'muted' }, t('lab.b.practice_soon')));
+    h('small', { class: 'muted' }, t('lab.b.practice_no_fumen')));
 }
 
 export async function mount(root, ctx, params) {
   let all;
-  try { all = await loadBuilds(); } catch (e) { root.replaceChildren(h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
+  try { all = await loadBuilds(); } catch (e) { setChildren(root, h('p', { class: 'error' }, t('lab.b.load_error', { error: e.message }))); return { unmount() {} }; }
   const byId = new Map(all.map((b) => [b.id, b]));
   const id = params[0];
   if (id) return detail(root, ctx, byId.get(id), id, byId);
@@ -33,7 +36,7 @@ export async function mount(root, ctx, params) {
     Object.keys(SORTS).map((k) => h('option', { value: k }, t('lab.b.sort.' + k))));
   const fumenChk = h('input', { type: 'checkbox', onchange: (e) => { f.fumen = e.target.checked; render(); } });
   const count = h('span', { class: 'muted', role: 'status' }), list = h('div', { class: 'blist' });
-  root.replaceChildren(h('h2', {}, t('lab.nav.builds')),
+  setChildren(root, h('h2', {}, t('lab.nav.builds')),
     h('div', { class: 'filters' }, q, sel('cat', t('lab.b.category'), uniq(all.map((b) => b.category)), 'lab.b.cat.'),
       sel('diff', t('lab.b.difficulty'), uniq(all.map((b) => b.difficulty)), 'lab.b.diff.'),
       sel('status', t('lab.b.status_label'), uniq(all.map((b) => b.status)), 'lab.b.status.'),
@@ -58,14 +61,14 @@ export async function mount(root, ctx, params) {
 }
 
 function detail(root, ctx, b, id, byId) {
-  if (!b) { root.replaceChildren(h('p', { class: 'error' }, t('lab.b.not_found', { id })), h('a', { href: '#/builds' }, t('lab.b.back'))); return { unmount() {} }; }
+  if (!b) { setChildren(root, h('p', { class: 'error' }, t('lab.b.not_found', { id })), h('a', { href: '#/builds' }, t('lab.b.back'))); return { unmount() {} }; }
   const hasFumen = fumenOf(b).length > 0;
-  root.replaceChildren(h('p', {}, h('a', { href: '#/builds' }, '← ' + t('lab.b.back'))),
+  setChildren(root, h('p', {}, h('a', { href: '#/builds' }, '← ' + t('lab.b.back'))),
     h('h2', {}, nameOf(b), ' ', statusBadge(b)),
     h('div', { class: 'row actions' },
       hasFumen ? h('a', { class: 'card', href: '#/demo/' + encodeURIComponent(id), style: 'padding:4px 12px' }, t('lab.b.demo'))
         : h('span', { class: 'muted' }, t('lab.b.no_fumen')),
-      practiceButton()),
+      practiceButton(b)),
     infoPanel(b, byId));
   ctx.hooks.view = { name: 'builds', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},
     getState: () => ({ detail: id, hasFumen, status: b.status || null }) };

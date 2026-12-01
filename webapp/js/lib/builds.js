@@ -28,6 +28,26 @@ export function coverageText(b) {
   const pct = (c.value <= 1 ? c.value * 100 : c.value).toFixed(0) + '%';
   return `${pct} (${tr('lab.b.cov_kind.', c.kind)}${c.verified ? '' : ', ' + t('lab.b.unverified')})`;
 }
+// requires.pieces_any: 대안 배열 [{pieces:[..], order:[[a,b]..]}] (문자열 배열인 옛 형식도 허용). 대안 사이 ' / ', order 는 J<S 형식(큐 등장 순서)
+export function piecesText(alts) {
+  if (!Array.isArray(alts) || !alts.length) return null;
+  return alts.map((a) => {
+    if (typeof a === 'string') return a;
+    const ps = Array.isArray(a && a.pieces) ? a.pieces.join('') : '';
+    const ord = Array.isArray(a && a.order) && a.order.length ? ' (' + a.order.map((o) => (Array.isArray(o) ? o.join('<') : String(o))).join(', ') + ')' : '';
+    return ps + ord;
+  }).filter(Boolean).join(' / ') || null;
+}
+export function pcChanceText(b) {
+  const c = b.output && b.output.pc_chance;
+  if (!c || c.value == null) return null;
+  return `${(c.value <= 1 ? c.value * 100 : c.value).toFixed(2)}%${c.basis ? ' — ' + c.basis : ''}${c.verified ? '' : ' (' + t('lab.b.unverified') + ')'}`;
+}
+export function fumenNote(b) {
+  const f = b.fumen || {};
+  if (!fumenOf(b).length) return null;
+  return [f.note, f.page_count ? t('lab.b.page_count', { n: f.page_count }) : null].filter(Boolean).join(' · ') || null;
+}
 export const attackText = (b) => { const o = b.output || {}; return o.attack_lines == null ? '—' : String(o.attack_lines) + (o.kind ? ` (${o.kind})` : ''); };
 
 // 상세 패널 (builds 화면과 demo 화면이 공유)
@@ -48,7 +68,10 @@ export function infoPanel(b, byId) {
       row(t('lab.b.category'), tr('lab.b.cat.', b.category)), row(t('lab.b.difficulty'), tr('lab.b.diff.', b.difficulty)),
       row(t('lab.b.memorization'), b.memorization == null ? null : `${b.memorization}/5`),
       row(t('lab.b.coverage'), coverageText(b)), row(t('lab.b.output'), attackText(b)),
-      row(t('lab.b.requires'), [rq.note, rq.pieces_any && rq.pieces_any.join(' / '), rq.hold_needed ? t('lab.b.hold_needed') : null].filter(Boolean).join(' · ')),
+      row(t('lab.b.requires'), [piecesText(rq.pieces_any), rq.first_n ? t('lab.b.first_n', { n: rq.first_n }) : null, rq.hold_needed ? t('lab.b.hold_needed') : null,
+        rq.mirror_ok ? t('lab.b.mirror_ok') : null, rq.note].filter(Boolean).join(' · ')),
+      row(t('lab.b.pc_chance'), pcChanceText(b)),
+      row(t('lab.b.fumen_note'), fumenNote(b)),
       row(t('lab.b.strengths'), tx.strengths_ko), row(t('lab.b.weaknesses'), tx.weaknesses_ko), row(t('lab.b.counters'), tx.counters_ko),
       (b.followups || []).length ? h('div', { class: 'kv' }, h('dt', {}, t('lab.b.followups')), h('dd', {}, join(links(b.followups)))) : null,
       (b.prereqs || []).length ? h('div', { class: 'kv' }, h('dt', {}, t('lab.b.prereqs')), h('dd', {}, join(links(b.prereqs)))) : null,

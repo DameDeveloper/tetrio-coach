@@ -1,6 +1,6 @@
 // 비교 재생 뷰어: 좌 내 플레이 / 우 개선 플레이를 같은 배치 인덱스로 동기 재생.
 // pos = "pos 개 배치된 상태" (= 다음에 둘 피스의 인덱스). 분기점 index i 는 pos=i 에서 보인다.
-import { h } from '../lib/dom.js';
+import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { getJSON } from '../api.js';
 import { buildTimeline, hashGrid, hashRows } from '../lib/gamefacade.js';
@@ -11,7 +11,7 @@ import { colors } from '../render/theme.js';
 
 const DEFAULT_INTERVAL = 500;
 
-async function loadDoc(id) {
+export async function loadDoc(id) {
   if (id === 'mock') return (await fetch('mock/replay_compare.mock.json')).json();
   return getJSON('/data/replay_compare_' + encodeURIComponent(id) + '.json');
 }
@@ -24,7 +24,7 @@ export async function mount(root, ctx, params) {
     doc = await loadDoc(id);
     if (!doc || !String(doc.schema).startsWith('replay_compare/')) throw new Error('schema');
   } catch (e) {
-    root.replaceChildren(h('p', { class: 'error' }, t('lab.cmp.load_error', { error: e.message })));
+    setChildren(root, h('p', { class: 'error' }, t('lab.cmp.load_error', { error: e.message })));
     return { unmount() {} };
   }
   const tl = { mine: buildTimeline(doc, 'mine'), bot: buildTimeline(doc, 'bot') };
@@ -62,6 +62,7 @@ export async function mount(root, ctx, params) {
     btn('>', t('lab.cmp.next_piece'), () => setPos(state.pos + 1)), btn('>|', t('lab.cmp.last'), () => setPos(max)),
     slider, posLabel, speedSel,
     btn('◀ !', t('lab.cmp.prev_div'), () => jumpDiv(-1)), btn('! ▶', t('lab.cmp.next_div'), () => jumpDiv(1)),
+    h('a', { class: 'card', style: 'padding:4px 10px', href: '#', onclick: (e) => { e.preventDefault(); location.hash = `#/practice/queue/${encodeURIComponent(id)}/${state.pos}`; } }, t('lab.cmp.practice_from')),
     h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')));
   const chartCv = h('canvas', { class: 'eval', 'aria-label': t('lab.cmp.eval_title') });
   const legend = h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--mine)' }), t('lab.cmp.mine')),
@@ -76,14 +77,16 @@ export async function mount(root, ctx, params) {
   const bad = ['mine', 'bot'].map((k) => [k, Object.entries(tl[k].checks).filter(([, v]) => v > 0)]).filter(([, e]) => e.length);
   const warn = !doc.mock && bad.length ? h('div', { class: 'banner', role: 'alert' },
     t('lab.cmp.check_warn', { detail: bad.map(([k, e]) => k + ': ' + e.map(([n, v]) => n + '=' + v).join(' ')).join(' / ') })) : null;
-  root.replaceChildren(
+  setChildren(root, ...[
     h('h2', {}, t('lab.nav.compare')),
     h('p', { class: 'muted' }, `${src.file || ''} · R${src.round ?? '?'} · ${src.player || ''}`),
     doc.mock ? h('div', { class: 'banner', role: 'note' }, t('lab.cmp.mock_banner')) : null, warn,
-    doc.rules ? null : h('p', { class: 'muted' }, t('lab.cmp.default_rules')),
+    (doc.rules_source === 'default_fallback' || (!doc.rules && !doc.rules_source)) ? h('p', { class: 'muted', role: 'note' }, t('lab.cmp.default_rules')) : null,
+    (doc.source && doc.source.queue_trust === 'low') ? h('div', { class: 'banner', role: 'alert' }, t('lab.cmp.queue_low', { check: doc.source.queue_check || '?' })) : null,
+    (doc.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('b', {}, t('lab.cmp.warnings')), h('ul', {}, doc.warnings.map((w) => h('li', {}, typeof w === 'string' ? w : JSON.stringify(w))))) : null,
     h('div', { class: 'cmp-boards' }, S.mine.el, S.bot.el),
     controls, h('h3', {}, t('lab.cmp.eval_title')), chartCv, legend,
-    h('h3', {}, t('lab.cmp.div_title')), divList);
+    h('h3', {}, t('lab.cmp.div_title')), divList].filter(Boolean)); // null 은 "null" 텍스트로 찍히므로 걸러낸다
 
   for (const k of ['mine', 'bot']) S[k].view = new BoardView(S[k].cv);
   const chart = new EvalChart(chartCv, (p) => setPos(p));
@@ -170,7 +173,7 @@ export async function mount(root, ctx, params) {
         return { gridHash: hashRows(sn.rows), colorHash: hashGrid(sn.grid), rows: sn.rows, hold: sn.hold, next: sn.next, stats: sn.stats,
           length: tl[k].length, checks: tl[k].checks, mismatches: tl[k].checks.queue }; };
       return { pos: state.pos, max, playing: state.playing, speed: state.speed, showBest: state.showBest,
-        divergence: divIdx, mock: !!doc.mock, mine: side('mine'), bot: side('bot') };
+        divergence: divIdx, mock: !!doc.mock, queueTrust: (doc.source && doc.source.queue_trust) || null, rulesSource: doc.rules_source || null, warnings: (doc.warnings || []).length, mine: side('mine'), bot: side('bot') };
     } };
   return { unmount() { pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
 }

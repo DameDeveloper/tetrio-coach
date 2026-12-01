@@ -40,8 +40,8 @@
       "row_transitions": "bumpy",
       "edge_well": "well_ruined",
       "mid_well": "well_ruined",
-      "tsd_ready": "missed_tsd",
-      "tst_ready": "missed_tst",
+      "tsd_ready": "cover_slot",
+      "tst_ready": "cover_slot",
       "hold_t": "bad_hold",
       "hold_i": "bad_hold",
       "b2b_level": "b2b_break",
@@ -52,5 +52,16 @@
       "plain_double": "combo_break",
       "pc": "pc_missed"
     }
+  },
+  "divergence": {
+    "provisional": true,
+    "note": "임계값은 합성 데이터 기준 초안. 실제 리플레이 후 보정",
+    "min_gain": 3.0,
+    "severity": {
+      "mid": 8.0,
+      "high": 20.0
+    },
+    "dead_gain_cap": 200.0,
+    "top_n": 10
   }
 }

@@ -5,7 +5,7 @@
   - 배치 셀: 4칸, 범위 내, 현재 보드와 겹치지 않음, (x,y,r) 의 fumen 셀 정의와 일치(cells 필드가 있으면)
   - 도달성: 스폰에서 좌/우/소프트드롭/CW/CCW/180(SRS+ 킥)만으로 그 자리에 도달 가능하고 더 내려갈 수 없음(바닥 고정)
   - 라인클리어: placement.lines 가 보드 계산과 일치
-  - 가비지: garbage_events 를 piece_index 직전에 주입(webui/ref_hash 와 동일 규약)
+  - 가비지: garbage_events.piece_index=k 는 0-based k번째 락 '직후' 도착(docs/SCHEMA.md 규약, 정본 core.replay) -> 배치 k+1 직전에 주입
 가정(미검증): 스폰 위치 = 3x3 박스 원점 (3,19)(O 는 x=4), 즉 y=20~21 행. 보드가 높게 쌓이지 않으면 결과에 영향 없음.
 락 딜레이/회전 횟수 제한은 모델링하지 않는다(= 도달 가능성의 상한). 스핀/공격량은 core 의 몫이라 여기서 재검증하지 않는다.
 """
@@ -105,7 +105,7 @@ def validate_side(doc, side):
     idx, hold = 0, None
     for p, pl in enumerate(pls):
         tag = f"{side}[{p}]"
-        for e in ev.get(p, []):
+        for e in ev.get(p - 1, []):  # k = p-1 번째 락 직후 도착한 가비지
             n = min(e["lines"], H)
             rows = [FULL & ~(1 << e["hole_x"])] * n + rows[: H - n]
         # 큐/홀드 소비

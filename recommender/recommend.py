@@ -38,25 +38,80 @@ def fmt(x) -> str:
 
 
 T = {
-    'WEAK': '{label} {value}' + '{thr} → 보완 대상 태그({tags})와 맞는 빌드입니다.',
-    'TIER_LIST': '추정 티어 {tier}의 추천 빌드 목록에 포함됩니다.',
-    'TIER_HINT': '추정 티어 {tier}가 이 빌드의 권장 시작 티어({hint}) 이상입니다.',
+    'WEAK_ATTRS': '{label} {value}{thr} → 이 빌드는 출처 확인 속성({attrs})을 가져 해당 약점 보완 대상입니다.',
+    'WEAK_SOFT': '{label} {value}{thr} → 출처가 이 빌드의 소프트드롭 {sd}을(를) 서술합니다.',
+    'WEAK_CAT': '{label} {value}{thr} → 이 빌드는 수비 분류입니다.',
     'QUEUE': '내 리플레이 큐에서 이 빌드를 만들 수 있었던 비율이 {value}%입니다.',
-    'PREF': '선호 태그({tags})와 일치합니다.',
-    'GOAL': '목표({goal})와 연관된 태그({tags})를 가집니다.',
+    'PREF': '선호 속성({attrs})과 일치합니다.',
+    'GOAL_ATTRS': '목표({goal})와 연관된 속성({attrs})을 가집니다.',
+    'GOAL_PC': '목표(pc): 출처가 적은 PC 확률이 {value}%입니다.',
+    'GOAL_PC_ATTR': '목표(pc): 출력에 PC가 포함됩니다(확률 수치는 출처에 없음).',
+    'GOAL_COV': '목표(consistency): 출처가 적은 구성 가능률이 {value}%입니다.',
+    'AUDIENCE': '추정 티어 {tier}에서 출처의 대상 서술({level})에 맞습니다.',
 }
 C = {
-    'UNVERIFIED': '출처 검증 전 항목입니다(status=unverified).',
-    'NO_DIFFICULTY': '난이도 정보가 없습니다.',
-    'DIFFICULTY': '난이도({difficulty})가 추정 티어 {tier} 기준보다 높습니다.',
+    'STATUS': '출처 확인 수준이 {status}입니다(unverified면 출처 불명, partial이면 fumen/수치 일부 미확인).',
+    'CONFLICT': '출처 간 상충 항목: {fields}.',
+    'MISSING': '{what} 정보가 없어 해당 가중치를 제외하고 재정규화했습니다.',
+    'MISSING_WEAK': '약점 {cats}에 대한 이 빌드의 출처 정보가 없어 해당 약점은 제외하고 가중을 낮췄습니다.',
     'MEMORIZATION': '암기량 {m}이 설문 상한 {limit}을 넘습니다.',
     'MEMORIZATION_UNKNOWN': '암기량 정보가 없습니다.',
-    'QUEUE_MISSING': '큐 커버리지 데이터에 이 빌드가 없습니다.',
+    'AUDIENCE_HARD': '출처가 이 빌드를 초보자에게 어렵다고 서술하는데 추정 티어가 {tier}입니다.',
+    'QUEUE_MISSING': '큐 커버리지 데이터에 이 빌드가 없어 큐 가중치를 제외했습니다.',
 }
-
-
+LABEL = {'weakness_fit': '약점 보완', 'queue_fit': '큐 커버리지', 'pref_fit': '선호', 'goal_fit': '목표', 'audience_fit': '대상 수준'}
 def _tags(ts) -> str:
     return ', '.join(sorted(ts))
+
+
+_TOKEN = re.compile(r'[A-Za-z0-9\-]+')
+
+
+def _token_attrs(tok: str) -> set:
+    a = set()
+    for w in _TOKEN.findall(str(tok)):
+        w = w.upper()
+        if w in ('TSD', 'TST'):
+            a.update({'tspin', w.lower()})
+        elif w in ('TSS', 'TSM', 'C-SPIN', 'STSD', 'AIR-TSD'):
+            a.add('tspin')
+            if w == 'AIR-TSD':
+                a.add('tsd')
+        elif w == 'TD':
+            a.update({'tspin', 'tsd', 'tst'})
+        elif w == 'PC':
+            a.add('pc')
+        elif w == 'TETRIS':
+            a.add('quad')
+        elif w == 'COMBO':
+            a.add('combo')
+    return a
+
+
+def event_count(b: dict, wanted) -> int:
+    """output.sequence 토큰 중 wanted 속성을 가진 공격 이벤트 수."""
+    return sum(1 for tok in (b.get('output') or {}).get('sequence') or [] if _token_attrs(tok) & set(wanted))
+
+
+def derive_attrs(b: dict) -> set:
+    """출처가 확인한 구조화 필드(output.sequence/pc, category, requires.hold_needed)에서만 속성을 만든다. 편집 태그(tags)는 쓰지 않는다."""
+    a, o = set(), b.get('output') or {}
+    for tok in o.get('sequence') or []:
+        a |= _token_attrs(tok)
+    if o.get('pc'):
+        a.add('pc')
+    cat = b.get('category')
+    if cat == 'combo':
+        a.add('combo')
+    if cat in ('defense', 'stacking'):
+        a.add(cat)
+    if (b.get('requires') or {}).get('hold_needed') is True:
+        a.add('hold_needed')
+    return a
+
+
+def _attrs_known(b: dict) -> bool:
+    return bool((b.get('output') or {}).get('sequence')) or b.get('category') in ('combo', 'defense', 'stacking') or bool((b.get('output') or {}).get('pc'))
 
 
 def _weakness_weights(profile, agg, use_ml):
@@ -81,116 +136,159 @@ def _weakness_weights(profile, agg, use_ml):
     return out, ml
 
 
-def _tier_fit(b, tier, tier_recs):
-    order = _CFG['tier_order']
-    if b.get('legacy_ref') in tier_recs.get(tier, []):
-        return 1.0, {'code': 'TIER_LIST', 'tier': tier}, {'field': 'est_tier', 'value': tier, 'threshold': None}
-    hint = (b['rating'] or {}).get('tier_hint')
-    if hint and hint[0] in order and tier in order:
-        gap = order.index(hint[0]) - order.index(tier)
-        if gap <= 0:
-            return 0.6, {'code': 'TIER_HINT', 'tier': tier, 'hint': hint[0]}, {'field': 'est_tier', 'value': tier, 'threshold': hint[0]}
-        return max(0.0, 0.6 - _CFG['tier_hint_decay_per_step'] * gap), None, None
-    return _CFG['tier_no_info'], None, None
-
-
 def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None = None,
               builds_doc: dict | None = None, top_n: int = 5, username: str = '', use_ml: bool = False) -> dict:
+    """근거 없는 편집 태그(tags/tier_hint/tier_recommendations)는 점수에 쓰지 않는다. 값이 null인 성분은 그 빌드에서 제외하고
+    가중치를 재정규화하며 caveat에 적는다. 데이터 충족률(data_coverage)이 낮으면 점수를 감쇠한다."""
     survey = survey or {}
     doc = builds_doc or load_builds_v1()
-    builds = [b for b in doc['builds']]
+    builds = list(doc['builds'])
     profile = build_profile_from_agg(agg, username)
     tier = estimate_tier(profile)
+    novice = tier in _CFG['novice_tiers']
     weak, ml = _weakness_weights(profile, agg, use_ml)
-    top_cats = sorted(weak, key=lambda c: (-weak[c][0], c))[:_CFG['top_weaknesses']]
-    wsum = sum(weak[c][0] for c in top_cats)
+    rules = _CFG['weakness_rules']
+    top_cats = sorted((c for c in weak if rules.get(c, {}).get('kind', 'none') != 'none'), key=lambda c: (-weak[c][0], c))[:_CFG['top_weaknesses']]
     prefs, avoid = set(survey.get('prefs') or []), set(survey.get('avoid') or [])
     goal = survey.get('goal')
-    goal_tags = set(_CFG['goal_tag_map'].get(goal, [])) if goal else set()
+    grule = _CFG['goal_rules'].get(goal) if goal else None
+    if grule and grule['kind'] == 'none':
+        grule = None
     mem_max = survey.get('memorization_max')
-    allowed_d = _CFG['allowed_difficulty_by_tier'].get(tier, 2)
 
-    active = {'tier_fit': True, 'weakness_fit': bool(top_cats and wsum > 0), 'queue_fit': queue_coverage is not None,
-              'pref_fit': bool(prefs), 'goal_fit': bool(goal_tags)}
-    wtot = sum(_W[k] for k, on in active.items() if on) or 1.0
+    active = {'weakness_fit': bool(top_cats), 'queue_fit': queue_coverage is not None, 'pref_fit': bool(prefs),
+              'goal_fit': grule is not None, 'audience_fit': True}
+    wtot = sum(_W[k] for k, on in active.items() if on)
 
     items = []
     for b in builds:
-        tags = set(b['tags'])
-        if tags & avoid or (survey.get('hold_ok') is False and 'hold_dependent' in tags):
+        attrs = derive_attrs(b)
+        if attrs & avoid or (survey.get('hold_ok') is False and 'hold_needed' in attrs):
             continue
-        reasons, caveats, score = [], [], 0.0
+        reasons, caveats = [], []
+        comp = {}  # 성분 -> 0..1 (None이면 정보 없음)
 
-        tf, tctx, tev = _tier_fit(b, tier, doc['tier_recommendations'])
-        score += _W['tier_fit'] * tf
-        if tctx:
-            reasons.append({'code': tctx['code'], 'text': T[tctx['code']].format(**tctx), 'evidence': tev})
-
-        if active['weakness_fit']:
-            hit_w = 0.0
-            for c in top_cats:
-                ov = tags & set(_CFG['weakness_tag_map'].get(c, []))
-                if not ov:
-                    continue
-                w, ev = weak[c]
-                hit_w += w
+        # 약점 보완: 약점 category별 hit(1/0/None)을 가중 평균, None은 제외
+        num = den = 0.0
+        unknown_cats = []
+        for c in top_cats:
+            w, ev = weak[c]
+            rule = rules[c]
+            if rule['kind'] == 'soft_drop':
+                sd = (b.get('execution') or {}).get('soft_drop')
+                hit = None if sd is None else (1 if sd is False else 0)
+                bf, bv = 'execution.soft_drop', sd
+            elif rule['kind'] == 'attrs':
+                hit = min(1.0, event_count(b, rule['attrs']) / _CFG['attack_event_cap']) if _attrs_known(b) else None
+                bf, bv = 'output.sequence', sorted(attrs & set(rule['attrs']))
+            else:
+                hit, bf, bv = (1 if b.get('category') == rule['category'] else 0), 'category', b.get('category')
+            if hit is None:
+                unknown_cats.append(c)
+                continue
+            num += w * hit
+            den += w
+            if hit:  # 부분 일치(hit<1)도 근거로 제시
                 thr = '' if ev['threshold'] is None else f" (기준 {fmt(ev['threshold'])})"
-                reasons.append({'code': 'WEAK_' + c.upper(), 'text': T['WEAK'].format(label=ev['label'], value=fmt(ev['value']), thr=thr, tags=_tags(ov)),
-                                'evidence': {'field': ev['field'], 'value': ev['value'], 'threshold': ev['threshold']}})
-            score += _W['weakness_fit'] * hit_w / wsum
+                base = {'label': ev['label'], 'value': fmt(ev['value']), 'thr': thr}
+                if rule['kind'] == 'soft_drop':
+                    code, txt = 'WEAK_' + c.upper(), T['WEAK_SOFT'].format(sd='불필요', **base)
+                elif rule['kind'] == 'attrs':
+                    code, txt = 'WEAK_' + c.upper(), T['WEAK_ATTRS'].format(attrs=_tags(bv), **base)
+                else:
+                    code, txt = 'WEAK_' + c.upper(), T['WEAK_CAT'].format(**base)
+                reasons.append({'code': code, 'text': txt, 'evidence': {'field': ev['field'], 'value': ev['value'], 'threshold': ev['threshold'], 'build_field': bf, 'build_value': bv}})
+        comp['weakness_fit'] = (num / den) if den else None
+        wfrac = den / sum(weak[c][0] for c in top_cats) if top_cats else 0.0  # 약점 중 이 빌드에 데이터가 있는 비율
+        if unknown_cats and den:
+            caveats.append(C['MISSING_WEAK'].format(cats=', '.join(sorted(unknown_cats))))
 
         if active['queue_fit']:
             q = queue_coverage.get(b['id'])
-            if q is None:
-                caveats.append(C['QUEUE_MISSING'])
-            else:
-                score += _W['queue_fit'] * q
+            comp['queue_fit'] = q
+            if q is not None:
                 v = round(q * 100, 1)
-                reasons.append({'code': 'QUEUE', 'text': T['QUEUE'].format(value=fmt(v)),
-                                'evidence': {'field': 'queue_coverage', 'value': v, 'threshold': None}})
+                reasons.append({'code': 'QUEUE', 'text': T['QUEUE'].format(value=fmt(v)), 'evidence': {'field': 'queue_coverage', 'value': v, 'threshold': None}})
+            else:
+                caveats.append(C['QUEUE_MISSING'])
 
         if active['pref_fit']:
-            ov = tags & prefs
-            score += _W['pref_fit'] * len(ov) / len(prefs)
+            ov = attrs & prefs
+            comp['pref_fit'] = len(ov) / len(prefs) if attrs or _attrs_known(b) else None
             if ov:
-                reasons.append({'code': 'PREF', 'text': T['PREF'].format(tags=_tags(ov)),
-                                'evidence': {'field': 'survey.prefs', 'value': sorted(ov), 'threshold': None}})
-        if active['goal_fit']:
-            ov = tags & goal_tags
-            score += _W['goal_fit'] * (1.0 if ov else 0.0)
-            if ov:
-                reasons.append({'code': 'GOAL', 'text': T['GOAL'].format(goal=goal, tags=_tags(ov)),
-                                'evidence': {'field': 'survey.goal', 'value': goal, 'threshold': None}})
-        score /= wtot
+                reasons.append({'code': 'PREF', 'text': T['PREF'].format(attrs=_tags(ov)), 'evidence': {'field': 'survey.prefs', 'value': sorted(ov), 'threshold': None}})
 
-        # 감점
-        P = _CFG['penalties']
-        d = _CFG['difficulty_rank'].get(b['difficulty'])
-        if d is None:
-            score -= P['no_difficulty']
-            caveats.append(C['NO_DIFFICULTY'])
-        elif d > allowed_d:
-            score -= P['difficulty_per_step'] * (d - allowed_d)
-            caveats.append(C['DIFFICULTY'].format(difficulty=b['difficulty'], tier=tier))
+        if active['goal_fit']:
+            gv = None
+            if grule['kind'] == 'attrs':
+                ov = attrs & set(grule['attrs'])
+                gv = (1.0 if ov else 0.0) if _attrs_known(b) else None
+                if ov:
+                    reasons.append({'code': 'GOAL', 'text': T['GOAL_ATTRS'].format(goal=goal, attrs=_tags(ov)), 'evidence': {'field': 'survey.goal', 'value': goal, 'threshold': None}})
+            elif grule['kind'] == 'pc':
+                pc = (b.get('output') or {}).get('pc_chance')
+                if pc and pc.get('value') is not None:
+                    gv = pc['value']
+                    v = round(gv * 100, 2)
+                    reasons.append({'code': 'GOAL', 'text': T['GOAL_PC'].format(value=fmt(v)), 'evidence': {'field': 'output.pc_chance', 'value': v, 'threshold': None}})
+                elif (b.get('output') or {}).get('pc'):
+                    gv = 0.5  # 확률 수치가 없으면 중립값, 근거 문장에 수치 없음을 명시
+                    reasons.append({'code': 'GOAL', 'text': T['GOAL_PC_ATTR'], 'evidence': {'field': 'output.pc', 'value': True, 'threshold': None}})
+                elif _attrs_known(b):
+                    gv = 0.0
+            elif grule['kind'] == 'coverage':
+                cv = (b.get('coverage') or {}).get('value')
+                if cv is not None:
+                    gv = cv
+                    v = round(cv * 100, 2)
+                    reasons.append({'code': 'GOAL', 'text': T['GOAL_COV'].format(value=fmt(v)), 'evidence': {'field': 'coverage.value', 'value': v, 'threshold': None}})
+            comp['goal_fit'] = gv
+
+        lvl = (b.get('audience') or {}).get('level')
+        if lvl:
+            comp['audience_fit'] = _CFG['audience_score'][lvl]['novice' if novice else 'other']
+            if comp['audience_fit'] <= 0.0:
+                caveats.append(C['AUDIENCE_HARD'].format(tier=tier))
+            if comp['audience_fit'] >= 1.0:
+                reasons.append({'code': 'AUDIENCE', 'text': T['AUDIENCE'].format(tier=tier, level=lvl),
+                                'evidence': {'field': 'est_tier', 'value': tier, 'threshold': None, 'build_field': 'audience.level', 'build_value': lvl}})
+        else:
+            comp['audience_fit'] = None
+
+        present = [k for k, on in active.items() if on and comp.get(k) is not None]
+        if not present:
+            continue
+        miss = [LABEL[k] for k, on in active.items() if on and comp.get(k) is None and k != 'queue_fit']
+        if miss:
+            caveats.append(C['MISSING'].format(what=', '.join(miss)))
+        eff = {k: _W[k] * (wfrac if k == 'weakness_fit' else 1.0) for k in present}  # 약점 데이터가 일부만 있으면 그 성분의 비중을 낮춘다
+        pw = sum(eff.values())
+        score = sum(eff[k] * comp[k] for k in present) / pw
+        dc = pw / wtot
+        score *= _CFG['data_coverage_floor'] + (1 - _CFG['data_coverage_floor']) * dc
+        score *= _CFG['status_factor'][b['status']]
+
         m = b.get('memorization')
         if m is None:
             caveats.append(C['MEMORIZATION_UNKNOWN'])
         elif mem_max is not None and m > mem_max:
-            score -= P['memorization_per_step'] * (m - mem_max)
+            score -= _CFG['penalties']['memorization_per_step'] * (m - mem_max)
             caveats.append(C['MEMORIZATION'].format(m=m, limit=mem_max))
-        if b['status'] == 'unverified':
-            caveats.append(C['UNVERIFIED'])
+        if b.get('conflicts'):
+            caveats.append(C['CONFLICT'].format(fields=', '.join(sorted({c['field'] for c in b['conflicts']}))))
+        if b['status'] != 'verified':
+            caveats.append(C['STATUS'].format(status=b['status']))
 
         if reasons:
-            items.append({'build_id': b['id'], 'score': round(score, 4), 'reasons': reasons, 'caveats': caveats})
+            items.append({'build_id': b['id'], 'score': round(score, 4), 'data_coverage': round(dc, 3), 'reasons': reasons, 'caveats': caveats})
 
-    items.sort(key=lambda x: (-x['score'], x['build_id']))
+    items.sort(key=lambda x: (-x['score'], -len(x['reasons']), x['build_id']))
     items = items[:top_n]
     for i, it in enumerate(items, 1):
         it['rank'] = i
 
     missing = [k for k, v in (('queue_coverage', queue_coverage is not None), ('survey.prefs', bool(prefs)),
-                              ('survey.goal', bool(goal_tags)), ('survey.memorization_max', mem_max is not None),
+                              ('survey.goal', grule is not None), ('survey.memorization_max', mem_max is not None),
                               ('finesse(has_detail)', bool(agg.get('has_detail')))) if not v]
     return {
         'schema': 'recommendation/1',
@@ -198,7 +296,8 @@ def recommend(agg: dict, survey: dict | None = None, queue_coverage: dict | None
         'learning_order': _learning_order([i['build_id'] for i in items], builds),
         'context': {'est_tier': tier, 'weakness_categories': top_cats},
         'inputs_used': {'agg': True, 'tier': tier, 'weakness_signal': 'ml+rule' if ml else 'rule_based',
-                        'queue_coverage': queue_coverage is not None, 'survey': sorted(k for k in survey if survey[k] is not None)},
+                        'queue_coverage': queue_coverage is not None, 'survey': sorted(k for k in survey if survey[k] is not None),
+                        'ignored': 'tags, rating.tier_hint, tier_recommendations(편집값)는 점수에 사용하지 않음'},
         'inputs_missing': missing,
     }
 
