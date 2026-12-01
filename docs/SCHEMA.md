@@ -87,3 +87,7 @@ placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0
 
 ## practice_session/1 확장 필드 (webui P3 반영)
 `placements[]`, `result.pieces`, `result.pps`, `result.attack` 허용.
+
+## builds/1 추가 규약 3 (P3 researcher 반영)
+- `execution{soft_drop,...}`, `audience{level:beginner|advanced|null,...}`, `warnings[{code,text_ko,source}]`(예: `misc_not_for_beginners` = four.lol의 "기타 분류, 초보자는 다른 셋업 먼저" 경고 요약), `conflicts[]`(출처 간 상충은 값을 고르지 않고 모든 주장을 출처와 병기), `output.attack_basis`(예: DT Cannon 11줄=빈 필드 기준, 12줄=B2B 유지 상태 가정)를 허용한다. 모두 출처 서술에서만 채운다.
+- 추천(`recommendation/1`)은 `tags`, `rating.tier_hint`, `tier_recommendations`(편집값)를 점수에 쓰지 않는다. 값이 null인 성분은 제외 후 가중치를 재정규화하고 caveat에 적는다. item에 `data_coverage`(채워진 가중치 비율)와 `warnings`(출처 경고 인용)를 포함한다.
