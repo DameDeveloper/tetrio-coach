@@ -75,3 +75,27 @@ def test_hold_uses_next_piece_when_hold_empty(fake):
 def test_selftest_blocks_init_on_bad_abi(monkeypatch, fake):
     fake([(3, 5), (4, 5), (5, 5), (6, 5)])
     assert cc._selftest() is False
+
+
+def test_find_library_absent_returns_none(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cc, "_lib_names", lambda: ["no_such_cold_clear_lib"])
+    assert cc._find_library() is None
+
+
+def test_init_without_library_is_safe(monkeypatch, tmp_path):
+    monkeypatch.setattr(cc, "_AVAILABLE", False)
+    assert cc.init(str(tmp_path / "missing.dll")) is False
+    monkeypatch.setattr(cc, "_find_library", lambda: None)
+    assert cc.init() is False and not cc.is_available()
+
+
+def test_best_move_falls_back_to_beam_without_dll():
+    assert not cc.is_available()
+    r = cc.best_move([], list("TIOSZLJ"))
+    assert r["engine"] == "beam" and r["piece"] in "TIOSZLJ" and len(r["cells"]) == 4
+
+
+def test_best_move_falls_back_when_cold_clear_illegal(fake):
+    fake([(3, 5), (4, 5), (5, 5), (6, 5)])  # 불법 수 -> suggest None -> 빔서치
+    assert cc.best_move([], list("IOTSZLJ"))["engine"] == "beam"

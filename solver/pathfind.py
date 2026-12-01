@@ -86,6 +86,8 @@ def decompose_color(piece, cellset):
                 chosen.pop()
 
     rec(frozenset(cellset), [])
+    if len(res) > MAX_VARIANTS:  # rec가 중단된 상태 = 변형이 잘렸으므로 일부만 쓰지 않고 지원 불가 처리
+        raise Unsupported(f"color {piece}: more than {MAX_VARIANTS} decompositions (ambiguous diagram)")
     if not res:
         raise Unsupported(f"color {piece}: no exact cover by {piece} pieces")
     # 같은 배치 집합(순서만 다른) 중복 제거

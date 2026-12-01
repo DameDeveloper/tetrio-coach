@@ -83,3 +83,28 @@ def test_find_build_path_is_legal():
             rows[y] |= 1 << x
         n_place += 1
     assert n_place == t.k
+
+
+def test_enumeration_matches_dp_for_every_model_variant():
+    # hold/no-hold x standard/mirror-union, k=4 diagram (steps 5) and a k=7 build (steps 8, bag 2 weighted)
+    tg = pathfind.build_targets(fumen_from_rows(["IIII______"] * 4), 0)
+    for ts, hold in ((tg["standard"], True), (tg["standard"] + tg["mirror"], True), (tg["standard"] + tg["mirror"], False)):
+        m = coverage.Model(ts, hold=hold)
+        steps = m.k + (1 if hold else 0)
+        assert abs(coverage.enumerate_exact(m, steps) - coverage.coverage_exact(m, steps)) < 1e-12
+    item = coverage.compute_build(get("gamushiro-stacking"))
+    assert item["k"] == 7 and item["cross_check"]["matches_dp"]
+
+
+def test_ambiguous_diagram_is_unsupported(monkeypatch):
+    monkeypatch.setattr(pathfind, "MAX_VARIANTS", 1)
+    item = coverage.compute_build({"id": "amb", "fumen": {"pages": [fumen_from_rows(["IIII______"] * 4)]}, "coverage": {}})
+    assert item["method"] == "unsupported" and item["value"] is None and "ambiguous" in item["reason"]
+
+
+def test_report_format():
+    rep = coverage.build_report([get("gamushiro-stacking")], ids=["gamushiro-stacking"])
+    assert rep["schema"] == "coverage_report/1"
+    it = rep["items"][0]
+    assert {"build_id", "method", "k", "value", "values", "assumptions", "caveats", "published"} <= set(it)
+    assert {"standard", "mirror_union", "mirror_union_harddrop_only", "mirror_union_no_hold", "first_bag_skip", "first_bag_skip_mirror_union"} == set(it["values"])

@@ -98,6 +98,27 @@ def enumerate_bag(model, steps=None):
     return ok_n, 5040
 
 
+def enumerate_exact(model, steps=None):
+    """7-bag 큐 앞 `steps`개(<= 9)를 전수 열거해 정확한 확률을 구한다(DP 교차검증, 8개 이상은 둘째 bag까지 확률 가중).
+    -> Fraction이 아닌 float. steps <= 7이면 enumerate_bag과 같은 5,040 순열이다."""
+    steps = steps if steps is not None else model.k + (1 if model.hold else 0)
+    if steps > 9:
+        raise ValueError("enumeration is limited to 9 queue pieces")
+
+    def dfs(F, rem, left):
+        tot = 0.0
+        for p in sorted(rem):
+            F2, ok = model.step(F, p)
+            if ok:
+                tot += 1.0
+            elif F2 and left > 1:
+                r2 = rem - {p}
+                tot += dfs(F2, r2 or frozenset(PIECES), left - 1)
+        return tot / len(rem)
+
+    return dfs(model.start(), frozenset(PIECES), steps)
+
+
 def queue_windows(model, queue, steps=None):
     """실제 큐의 모든 시작 오프셋에서 성공 여부 -> (hits, windows, hit_offsets)"""
     steps = steps if steps is not None else model.k + (1 if model.hold else 0)
@@ -162,9 +183,12 @@ def compute_build(b, page=0, rules=None, cross_check=True):
         item["caveats"].append(f"{tg['full_rows']} full row(s) in target: mid-build line clears are not simulated")
     if tg["info"].get("pages", 1) > 1:
         item["caveats"].append("multi-page fumen: only the selected page is the target")
-    if cross_check and steps <= 7:
-        n_ok, n = enumerate_bag(uni)
-        item["cross_check"] = {"enumerated_ok": n_ok, "of": n, "matches_dp": abs(n_ok / n - v_uni) < 1e-9}
+    if cross_check and steps <= 9:
+        v_enum = enumerate_exact(uni, steps)
+        item["cross_check"] = {"enumerated": v_enum, "matches_dp": abs(v_enum - v_uni) < 1e-9}
+        if steps <= 7:
+            n_ok, n = enumerate_bag(uni)
+            item["cross_check"].update(enumerated_ok=n_ok, of=n)
     pub = item["published"]["value"]
     if pub is not None:
         item["delta_vs_published"] = round(item["value"] - pub, 4)

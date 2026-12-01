@@ -35,7 +35,7 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 | compare default, 100수 | 46.3s + 46.3s = 약 93s | 폭 60, 탐색당 약 13,400노드, 캐시 적중 48% |
 | compare deep | 미측정 | 폭 200(대략 default의 3~4배로 추정) |
 | 합성 케이스(10~25수) | fast 3.6~7s, default 13~21s | |
-| coverage, 지원되는 21개 빌드 전체 | 약 5s | 정확 DP + 5,040 열거 교차검증 포함 |
+| coverage, 지원되는 21개 빌드 전체(49개 중, 나머지 28개는 unsupported) | 약 17s(Windows, 교차검증 포함) | 정확 DP + 전수 열거 교차검증(steps<=9). k=7 빌드(8단계)는 약 1s |
 | coverage + 리플레이 큐 1개 | 약 12s | |
 | 가중치 좌표 탐색 | 1 sweep(28평가, 12시드x40수) 약 6~7분(4코어) | 개발 시에만 |
 시간 제한(`time_ms`)은 안전장치일 뿐이며 결정성은 노드 수 상한이 보장한다(발동하면 `bot_info.truncated=true`).
@@ -47,3 +47,47 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
   출처 공개 수치는 여러 변형(모양/대체 배치)을 합친 값이라 **계산값이 낮게 나오는 것이 정상**이다(하한에 가깝다).
 - 도해 분해가 모호(변형 64개 초과)하거나, 정확 피복이 없거나, 피스 수가 10개를 넘거나, fumen이 없는/깨진 경우는 `method:"unsupported"`로 이유를 남기고 계산하지 않는다.
 - 줄이 도중에 지워지는 빌드는 지형 변화를 시뮬레이션하지 않는다(`caveats`에 표시).
+
+## 공개 수치와의 비교 (`python -m solver coverage --ids pco gamushiro-stacking dot-cannon`)
+계산값은 "fumen 한 페이지의 한 가지 배치 모양 + 거울, 홀드 1, 큐 완전 정보, slack 0, 첫 bag"이다. 공개 수치를 맞추려 조정하지 않았다.
+
+| 빌드 id | 공개 수치(출처, `verified:false`) | 계산값 (`values`) | 차이 설명 |
+|---|---|---|---|
+| `pco` | 92.46% (four.lol PCO 페이지, "시작 백 커버") | standard 21.11%, mirror_union **38.41%**, drop-only 19.84%, no-hold 2.38% (열거 1936/5040 일치) | 큰 격차(-54.05%p). fumen 6피스(J,Z,T,O,L,S 도해)에서 거울 한 쌍만 센다. 공개값은 PCO의 여러 변형 셋업과 I 홀드 마무리 등을 합친 값으로 보이나 **출처의 집계 방식은 확인하지 못했다.** 계산값은 하한이지 같은 양이 아니다. |
+| `gamushiro-stacking` | 99.09% (요청에 적힌 값). builds.json에는 `1.0`("거울 병용 시 모든 첫 백", 출처 서술)만 있고 99.09%의 출처는 builds.json에서 찾지 못했다 | standard 83.33%, mirror_union **100%**, drop-only 91.67%, no-hold 45.00% (k=7, 8단계, DP=열거) | 계산값이 99.09%보다 **높다**(+0.91%p). 이유는 미확인. 추정(미검증): 공개값이 마무리/후속 조건(도해에 없는 피스, 이후 단계)을 포함하거나 터크/스핀 허용 범위가 다를 수 있다. 우리 계산은 `core.reachable`(터크·스핀·소프트드롭 허용)이며 하드드롭만이면 91.67%다. 동치 주장 불가. |
+| `dot-cannon` | 4620/5040 = 91.67% (harddrop wiki, 표준형만) | **계산 불가** | builds.json에 fumen이 없다(`pages: []`, `verified:false`). `method:"unsupported", reason:"no fumen"`. 수치 재현 시도 없음. |
+
+한 줄 요약: 3개 중 재계산 가능한 것은 2개이고, 둘 다 공개값과 같지 않다. 공개값과 맞았다고 주장하는 항목은 없다. 두 fumen 모두 `verified:false`(출처 페이지에서 얻었으나 solver가 출처와 독립 대조하지 않음) 상태다.
+
+## `coverage_report/1` 최종 형식 (recommender의 `coverage.computed` 연결용)
+```jsonc
+{ "schema": "coverage_report/1", "generator": {"tool":"solver","version":"p3-0"},
+  "items": [ {
+    "build_id": "gamushiro-stacking", "status": "verified",   // builds.json status 사본
+    "fumen_page": 0,
+    "published": {"value": 1.0|null, "basis": "...", "source": "..."},   // builds.json coverage 사본(참고용, 점수에 쓰지 않음)
+    "method": "exact_dp" | "unsupported",
+    // unsupported: reason(문자열)과 value:null만 있고 아래 필드는 없다. 값을 0으로 취급하지 말고 "없음"으로 취급할 것.
+    "reason": "no fumen | fumen decode failed... | color S: no exact cover... | N pieces > 10 | ...ambiguous...",
+    // exact_dp:
+    "k": 7, "pieces": {"J":1,...}, "variants": {"standard":1,"mirror":1},
+    "value": 0.0..1.0,   // = values.mirror_union (requires.mirror_ok가 false면 values.standard)
+    "values": { "standard", "mirror_union", "mirror_union_harddrop_only", "mirror_union_no_hold",
+                "first_bag_skip", "first_bag_skip_mirror_union" },   // 모두 0..1 확률
+    "n_queues": 5040 | null,   // 단일 bag(steps<=7)일 때만 5040
+    "assumptions": {"hold":1,"mirror":bool,"slack":0,"preview":"full","reach":"core.reachable","steps":k+1,"scope":"..."},
+    "caveats": ["N full row(s) in target: mid-build line clears are not simulated", "multi-page fumen: only the selected page is the target"],
+    "cross_check": {"enumerated": float, "matches_dp": bool, "enumerated_ok": int, "of": 5040},  // enumerated_ok/of는 steps<=7만. steps<=9에서 수행, 10 이상이면 생략
+    "delta_vs_published": float,  // value-published.value, published가 있을 때만
+    "user_queues": {"all": {"hits","windows","rate"}, "bag_aligned": {...}}  // --ttrm 지정 시에만
+  } ] }
+```
+- 연결 권고: `coverage.computed = item.value`, `assumptions = item.assumptions`로 옮기고 `method=="exact_dp"`이고 `cross_check.matches_dp != false`일 때만 사용. `caveats`는 근거 문구에 그대로 인용. `unsupported`면 computed는 null.
+- `value`는 **하한 성격**이다(위 정의 참고). `published.value`와 직접 비교하거나 합산하지 말고 둘 다 보여줄 것.
+- `status`가 `unverified`인 빌드의 fumen은 solver가 검증하지 않았다. 계산값도 "fumen이 맞다면"이라는 조건이 붙는다.
+
+## 봇 가중치 (w1-synthetic)
+`weights.json`은 고정 가비지 일정의 합성 시드 7-bag 큐에서 `python -m solver.tune search` 1회 스윕으로 보정했다. 바뀐 값은 `state.holes`(-18→-28.8), `state.height_excess`(-1.0→-0.5), `state.tsd_ready`(14→7) 셋뿐이다. 홀드아웃 8시드(40피스)에서 공격/피스 0.325→0.347, 평균 구멍 1.38→1.25, 사망 0. **실제 플레이로는 UNVERIFIED**(G2: 실제 .ttrm 없음). 봇이 사람보다 낫다는 근거가 아니며, 리플레이가 생기면 다시 보정한다. 공격/피스는 여전히 0.35 안팎이다.
+
+## Cold Clear 어댑터 (UNVERIFIED)
+`training.cold_clear_engine.best_move()`는 Cold Clear(`lib/cold_clear.dll`, `libcold_clear.so`, `libcold_clear.dylib`)를 시도하고, 라이브러리가 없거나 자체 점검에 실패하거나 불법 수를 내면 내장 빔서치로 폴백한다. 라이브러리 없음/가짜 라이브러리로만 테스트했고 실제 라이브러리로는 실행하지 못했다. 홀드 초기화는 미구현이며 ABI·구조체 배치는 가정이다. 아직 호출하는 모듈이 없다.

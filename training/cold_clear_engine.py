@@ -1,12 +1,16 @@
 """
 Cold Clear 테트리스 AI 엔진 래퍼.
 
-Cold Clear DLL을 로드하여 주어진 보드 상태 + 피스 큐에 대한 최적 배치를 계산한다.
-DLL이 없으면 내장 휴리스틱 폴백을 사용한다.
+Cold Clear 공유 라이브러리를 로드하여 주어진 보드 상태 + 피스 큐에 대한 최적 배치를 계산한다.
+라이브러리가 없거나 로드/자가검사에 실패하면 best_move()가 내장 빔서치로 폴백한다.
+
+상태: UNVERIFIED. 이 환경에는 lib/cold_clear.dll(.so/.dylib)이 없어 실제 라이브러리로 실행해 본 적이 없다.
+검증된 것은 DLL이 없을 때의 폴백 경로와 가짜 라이브러리 기반 파싱/합법성 검사뿐이다.
 """
 
 import ctypes
 import enum
+import sys
 import time
 from pathlib import Path
 
@@ -69,6 +73,30 @@ class _CCMove(ctypes.Structure):
     ]
 
 
+def _lib_names() -> list[str]:
+    if sys.platform.startswith("win"):
+        return ["cold_clear.dll"]
+    if sys.platform == "darwin":
+        return ["libcold_clear.dylib", "cold_clear.dylib"]
+    return ["libcold_clear.so", "cold_clear.so"]
+
+
+def _find_library() -> str | None:
+    """lib/ 및 모듈 주변에서 플랫폼별 라이브러리 파일을 찾는다. 없으면 None (예외 없음)."""
+    try:
+        from _paths import get_base_dir
+        bases = [get_base_dir() / "lib"]
+    except Exception:
+        bases = []
+    here = Path(__file__).resolve().parent
+    bases += [here.parent / "lib", here, Path.cwd()]
+    for b in bases:
+        for n in _lib_names():
+            if (b / n).is_file():
+                return str(b / n)
+    return None
+
+
 def init(dll_path: str | None = None) -> bool:
     """Cold Clear DLL을 로드. 성공 시 True."""
     global _LIB, _AVAILABLE
@@ -76,19 +104,7 @@ def init(dll_path: str | None = None) -> bool:
         return True
 
     if dll_path is None:
-        from _paths import get_base_dir
-        base = get_base_dir()
-        candidates = [
-            base / 'lib' / 'cold_clear.dll',
-            Path(__file__).parent.parent / 'lib' / 'cold_clear.dll',
-            Path(__file__).parent / 'cold_clear.dll',
-            Path('cold_clear.dll'),
-        ]
-        for p in candidates:
-            if p.exists():
-                dll_path = str(p)
-                break
-
+        dll_path = _find_library()
     if not dll_path or not Path(dll_path).exists():
         return False
 
@@ -268,6 +284,25 @@ def suggest(rows, queue, hold=None, b2b=-1, combo=0, rules=None, timeout: float 
         return None  # 불법/도달 불가: 사용하지 않는다
     except Exception:
         return None
+
+
+def best_move(rows, queue, hold=None, b2b=-1, combo=-1, rules=None, timeout: float = 1.0, profile: str = "fast") -> dict:
+    """Cold Clear가 합법 수를 내면 그것을, 아니면(라이브러리 없음/실패/불법) 내장 빔서치의 1순위 수를 돌려준다.
+
+    반환 dict의 "engine"은 "coldclear" 또는 "beam". 빔서치도 수를 못 찾으면(사망) {"engine": "beam", "dead": True}.
+    """
+    r = suggest(rows, queue, hold, b2b, combo, rules, timeout)
+    if r is not None:
+        return r
+    from core.rules import Rules
+    from solver import beam, evaluate as ev
+    ctx = beam.Context(rules or Rules(), ev.load_weights(), beam.PROFILES[profile])
+    res = beam.search(ctx, tuple(rows), hold, b2b, combo, queue, 0)
+    if not res["roots"]:
+        return {"engine": "beam", "dead": True}
+    mv = dict(res["roots"][0]["move"])
+    mv["engine"] = "beam"
+    return mv
 
 
 # ── 내장 휴리스틱 폴백 (Cold Clear 없을 때) ──

@@ -17,6 +17,16 @@ def srv(tmp_path_factory):
 
 
 def req(srv, method, path, body=None, headers=None, token=True, host=None):
+    # Windows: 서버가 본문을 읽지 않고 4xx 를 쓰고 닫으면 RST 로 응답이 유실될 수 있어(WSAECONNABORTED) 재시도.
+    for attempt in range(3):
+        try:
+            return _req_once(srv, method, path, body, headers, token, host)
+        except ConnectionError:
+            if attempt == 2:
+                raise
+
+
+def _req_once(srv, method, path, body, headers, token, host):
     h = dict(headers or {})
     if token:
         h.setdefault("X-Lab-Token", srv.token)
@@ -110,12 +120,12 @@ def _raw_post(srv, content_length, body=b""):
     head = (f"POST /api/settings HTTP/1.1\r\nHost: 127.0.0.1:{srv.port}\r\nX-Lab-Token: {srv.token}\r\n"
             f"Content-Type: application/json\r\nContent-Length: {content_length}\r\nConnection: close\r\n\r\n").encode()
     with socket.create_connection(("127.0.0.1", srv.port), timeout=5) as s:
-        s.sendall(head)
         try:
+            s.sendall(head)
             if body:
                 s.sendall(body)
-        except (BrokenPipeError, ConnectionResetError):
-            pass  # 서버가 이미 400 을 쓰고 닫음 — 정상 경쟁
+        except ConnectionError:
+            pass  # 서버가 이미 400 을 쓰고 닫음(abort/reset/broken pipe, Windows 포함) — 정상 경쟁
         data = b""
         try:
             while b"\r\n" not in data:
@@ -123,7 +133,7 @@ def _raw_post(srv, content_length, body=b""):
                 if not chunk:
                     break
                 data += chunk
-        except ConnectionResetError:
+        except ConnectionError:
             pass
         return data.split(b"\r\n", 1)[0].decode("latin-1") if data else None
 

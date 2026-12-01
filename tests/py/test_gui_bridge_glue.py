@@ -2,6 +2,7 @@
 conftest 의 전역 스텁에서는 GUI 클래스가 MagicMock 이 되어 메서드를 꺼낼 수 없으므로, 별도 프로세스에서 tkinter 모듈은 MagicMock 으로
 두되 tk.Tk 만 실제 클래스로 바꿔 tetrio_coach 를 import 한 뒤 가짜 self 로 메서드를 직접 호출한다."""
 import json
+import os
 import subprocess
 import sys
 import textwrap
@@ -51,7 +52,7 @@ SCRIPT = textwrap.dedent('''
 
 def test_gui_glue_methods():
     r = subprocess.run([sys.executable, "-c", SCRIPT, str(ROOT)], capture_output=True, text=True, encoding="utf-8", timeout=60,
-                       cwd=str(ROOT))
+                       cwd=str(ROOT), env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
     assert r.returncode == 0, r.stderr[-1500:]
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out["remember"][0][:3] == ["remember", "u", ["a.ttrm", "b.ttrm"]] and out["remember"][0][3] is None  # 로컬: 파일 목록만
