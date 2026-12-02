@@ -1,8 +1,8 @@
 """Frame-level replay simulator (Python only). Re-implements the *structure* of the triangle.js engine tick loop
 (shift/ARR/DAS, gravity + soft drop, lock delay/resets, hold, garbage tank) on top of the rules layer.
 
-Status: checked against 10 real league .ttrm files (G2, docs/RULES.md): 136/140 rounds match all endcontext stats and the final board.
-The 4 longest rounds (>13k frames) drift. A differential check against triangle's offline
+Status: checked against 20 real league .ttrm files (G2, docs/RULES.md): 302/302 rounds match all endcontext stats and the final board/hold/next.
+A differential check against triangle's offline
 Engine.tick on synthetic key streams lives in tools/oracle/gen_frames.mjs / tests/py/test_replay_frames.py (garbage excluded).
 Derived from the MIT-licensed triangle.js engine logic (see THIRD_PARTY_NOTICES)."""
 from __future__ import annotations

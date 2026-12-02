@@ -81,3 +81,15 @@ def test_ige_handler_crossing_attacks():
     assert h.receive(7, 0, 1, 4) == 0  # 3 + 1 of the second cancel it all
     assert h.receive(7, 1, 2, 2) == 1  # iid 1 already acked/gone; remaining outgoing = 1 line of iid 2
     assert h.receive(9, 0, 1, 5) == 5  # unknown player: nothing to cancel
+
+
+def test_end_snapshot_garbage_multiplier_is_unwound():
+    """G2 long rounds (ln_02 R6 ...): the end event's garbagemultiplier is the value AFTER growth (1 + 0.008/60 per frame past 10800);
+    the round must start from the base value, not the end value."""
+    from core.replay import _extract_round
+
+    end_opts = {"garbagemultiplier": 1 + 0.008 / 60 * 1769, "garbageincrease": 0.008, "garbagemargin": 10800, "seed": 1}
+    entry = {"username": "x", "replay": {"options": {}, "events": [
+        {"frame": 0, "type": "full", "data": {"game": {"bag": list("IJLOSTZ"), "falling": {"type": "I", "x": 0, "y": 0, "hy": 0}}}},
+        {"frame": 12569, "type": "end", "data": {"options": end_opts}}]}}
+    assert _extract_round(entry, 0, "t").rules.garbage_multiplier == 1.0
