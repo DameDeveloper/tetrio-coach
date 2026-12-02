@@ -5,6 +5,7 @@ T-슬롯 검출은 패턴 휴리스틱이다(미검증). 최종 스핀 판정은
 """
 
 import json
+from operator import mul as _mul
 from pathlib import Path
 
 W = 10
@@ -44,33 +45,141 @@ def _filled(rows, x, y):
     return x < 0 or x >= W or y < 0 or (y < len(rows) and (rows[y] >> x) & 1)
 
 
-def tslots(rows) -> dict:
-    """TSD/TST 준비 패턴 개수. 휴리스틱(미검증): T가 아래를 향한 TSD, 옆을 향한 TST.
+def _build_tables():
+    n = 1 << W
+    cols = [tuple(c for c in range(W) if (r >> c) & 1) for r in range(n)]
+    rt, lr, one = [], [], []
+    for r in range(n):
+        w = 1 | (r << 1) | (1 << (W + 1))
+        rt.append(0 if r == FULL else ((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).bit_count())
+        left = ((r << 1) | 1) & FULL
+        right = (r >> 1) | (1 << (W - 1))
+        lr.append(left & right)
+        miss = FULL & ~r
+        one.append(miss.bit_length() - 1 if miss and not miss & (miss - 1) else -1)
+    return cols, rt, lr, one
 
-    TSD: 줄 y는 열 x+1만 비고 줄 y+1은 x..x+2만 빈다(한쪽 오버행). TST: 3줄이 열 c만 비고 가운데 줄은 nub 열도 빈다.
-    """
-    n = len(rows)
+
+# 행 마스크(10비트) 하나로 정해지는 값의 표: 켜진 열 목록, 행 전이 수(가득 찬 줄은 0), 양옆이 막힌 열, 정확히 한 칸만 빈 줄의 열(없으면 -1)
+_COLS, _RT, _LR, _ONE = _build_tables()
+
+
+def _tslot_counts(rows, n):
+    """(tsd, tst, exempt|None). tslots()와 같은 계산(빈 슬롯이 없으면 exempt 세트를 만들지 않는다)."""
     tsd = tst = 0
-    exempt = set()  # 오버행 카운트에서 제외할 슬롯 캐비티 셀
+    exempt = None
+    one = _ONE
     for y in range(n):
-        miss = FULL & ~rows[y]
-        if not miss or miss & (miss - 1):  # 정확히 한 칸만 빈 줄만 후보
+        c = one[rows[y]]
+        if c < 0:  # 정확히 한 칸만 빈 줄만 후보
             continue
-        c = miss.bit_length() - 1
+        miss = 1 << c
         if y + 1 < n and 1 <= c <= W - 2:
             x = c - 1
             if (FULL & ~rows[y + 1]) == (7 << x):
                 L, R = _cell(rows, x, y + 2), _cell(rows, x + 2, y + 2)
                 if L != R and not _cell(rows, c, y + 2) and not any(_cell(rows, c, yy) for yy in range(y + 3, n)):
                     tsd += 1
+                    if exempt is None:
+                        exempt = set()
                     exempt.add((x if L else x + 2, y + 1))
         if y + 2 < n and (FULL & ~rows[y + 2]) == miss and not any(_cell(rows, c, yy) for yy in range(y + 3, n)):
             mid = FULL & ~rows[y + 1]
             for d in (-1, 1):
                 if 0 <= c + d < W and mid == (miss | (1 << (c + d))):
                     tst += 1
+                    if exempt is None:
+                        exempt = set()
                     exempt.add((c + d, y + 1))
-    return {"tsd": tsd, "tst": tst, "exempt": exempt}
+    return tsd, tst, exempt
+
+
+def tslots(rows) -> dict:
+    """TSD/TST 준비 패턴 개수. 휴리스틱(미검증): T가 아래를 향한 TSD, 옆을 향한 TST.
+
+    TSD: 줄 y는 열 x+1만 비고 줄 y+1은 x..x+2만 빈다(한쪽 오버행). TST: 3줄이 열 c만 비고 가운데 줄은 nub 열도 빈다.
+    """
+    tsd, tst, exempt = _tslot_counts(rows, len(rows))
+    return {"tsd": tsd, "tst": tst, "exempt": exempt if exempt is not None else set()}
+
+
+def _height_terms(h):
+    """열 높이 -> (bumpiness, bumpiness_sq, edge_well, mid_well). 가장 깊은 우물 열(깊이>=2)은 울퉁불퉁함에서 제외."""
+    d = [b - a for a, b in zip(h, h[1:])]  # d[i] = h[i+1]-h[i]
+    well_col, well_depth = None, 1  # 깊이 1 이하는 우물이 아니다(동률이면 가장 왼쪽 열)
+    if max(d) >= 2 or min(d) <= -2:
+        for c in range(W):
+            if c == 0:
+                dd = d[0]
+            elif c == W - 1:
+                dd = -d[W - 2]
+            else:
+                dd = d[c] if d[c] < -d[c - 1] else -d[c - 1]
+            if dd > well_depth:
+                well_col, well_depth = c, dd
+    if well_col is not None:
+        hh = h[:well_col] + h[well_col + 1:]
+        d = [b - a for a, b in zip(hh, hh[1:])]
+        depth = min(well_depth, 4)
+        return (sum(map(abs, d)), sum(map(_mul, d, d)),
+                depth if well_col in (0, W - 1) else 0, 0 if well_col in (0, W - 1) else depth)
+    return (sum(map(abs, d)), sum(map(_mul, d, d)), 0, 0)
+
+
+def _row_values(rows):
+    """clean 보드(rows)만으로 정해지는 특징 -> (holes, hole_cover, overhang, height_excess, jeopardy, bumpiness,
+    bumpiness_sq, row_transitions, edge_well, mid_well, tsd, tst, maxh). 아래 features()가 이 값을 dict로 묶는다."""
+    n = len(rows)
+    h = [0] * W
+    covered = 0
+    sealed_n = over_n = rt = 0
+    over_cells = None
+    sealed_top = None  # 열 -> 가장 위쪽 밀폐 구멍의 y
+    st_mask = 0
+    cols, rtt, lrt = _COLS, _RT, _LR
+    for y in range(n - 1, -1, -1):
+        r = rows[y]
+        rt += rtt[r]
+        new = r & ~covered
+        if new:
+            y1 = y + 1
+            for c in cols[new]:
+                h[c] = y1
+        ec = covered & ~r
+        if ec:
+            sealed = ec & lrt[r]
+            if sealed:
+                sealed_n += sealed.bit_count()
+                ns = sealed & ~st_mask
+                if ns:
+                    if sealed_top is None:
+                        sealed_top = {}
+                    for c in cols[ns]:
+                        sealed_top[c] = y
+                    st_mask |= ns
+            over = ec ^ sealed
+            if over:
+                over_n += over.bit_count()
+                if over_cells is None:
+                    over_cells = []
+                for c in cols[over]:
+                    over_cells.append((c, y))
+        covered |= r
+    maxh = max(h)
+    cover_n = 0
+    if sealed_top:
+        for c, yh in sealed_top.items():  # 구멍 위에 쌓인 칸 수(열당 상한 6)
+            cover_n += min(6, sum((rows[yy] >> c) & 1 for yy in range(yh + 1, n)))
+
+    tsd = tst = 0
+    if n >= 2:
+        tsd, tst, exempt = _tslot_counts(rows, n)
+        if over_cells and exempt:
+            over_n -= sum(1 for c in over_cells if c in exempt)
+
+    ht = _height_terms(h)
+    return (sealed_n, cover_n, over_n if over_n > 0 else 0, maxh - 6 if maxh > 6 else 0, maxh - 14 if maxh > 14 else 0,
+            ht[0], ht[1], rt, ht[2], ht[3], tsd, tst, maxh)
 
 
 def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
@@ -82,95 +191,19 @@ def features(rows, hold=None, queue=(), b2b=0, clean=False) -> dict:
         rows = [r & FULL for r in rows]
         while rows and rows[-1] == 0:
             rows.pop()
-    n = len(rows)
-    # 한 번의 위->아래 순회로 열 높이와 구멍/오버행을 함께 구한다(heights()와 같은 결과).
-    h = [0] * W
-    covered = 0
-    sealed_n = over_n = 0
-    over_cells = []
-    sealed_top = {}  # 열 -> 가장 위쪽 밀폐 구멍의 y
-    rt = 0  # 행 전이 (벽은 채움). 가득 찬 줄은 제외
-    for y in range(n - 1, -1, -1):
-        r = rows[y]
-        if r != FULL:
-            w = 1 | (r << 1) | (1 << (W + 1))
-            rt += ((w ^ (w >> 1)) & ((1 << (W + 1)) - 1)).bit_count()
-        new = r & ~covered
-        while new:
-            b = new & -new
-            h[b.bit_length() - 1] = y + 1
-            new ^= b
-        ec = ~r & covered & FULL
-        if ec:
-            left = ((r << 1) | 1) & FULL
-            right = (r >> 1) | (1 << (W - 1))
-            sealed = ec & left & right
-            over = ec & ~sealed
-            if sealed:
-                sealed_n += sealed.bit_count()
-                m = sealed
-                while m:
-                    b = m & -m
-                    sealed_top.setdefault(b.bit_length() - 1, y)
-                    m ^= b
-            if over:
-                over_n += over.bit_count()
-                m = over
-                while m:
-                    b = m & -m
-                    over_cells.append((b.bit_length() - 1, y))
-                    m ^= b
-        covered |= r
-    maxh = max(h) if n else 0
-    cover_n = 0
-    for c, yh in sealed_top.items():  # 구멍 위에 쌓인 칸 수(열당 상한 6)
-        cover_n += min(6, sum((rows[yy] >> c) & 1 for yy in range(yh + 1, n)))
-
-    if n >= 2:
-        slots = tslots(rows)
-        if over_cells and slots["exempt"]:
-            over_n -= sum(1 for c in over_cells if c in slots["exempt"])
-        tsd, tst = slots["tsd"], slots["tst"]
-    else:
-        tsd = tst = 0
-
-    # 울퉁불퉁함: 가장 깊은 우물 열은 제외
-    well_col, well_depth = None, 0
-    for c in range(W):
-        if c == 0:
-            dd = h[1] - h[0]
-        elif c == W - 1:
-            dd = h[W - 2] - h[W - 1]
-        else:
-            dd = h[c - 1]
-            if h[c + 1] < dd:
-                dd = h[c + 1]
-            dd -= h[c]
-        if dd > well_depth:
-            well_col, well_depth = c, dd
-    hh = h
-    if well_col is not None and well_depth >= 2:
-        hh = h[:well_col] + h[well_col + 1:]
-    else:
-        well_col, well_depth = None, 0
-    bump = bump_sq = 0
-    for i in range(len(hh) - 1):
-        d = hh[i + 1] - hh[i]
-        bump += d if d >= 0 else -d
-        bump_sq += d * d
-
+    holes, cover, over, hex_, jeo, bump, bump_sq, rt, edge, mid, tsd, tst, maxh = _row_values(rows)
     t_av = hold == "T" or "T" in tuple(queue)[:5]
     return {
-        "holes": sealed_n,
-        "hole_cover": cover_n,
-        "overhang": over_n if over_n > 0 else 0,
-        "height_excess": maxh - 6 if maxh > 6 else 0,
-        "jeopardy": maxh - 14 if maxh > 14 else 0,
+        "holes": holes,
+        "hole_cover": cover,
+        "overhang": over,
+        "height_excess": hex_,
+        "jeopardy": jeo,
         "bumpiness": bump,
         "bumpiness_sq": bump_sq,
         "row_transitions": rt,
-        "edge_well": min(well_depth, 4) if well_col in (0, W - 1) else 0,
-        "mid_well": min(well_depth, 4) if well_col not in (None, 0, W - 1) else 0,
+        "edge_well": edge,
+        "mid_well": mid,
         # T가 홀드/넥스트5에 없으면 t_avail_factor로 감쇠 (value()에서 적용)
         "tsd_ready": min(tsd, 2),
         "tst_ready": min(tst, 1),
@@ -218,6 +251,20 @@ def fast_ok(w: dict) -> bool:
     return tuple(w["state"]) == _STATE_ORDER
 
 
+def row_terms(cache: dict, w: dict, rows) -> tuple:
+    """보드(rows)만으로 정해지는 평가항 (base, tsd_ready*w, tst_ready*w). 결과는 cache에 저장한다."""
+    v = _row_values(rows)
+    st = w["state"]
+    base = 0.0
+    for x, k in zip(v, _ROW_KEYS):  # _row_values의 앞 10개가 _ROW_KEYS 순서
+        base += x * st[k]
+    p = (base, min(v[10], 2) * st["tsd_ready"], min(v[11], 1) * st["tst_ready"])
+    if len(cache) > _ROW_CACHE_MAX:
+        cache.clear()
+    cache[rows] = p
+    return p
+
+
 def cached_value(cache: dict, w: dict, rows, hold, t_av: bool, b2b: int) -> float:
     """value(features(rows, hold, queue, b2b, True), w)와 같은 값. 보드(rows)만으로 정해지는 항은 cache에 저장한다.
 
@@ -225,20 +272,12 @@ def cached_value(cache: dict, w: dict, rows, hold, t_av: bool, b2b: int) -> floa
     """
     p = cache.get(rows)
     if p is None:
-        f = features(rows, None, (), 0, True)
-        st = w["state"]
-        base = 0.0
-        for k in _ROW_KEYS:
-            base += f[k] * st[k]
-        p = (base, f["tsd_ready"], f["tst_ready"])
-        if len(cache) > _ROW_CACHE_MAX:
-            cache.clear()
-        cache[rows] = p
+        p = row_terms(cache, w, rows)
     st = w["state"]
     fac = 1.0 if t_av else w["t_avail_factor"]
     total = p[0]
-    total += p[1] * st["tsd_ready"] * fac
-    total += p[2] * st["tst_ready"] * fac
+    total += p[1] * fac
+    total += p[2] * fac
     total += (1 if hold == "T" else 0) * st["hold_t"]
     total += (1 if hold == "I" else 0) * st["hold_i"]
     total += (b2b if 0 < b2b < 3 else (3 if b2b >= 3 else 0)) * st["b2b_level"]
