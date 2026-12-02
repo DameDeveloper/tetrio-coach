@@ -257,8 +257,10 @@ def save_upload(srv, data: bytes, name: str = '') -> dict:
             'pieces_by_player': info['pieces_by_player'], 'player': prev.get('player') if prev.get('player') in info['players'] else None}
     (d / f'{fid}.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
     dp = meta['player'] or default_player(srv, info['players'])
-    per = {p: {'rounds': len(pc), 'analyzed_rounds': min(len(pc), MAX_UPLOAD_ROUNDS), 'est_seconds': estimate_seconds(pc),
-               'cached': _player_cached(srv, sha, p, len(pc))} for p, pc in info['pieces_by_player'].items()}
+    per = {}
+    for p, pc in info['pieces_by_player'].items():
+        hit = _player_cached(srv, sha, p, len(pc))  # 전부 캐시면 거의 즉시 끝나므로 예상 시간도 0
+        per[p] = {'rounds': len(pc), 'analyzed_rounds': min(len(pc), MAX_UPLOAD_ROUNDS), 'est_seconds': 0 if hit else estimate_seconds(pc), 'cached': hit}
     return {'id': fid, 'sha': sha, 'name': disp, 'size': len(data), 'players': info['players'], 'default_player': dp,
             'max_rounds': MAX_UPLOAD_ROUNDS, 'rounds': per[dp]['rounds'], 'est_seconds': per[dp]['est_seconds'], 'cached': per[dp]['cached'], 'per_player': per}
 
@@ -297,8 +299,8 @@ def _aggregate(srv, files: list[dict], player: str):
     return agg, False
 
 
-def cached_builder(srv, inner, shas: dict):
-    """inner(source, player, round_idx, cb, cancel) 를 캐시로 감싼다. shas: {source 경로: sha256}."""
+def cached_builder(srv, inner, shas: dict, names: dict | None = None):
+    """inner(source, player, round_idx, cb, cancel) 를 캐시로 감싼다. shas: {source 경로: sha256}. names: {source 경로: 표시용 이름} (저장 파일명은 해시라 화면에는 원래 이름을 쓴다)."""
     hits = {'n': 0}
 
     def build(source, player, round_idx, cb, cancel):
@@ -309,11 +311,17 @@ def cached_builder(srv, inner, shas: dict):
             hits['n'] += 1
             srv.set_job(UPLOAD_JOB, cached=hits['n'])
             cb(1.0, 'cache')
-            return doc
+            return _show_name(doc, names, source)
         doc = inner(source, player, round_idx, cb, cancel)
         cache_put(srv, 'round', key, doc)
-        return doc
+        return _show_name(doc, names, source)
     return build
+
+
+def _show_name(doc, names, source):
+    if names and isinstance(doc.get('source'), dict) and str(source) in names:
+        doc['source']['file'] = names[str(source)]
+    return doc
 
 
 def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) -> dict:
@@ -368,7 +376,7 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) ->
                     jobs.append(j)
             jobs = jobs[-MAX_UPLOAD_ROUNDS:]
             srv.set_job(UPLOAD_JOB, total=len(jobs), result_ids=[j['id'] for j in jobs])
-            b = cached_builder(srv, builder or lab_bridge.default_builder, {f['path']: f['sha'] for f in files})
+            b = cached_builder(srv, builder or lab_bridge.default_builder, {f['path']: f['sha'] for f in files}, {f['path']: f['name'] for f in files})
             lab_bridge.run_analysis(srv, jobs, pname, b, ev, job_id=UPLOAD_JOB, pre_errors=errors)
         except Exception as e:
             srv.set_job(UPLOAD_JOB, state='error', stage='failed', errors=[f'{type(e).__name__}: {e}'])

@@ -75,7 +75,7 @@ def fake(monkeypatch):
     def builder(source, player, round_idx, cb, cancel):
         calls.append((player, round_idx))
         cb(0.5, "x")
-        return {"schema": "replay_compare/1", "n": len(calls)}
+        return {"schema": "replay_compare/1", "n": len(calls), "source": {"file": os.path.basename(source)}}
     monkeypatch.setattr(lab_bridge, "default_builder", builder)
     return calls
 
@@ -169,14 +169,16 @@ def test_analyze_cache_agg_and_recommend(srv, fake):
     assert j["player"] == "alice" and j["est_seconds"] > 0 and j["started"] > 0 and len(j["result_ids"]) == 2
     idx = call(srv, "GET", "/data/index.json")[1]["items"]
     assert len(idx) == 2 and all("alice" in it["title"] for it in idx)
-    assert call(srv, "GET", f"/data/replay_compare_{j['result_ids'][0]}.json")[0] == 200
+    st, doc0 = call(srv, "GET", f"/data/replay_compare_{j['result_ids'][0]}.json")
+    assert st == 200 and doc0["source"]["file"] == "a.ttrm"  # 해시 저장명이 아니라 올린 파일 이름
     doc = json.loads((srv.lab_dir / "agg.json").read_text(encoding="utf-8"))
     assert doc["username"] == "alice" and doc["sources"] == [str(lab_upload.uploads_dir(srv) / (up["id"] + ".ttrm"))] and doc["agg"]["rounds"] == 2
     assert call(srv, "GET", "/api/recommend/status")[1]["has_agg"] is True
     st, rec = call(srv, "POST", "/api/recommend", b"{}")
     assert st == 200 and "queue_info" in rec  # 업로드한 파일이 추천 입력(agg.json)으로 연결됨
     # 같은 분석 반복 -> 캐시 사용, builder 재호출 없음
-    assert upload(srv, synth())[1]["cached"] is True
+    j3 = upload(srv, synth())[1]
+    assert j3["cached"] is True and j3["est_seconds"] == 0
     assert call(srv, "POST", "/api/analyze", body)[0] == 200
     j2 = wait_job(srv)
     assert j2["state"] == "done" and j2["cached"] == 2 and j2["agg_cached"] is True and len(fake) == 2

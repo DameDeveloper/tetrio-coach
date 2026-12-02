@@ -33,7 +33,7 @@ export async function mount(root, ctx) {
     const ctxInfo = res.context || {};
     setChildren(out,
       h('p', { class: 'muted' }, t('lab.rec.context', { tier: ctxInfo.est_tier ?? '?', weak: (ctxInfo.weakness_categories || []).join(', ') || '—' })),
-      h('p', { class: 'muted' }, t('lab.rec.queue_none')),
+      res.queue_info && res.queue_info.active ? null : h('p', { class: 'muted' }, t('lab.rec.queue_none')),
       (res.inputs_missing || []).length ? h('p', { class: 'muted' }, t('lab.rec.missing', { list: res.inputs_missing.join(', ') })) : null,
       (res.items || []).length ? h('div', { class: 'recs' }, res.items.map((it) => {
         const b = byId.get(it.build_id);
