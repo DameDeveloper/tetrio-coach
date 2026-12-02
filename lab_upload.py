@@ -25,11 +25,13 @@ MAX_UPLOAD_ROUNDS = lab_bridge.MAX_ROUNDS  # 한 번의 분석에서 (가장 최
 ID_RE = re.compile(r'^[0-9a-f]{16}$')
 
 # 피스(배치)당 비교 분석 시간(초) — 추정치일 뿐이다. 라운드마다 길이가 크게 달라 라운드 수보다 피스 수가 정확하다.
-# 측정(2026-12, Windows, 프로필 'fast', build_replay_compare 전체, samples/my_replays/mid_* 첫 파일의 34/39/39/49피스 라운드):
-# 0.63, 1.28, 1.12(wall 38s), 1.08(wall 42s) s/piece, 평균 ~1.0, 정상 실행 기준 ~1.1. 추출(extract_rounds)은 0.09~0.23s 로 무시 가능.
-# 편차가 크다(기기/부하 의존, 탐색이 시간 예산 time_ms=5000 으로 제한됨) -> UI 에서 '추정치'로만 표시한다.
-SEC_PER_PIECE = 1.1
-OVERHEAD_SEC = 2.0             # 집계 고정 비용: tetrio_coach import(matplotlib 제외) ~1.5s 실측 + compute_aggregates_v2
+# 측정(2026-12-02, Windows, 다른 부하 없음, 프로필 'fast', build_replay_compare 전체를 순차 실행, 리플레이 3개 ln_01/ln_02/p01 의
+# 최근 라운드 16개, 34~468피스): 라운드별 wall/피스 0.13~0.42, 평균 0.25, p50 0.22, p75 0.33, 전체 가중 0.26 s/piece (프로세스 CPU 는 wall 의 ~95%).
+# 값은 p75 를 올림한 0.35 로 둔다(약간 비관적). 이전 값 1.1 은 부하가 있던 기기에서 잰 것이라 4배 이상 과대했다.
+# 같은 p01 을 PyInstaller 번들(Probe)에서 실제 업로드->분석한 wall 은 158피스 35.7s(0.23 s/piece, 집계 포함).
+# 편차가 크다(기기/부하 의존, 탐색이 시간 예산 time_ms=5000 으로 제한됨) -> UI 에서 '추정치'로만 표시한다. JS 쪽은 이 상수를 복제하지 않고 서버의 est_seconds 만 쓴다.
+SEC_PER_PIECE = 0.35
+OVERHEAD_SEC = 2.0             # 집계 고정 비용: tetrio_coach import(matplotlib 제외) 콜드 ~1.5s 실측(웜 0.1~0.2s) + compute_aggregates_v2(<0.1s). 콜드 기준으로 유지
 NO_EVENT_PIECES = 40           # 이벤트 없는 라운드는 compare 가 합성 큐 40피스로 고스트런만 한다 (solver.compare.SYNTHETIC_PIECES)
 
 _SOLVER_WEIGHTS = Path(__file__).resolve().parent / 'solver' / 'weights.json'
