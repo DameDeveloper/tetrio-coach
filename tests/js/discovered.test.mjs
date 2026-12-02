@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { familyOf, nameDiscovered, isDiscId } from '../../webapp/js/lib/discovered.js';
+import { familyOf, nameDiscovered, isDiscId, practiceUnsupported } from '../../webapp/js/lib/discovered.js';
 
 const b = (id, cov, o = {}) => ({ id, coverage: { computed: cov }, output: { kind: 'TSD' }, ...o });
 
@@ -40,4 +40,12 @@ test('real discovered file: pc/dt families named, dt (coverage null) sorts after
   assert.ok(dts.every((x) => x.coverage.value === null && x.coverage.computed === null));
   assert.ok(out.slice(-dts.length).every((x) => x.family === 'dt'));
   assert.ok(out.filter((x) => x.family === 'pc').every((x) => x.coverage.computed > 0 && x.output.pc === true));
+});
+
+test('practiceUnsupported: only discovered pc/dt builds', () => {
+  assert.equal(practiceUnsupported({ id: 'disc-pc-1', family: 'pc' }), true);
+  assert.equal(practiceUnsupported({ id: 'disc-dt-1', output: { kind: 'DT' } }), true);
+  assert.equal(practiceUnsupported({ id: 'disc-tsd-1', family: 'tsd' }), false);
+  assert.equal(practiceUnsupported({ id: 'pco', family: 'pc' }), false);
+  assert.equal(practiceUnsupported(null), false);
 });

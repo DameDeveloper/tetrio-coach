@@ -372,6 +372,7 @@
   "lab.b.practice": "练习此套路",
   "lab.cmp.practice_from": "从这里开始练习",
   "lab.b.practice_no_fumen": "没有 fumen 数据,无法练习。",
+  "lab.b.practice_unsupported": "此实验构建(PC/DT)只有一张图示,无法生成练习引导。",
   "lab.key.hint": "提示",
   "lab.pr.mode.random": "随机练习",
   "lab.pr.mode.replay_queue": "用我的回放序列练习(从第 {pos} 个方块开始)",

@@ -372,6 +372,7 @@
   "lab.b.practice": "このビルドを練習",
   "lab.cmp.practice_from": "ここから練習",
   "lab.b.practice_no_fumen": "fumen データがないため練習できません。",
+  "lab.b.practice_unsupported": "この実験ビルド(PC/DT)は図が1枚のみで、練習ガイドを作れません。",
   "lab.key.hint": "ヒント",
   "lab.pr.mode.random": "ランダム練習",
   "lab.pr.mode.replay_queue": "自分のリプレイのミノ順で練習 ({pos}個目から)",

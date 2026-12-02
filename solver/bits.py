@@ -3,7 +3,7 @@
 보드 = rows 시퀀스(rows[0]=바닥, bit x = 열 x). core.board의 rows와 동일 형식이다.
 """
 
-from core.pieces import PIECES, SHAPES, WIDTH
+from core.pieces import PIECES, SHAPES, WIDTH, cells as piece_cells
 
 FULL = (1 << WIDTH) - 1
 
@@ -109,3 +109,16 @@ def lock_cells(rows, cells):
     while nr and nr[-1] == 0:
         nr.pop()
     return tuple(nr), lines
+
+
+def all_placements(piece, h):
+    """높이 h 안에 들어가는 모든 서로 다른 칸 집합 배치 -> [(x, y, r, frozenset(cells))] (정렬됨)"""
+    seen, out = set(), []
+    for r in range(4):
+        for x in range(-2, 12):
+            for y in range(-2, h):
+                cs = frozenset(piece_cells(piece, x, y, r))
+                if cs not in seen and all(0 <= cx < WIDTH and 0 <= cy < h for cx, cy in cs):
+                    seen.add(cs)
+                    out.append((x, y, r, cs))
+    return sorted(out, key=lambda t: sorted(t[3]))

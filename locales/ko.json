@@ -372,6 +372,7 @@
   "lab.b.practice": "이 빌드 연습하기",
   "lab.cmp.practice_from": "이 지점부터 연습",
   "lab.b.practice_no_fumen": "fumen 데이터가 없어 연습할 수 없습니다.",
+  "lab.b.practice_unsupported": "이 실험 빌드(PC/DT)는 모양이 한 장의 도해뿐이라 연습 가이드를 만들 수 없습니다.",
   "lab.key.hint": "힌트",
   "lab.pr.mode.random": "무작위 연습",
   "lab.pr.mode.replay_queue": "내 리플레이 큐로 연습 ({pos}번째 피스부터)",

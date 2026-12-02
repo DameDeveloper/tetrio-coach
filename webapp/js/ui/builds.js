@@ -2,6 +2,7 @@
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { drawThumb } from '../render/thumb.js';
+import { practiceUnsupported } from '../lib/discovered.js';
 import { loadBuildsFor, loadDiscovered, isDiscId, experimentalNotice, warningsBox, isComplete, hasWarnings, loadBuilds, nameOf, fumenOf, statusBadge, coverageText, attackText, infoPanel, tr, DIFF_ORDER } from '../lib/builds.js';
 
 const SORTS = {
@@ -16,6 +17,9 @@ const uniq = (arr) => [...new Set(arr.filter((x) => x != null))].sort();
 // 연습 버튼: fumen 이 있는 빌드만 활성. 비활성은 disabled 대신 aria-disabled + 보이는 이유 문구 (disabled 는 title 툴팁이 안 뜬다)
 export function practiceButton(b) {
   const ok = fumenOf(b).length > 0;
+  if (ok && practiceUnsupported(b)) return h('span', { class: 'practice-wrap', title: t('lab.b.practice_unsupported') },
+    h('button', { type: 'button', 'aria-disabled': 'true', class: 'is-disabled', onclick: (e) => e.preventDefault() }, t('lab.b.practice')),
+    h('small', { class: 'muted' }, t('lab.b.practice_unsupported')));
   if (ok) return h('a', { class: 'card practice-btn', href: '#/practice/build/' + encodeURIComponent(b.id), style: 'padding:4px 12px' }, t('lab.b.practice'));
   return h('span', { class: 'practice-wrap', title: t('lab.b.practice_no_fumen') },
     h('button', { type: 'button', 'aria-disabled': 'true', class: 'is-disabled', onclick: (e) => e.preventDefault() }, t('lab.b.practice')),
