@@ -118,5 +118,11 @@ Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 
 2. **기본 공격표·180 킥·올클리어 값은 문서 텍스트로 대조 못 함**(이미지/옵션 의존). 올클리어는 문서가 "표의 올클리어 값은 구버전"이라고 명시하고 Quick Play에서 3줄 + B2B 2 서술 → 엔진 기본(pc_garbage 10, pc_b2b 0)은 폴백으로 유지하고 리플레이 옵션으로 확정.
 3. 문서 접근: 내 세션의 WebFetch는 DNS 차단이라 `curl`(Bash)로 받았다. four.lol은 302 리다이렉트(`-L` 필요).
 
+## 업로드 분석: 시간 추정 보정 · PyInstaller 번들 확인 (2026-12-02, Windows)
+- **시간 추정(`lab_upload.SEC_PER_PIECE`)**: 다른 부하 없는 상태에서 리플레이 3개(ln_01, ln_02, p01)의 최근 라운드 16개(34~468피스)를 프로필 `fast`로 `build_replay_compare` 전체를 순차 실행해 쟀다. wall/피스: 평균 0.25, p50 0.22, p75 0.33, 최대 0.42, 전체 가중 0.26(프로세스 CPU는 wall의 약 95%). 상수는 p75 올림 **0.35**, 고정 비용 `OVERHEAD_SEC`는 2.0 유지(집계 import 콜드 기준). 이전 1.1은 부하가 있던 기기 측정이라 4배 이상 과대했다. JS(`uploadtime.js`)는 상수를 복제하지 않고 서버 `est_seconds`만 쓰며, Python 테스트도 `estimate_seconds()` 값과 비교하므로 숫자 하드코딩이 없다. 편차는 여전히 크다(기기 의존) — UI에서 '추정치'로만 표시.
+- **번들 확인**: 가상환경(PyInstaller 6.22, 저장소 requirements)에서 `tetrio_coach.spec`으로 빌드 성공(약 2분, 산출물은 저장소 밖). `webapp/`, `data/builds/builds.json`, `locales/*.json`, `recommender/weights.json`, `solver/weights.json`, `solver/discovered_builds.json`, `training/models/*.pkl`이 번들에 있고 `lab_upload`·`tetrio_coach`·`core.replay`·`solver.compare`가 PYZ에 포함된다. 실제 `TetrioCoach.exe`는 8초간 크래시 없이 떴다(GUI라 그 이상은 미확인).
+- **동결 환경 업로드 분석**: exe 에는 Lab 서버만 띄우는 CLI 진입점이 없다(Tk 버튼 경로뿐). 같은 spec에서 진입 스크립트와 콘솔 옵션만 바꾼 프로브 exe(저장소 밖)로 `lab_server.start` -> `/api/upload` -> `/api/analyze`를 돌려 `_aggregate`의 지연 `import tetrio_coach`가 동결 상태에서 동작함을 확인했다: 4라운드(158피스) 분석 `state=done`, `errors=[]`, `agg.json` 생성, 실제 wall 35.7s(추정 0.35*158+2=57s).
+- **미검증**: 실제 `TetrioCoach.exe`(진입 스크립트가 `tetrio_coach.py`)를 통한 Tk "Build Lab 열기" 클릭 경로, 설치본(`installer.nsi`), 다른 기기에서의 속도.
+
 ## 남은 리스크 (전체)
 위 "알려진 한계"를 참조. 오라클(triangle.js)과 엔진이 같은 사양을 공유하므로 문서 대조 불가 항목(기본 공격표 값, 180 킥, 올클리어)은 "TETR.IO와 동일"이라고 단정할 수 없다. 위 "중요 발견" 0번(`garbage_events.piece_index` 규약)은 현재 HANDOFF 기준 "k번째 락 직후(0-기반)"로 정리됐으나, 소비자(webui `gamefacade.js`)가 그에 맞게 고쳐졌는지는 이 문서에서 재확인하지 않았다(리드 확인 필요).
