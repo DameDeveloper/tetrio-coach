@@ -1,5 +1,5 @@
-"""ttrm replay -> (seed, piece queue, placements). Python only. G2 (10 real league files, 140 rounds): 136/140 rounds reproduce every endcontext
-stat and the final board exactly; the 4 longest rounds (>13k frames) drift (see docs/RULES.md).
+"""ttrm replay -> (seed, piece queue, placements). Python only. G2 (20 real league files, 302 rounds): 302/302 rounds reproduce every endcontext
+stat and the final board/hold/next exactly (see docs/RULES.md).
 
 extract_rounds(path_or_dict, username="") -> list[RoundRecord]
 Event format: confirmed on real league files (see docs/RULES.md).
@@ -115,6 +115,11 @@ def _extract_round(entry: dict, rd_idx: int, file_label: str) -> RoundRecord | N
     end_ev = next((e for e in reversed(events) if e.get("type") == "end"), None)
     end_opts = ((end_ev or {}).get("data") or {}).get("options")
     if isinstance(end_opts, dict):
+        end_opts = dict(end_opts)
+        # the end snapshot holds garbagemultiplier *after* growth (1 + inc/60 per frame past the margin); recover the start value
+        if "garbagemultiplier" not in opts and end_ev is not None:
+            end_opts["garbagemultiplier"] = round(float(end_opts.get("garbagemultiplier") or 1) - float(end_opts.get("garbageincrease") or 0) / 60
+                                                  * max(0, _i(end_ev.get("frame")) - float(end_opts.get("garbagemargin") or 0)), 9)
         opts = {**end_opts, **opts}
     source = {"file": file_label, "round": rd_idx + 1, "player": entry.get("username", ""), "seed": None}
     if not events:

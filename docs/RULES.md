@@ -1,16 +1,16 @@
 # Rule implementation status
 
-Grades: **ref-match** = matches the triangle.js reference implementation (differential oracle, `tests/fixtures/parity/`); it is *not* proof of equality with the live TETR.IO game. **V-replay** (replay-verified) = matched against real `.ttrm` league replays (10 files / 140 player-rounds, see "G2 결과" below). **unverified** = neither. No official TETR.IO specification was reachable from the development sandbox.
+Grades: **ref-match** = matches the triangle.js reference implementation (differential oracle, `tests/fixtures/parity/`); it is *not* proof of equality with the live TETR.IO game. **V-replay** (replay-verified) = matched against real `.ttrm` league replays (20 files / 302 player-rounds: 140 + 162, see "G2 결과" below). **unverified** = neither. No official TETR.IO specification was reachable from the development sandbox.
 
 | Area | Implementation (`core/`, `webapp/js/engine/`) | Grade |
 |---|---|---|
-| RNG + 7-bag order | Park–Miller (16807), bag seed order Z,L,O,S,I,J,T; replay `full.bag` preferred when present | ref-match; **V-replay** (frame-0 `bag` == generated first 7: 140/140 rounds; first 7 pieces only, deeper queue is checked indirectly by 136/140 exact rounds) |
+| RNG + 7-bag order | Park–Miller (16807), bag seed order Z,L,O,S,I,J,T; replay `full.bag` preferred when present | ref-match; **V-replay** (frame-0 `bag` == generated first 7: 140/140 rounds; first 7 pieces only, deeper queue is checked indirectly by 302/302 exact rounds) |
 | SRS+ / SRS kicks (90°) | tables from triangle.js, converted to y-up | ref-match |
 | 180° kicks | triangle.js SRS+ 180 table | ref-match |
 | Spin / Mini detection | last move was a rotation + 3-corner + front-corner rule + Fin/TST upgrade; mode from options (default `all-mini+`, league-verified; `T-spins` via explicit Rules) | ref-match |
-| Attack table (lines, spins, B2B, combo, all-clear, surge) | triangle.js `garbageCalcV2` semantics; options read from replay (`end` event options) | ref-match; **V-replay** for league options (all-mini+, B2B charging 4/3, special bonus, all-clear 5 + B2B 1, multiplier combo, multiplier growth): `stats.garbage.attack` equal in 136/140 rounds incl. 8 all-clears and 187 B2B surges. Default `Rules()` = these league values since the G2 follow-up (see below) |
-| Garbage queue (cancel, tank, column choice) | twin of triangle.js GarbageQueue + IGEHandler (passthrough "zero" cancels incoming garbage against our unacknowledged outgoing attacks), Python replay layer only | **V-replay** 136/140 rounds (sent, attack, final board incl. garbage columns; 4527 garbage rows tanked in total); IGE needed in 128 rounds |
-| Frame layer (DAS/ARR/SDF, gravity, lock delay, IRS/IHS) | `core/_replay_frame.py`, Python only | **V-replay** 136/140 rounds (piecesplaced, lines, spins, final board/hold/next); 4 rounds >13k frames drift (UNVERIFIED: late gravity regime) |
+| Attack table (lines, spins, B2B, combo, all-clear, surge) | triangle.js `garbageCalcV2` semantics; options read from replay (`end` event options) | ref-match; **V-replay** for league options (all-mini+, B2B charging 4/3, special bonus, all-clear 5 + B2B 1, multiplier combo, multiplier growth): `stats.garbage.attack` equal in 140/140 rounds (302/302 over all 20 files) incl. 8 all-clears and 187 B2B surges. Default `Rules()` = these league values since the G2 follow-up (see below) |
+| Garbage queue (cancel, tank, column choice) | twin of triangle.js GarbageQueue + IGEHandler (passthrough "zero" cancels incoming garbage against our unacknowledged outgoing attacks), Python replay layer only | **V-replay** 140/140 rounds (302/302 over all 20 files; sent, attack, final board incl. garbage columns; 4527 garbage rows tanked in total); IGE needed in 128 rounds |
+| Frame layer (DAS/ARR/SDF, gravity, lock delay, IRS/IHS) | `core/_replay_frame.py`, Python only | **V-replay** 302/302 rounds (piecesplaced, lines, spins, final board/hold/next; the 10 rounds >10800 frames match since the end-snapshot multiplier unwinding, see below) |
 | Replay `full` event / `falling.x/y` | frame-0 `full.falling` is an unspawned placeholder (x=y=hy=0, random type): the queue is `bag` alone. `board` rows are top-first. Final `end` event has the complete options, board, hold, bag | V-replay (mid-game `falling.x/y` not observable: only frame-0 and end snapshots exist) |
 | 규칙 출처 대조(qa, 2026-11-30) | tetris.wiki/Super_Rotation_System(JLSTZ 킥 8전이), harddrop.com/wiki/SRS(SRS+ I 킥 8전이), tetris.wiki/T-Spin(3코너·front/back·4번째 킥 승격), tetris.wiki/TETR.IO(multiplier 콤보식, B2B chaining 표, charging) 일치. 독립 케이스 77건 중 45건 V-source | V-source(해당 항목만) |
 | 기본 공격표 값(single 0 … TST 6), 180° 킥 | 문서가 이미지뿐이라 텍스트 대조 불가 | ref-match |
@@ -23,7 +23,7 @@ Grades: **ref-match** = matches the triangle.js reference implementation (differ
 
 ## Gates
 - **G1** (hand cases + oracle + Python/JS parity): in progress; independent QA hand cases (`tests/golden_rules/`) still to be written.
-- **G2** (real replay statistics match `endcontext`): **met for 136/140 rounds, 4 known exceptions** (see below).
+- **G2** (real replay statistics match `endcontext`): **met for 302/302 rounds (20 files), no known exceptions** (the former 12 long-round drifts were the end-snapshot multiplier bug, see below).
 
 ## G2 결과 (samples/my_replays, 10 league files, 140 player-rounds; 2026-12-01)
 Grade V-replay means "matched on these 10 files only". Checks per round: piecesplaced, lines, T/mini-spin clears (any piece), all-clears, topcombo, topbtb, garbage sent / attack (9 stats = 1260 comparisons), plus the `end` event's final board (rows), hold piece and next queue.
@@ -38,26 +38,26 @@ Grade V-replay means "matched on these 10 files only". Checks per round: piecesp
 | mid_p06 | 8/8 | 72/72 | 8 / 8 / 8 |
 | mid_p07 | 6/6 | 54/54 | 6 / 6 / 6 |
 | mid_p08 | 6/6 | 54/54 | 6 / 6 / 6 |
-| mid_p09 | 6/10 | 68/90 | 6 / 7 / 7 |
+| mid_p09 | 10/10 | 90/90 | 10 / 10 / 10 |
 | mid_p10 | 4/4 | 36/36 | 4 / 4 / 4 |
-| **total** | **136/140** | **1238/1260** | 136 / 137 / 137 |
+| **total** | **140/140** | **1260/1260** | 140 / 140 / 140 |
 
 ### G2 follow-up: ln_01..ln_10 (10 more league files, 162 player-rounds; re-run after the `_lock()` rotation fix)
-Same checks as above. Result: **156/162 rounds exact, 1429/1458 stats, final board 158 / hold 159 / next 158.** The `_lock()` fix (0a01606) changed nothing: identical numbers before and after, and the 140-round table above is unchanged (136/140). Failing rounds: ln_02 R6 (2 players) and ln_04 R8 (2 players), both 460-520-piece marathons where piece counts and lines diverge (same class as the long-round drift above, UNVERIFIED), and ln_10 R1 (2 players, `garbage_sent`/`attack` off by 2-4 only). The file owner's own rounds are 78/81 exact.
+Same checks as above. Result after the end-snapshot multiplier unwinding (see "Not proven"): **162/162 rounds exact, 1458/1458 stats, final board / hold / next 162 / 162 / 162**; all 20 files together 302/302 rounds, 2718/2718 stats, 302 / 302 / 302 board / hold / next. Before it, 156/162 (ln_02 R6, ln_04 R8, ln_10 R1, 2 players each, were the long rounds; unchanged by the `_lock()` fix 0a01606). Rounds with end frame <= 10800 (292 of 302) carry end-snapshot multiplier 1.0, so the unwinding is a no-op for them. Final hold / next are checked against the simulator's end state (`FrameSim.hold`, `queue[qi:]` == end `bag`), not the last lock's snapshot.
 
 | File | rounds exact | stats matched | final board / hold / next |
 |---|---|---|---|
 | ln_01 | 18/18 | 162/162 | 18 / 18 / 18 |
-| ln_02 | 16/18 | 149/162 | 16 / 16 / 16 |
+| ln_02 | 18/18 | 162/162 | 18 / 18 / 18 |
 | ln_03 | 18/18 | 162/162 | 18 / 18 / 18 |
-| ln_04 | 16/18 | 150/162 | 16 / 17 / 16 |
+| ln_04 | 18/18 | 162/162 | 18 / 18 / 18 |
 | ln_05 | 16/16 | 144/144 | 16 / 16 / 16 |
 | ln_06 | 14/14 | 126/126 | 14 / 14 / 14 |
 | ln_07 | 18/18 | 162/162 | 18 / 18 / 18 |
 | ln_08 | 18/18 | 162/162 | 18 / 18 / 18 |
 | ln_09 | 10/10 | 90/90 | 10 / 10 / 10 |
-| ln_10 | 12/14 | 122/126 | 14 / 14 / 14 |
-| **total** | **156/162** | **1429/1458** | 158 / 159 / 158 |
+| ln_10 | 14/14 | 126/126 | 14 / 14 / 14 |
+| **total** | **162/162** | **1458/1458** | 162 / 162 / 162 |
 
 Seed -> queue: `full.bag` == `generate_queue(seed)[:7]` in 140/140 rounds (`queue_check == "match"`).
 
@@ -71,7 +71,7 @@ What the replays showed (all implemented in `core/`; no rule value had to change
 Handling values observed (all reproduced): ARR 0-2, DAS 4-10, DCD 0-2.2, SDF 6/24/41, cancel on/off, safelock on/off, may20g on/off, irs/ihs `tap` or `off`.
 
 Not proven / known differences (UNVERIFIED):
-- 4 rounds drift slightly (mid_p09 R3 and R5, both players; 13.3k-13.5k frames, i.e. past the 10800-frame garbage-multiplier margin; a few lines / attack off). triangle's own `Engine` reproduces the same wrong numbers, so this is a game behaviour neither engine implements (triangle's source notes an "active garbage" system as a TODO). Scaling gravity growth by 0.25-4 did not fix it. Rounds up to 10454 frames match.
+- Long-round drift (mid_p09 R3/R5, ln_02 R6, ln_04 R8, ln_10 R1; 12k-14k frames) was a **replay-parsing bug, not a game rule**: the `end` event's `options.garbagemultiplier` is the value *after* growth (= 1 + 0.008/60 x (end_frame - 10800), checked exactly on ln_02 R6: 1.23587 / 1.22747), and `core.replay` used it as the round's *starting* multiplier, so every attack was inflated from frame 0 (first divergence: ln_02 R6 frame 347, TSD sent 6 vs 5 in the opponent's `ige` log) and the boards then diverged (extra stack, auto-locks). `_extract_round` now unwinds it (start = end value - increase/60 x max(0, end_frame - margin)). After the fix all 302 rounds of the 20 files match every stat (V-replay). The earlier notes that triangle's Engine reproduces the same wrong numbers and that scaling gravity growth did not help were symptoms of the same wrong input.
 - Only the frame-0 and final `full`/`end` snapshots exist, so mid-game piece poses (`falling.x/y`), the kick actually used, and ARE are not directly observable. `irs`/`ihs` `hold` and `are > 0` are not exercised (league ARE is 0). Non-league modes (zen, quick play, custom rooms), other kicksets, other spin modes than all-mini+, `combotable`/`b2bchaining`, rounding `rng`, 14-bag are not covered by these files.
 - The mid-game queue beyond 7 pieces is only checked through the exact stats, not by an independent queue dump.
 
