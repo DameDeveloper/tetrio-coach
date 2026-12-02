@@ -27,7 +27,7 @@ BUILDS_PATH = ROOT / "data" / "builds" / "builds.json"
 OUT_JSON = Path(__file__).with_name("discovered_builds.json")
 OUT_REPORT = Path(__file__).with_name("discovery_report.md")
 
-TIME_MS = 240_000     # 안전장치일 뿐, 발동하면 truncated=true
+TIME_MS = 240_000     # 안전장치. TSD/TST 탐색은 넘으면 truncated=true로 끊고, PC 표본 추출은 결과가 기계마다 달라지므로 RuntimeError로 중단한다(pc_truncated는 항상 False)
 MAX_H = 4
 MAX_NODES = 400_000   # 탐색 노드 상한(결정성 보장)
 PIECES_NO_T = "IOSZLJ"
@@ -53,16 +53,7 @@ PC_MIN_COVERAGE = 1e-3
 
 
 def _placements(piece, h=MAX_H):
-    """높이 h 안에 들어가는 모든 서로 다른 칸 집합 배치 -> [(x, y, r, frozenset(cells))]"""
-    seen, out = set(), []
-    for r in range(4):
-        for x in range(-2, 12):
-            for y in range(-2, h):
-                cs = frozenset(piece_cells(piece, x, y, r))
-                if cs not in seen and all(0 <= cx < 10 and 0 <= cy < h for cx, cy in cs):
-                    seen.add(cs)
-                    out.append((x, y, r, cs))
-    return sorted(out, key=lambda t: sorted(t[3]))
+    return bits.all_placements(piece, h)
 
 
 def _rows_of(cellset):
@@ -422,15 +413,14 @@ def search_pc(builds, st, time_ms=TIME_MS):
     하드드롭 간선만 쓰는 빠른 DAG(줄 제거 포함)로 점수 매긴 뒤 상위 PC_POOL개를 tier2 포함 전체 DAG로 다시 점수 매긴다.
     -> ([(value, til)] 점수순, stats). 열거는 전체지만 점수는 표본이라 최선의 PC 피복을 보장하지 않는다."""
     ck, _, _ = existing_keys(builds)
-    t0 = time.time()
     til = list(pc.enumerate_tilings())
+    t0 = time.time()  # 시간 제한은 표본 점수 매기기에만 적용(열거 시간 제외)
     st.update(pc_tilings=len(til), pc_truncated=False, pc_sampled=0, pc_fast_positive=0)
     stride = max(1, len(til) // PC_SAMPLE)
     fast, seen = [], set()
     for i in range(0, len(til), stride):
-        if (time.time() - t0) * 1000 > time_ms:
-            st["pc_truncated"] = True
-            break
+        if (time.time() - t0) * 1000 > time_ms:  # 표본은 개수로 정해지므로 중간에 끊으면 기계마다 결과가 달라진다 -> 저장하지 않고 중단
+            raise RuntimeError(f"PC sampling exceeded time_ms={time_ms} after {st['pc_sampled']}/{PC_SAMPLE} samples; rerun with a larger --time-ms")
         t = til[i]
         c, _ = keys(pc_colors(t))
         if c in ck or c in seen:

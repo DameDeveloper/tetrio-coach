@@ -25,6 +25,17 @@ def load_disc():
     return json.loads(DISC.read_text(encoding="utf-8"))
 
 
+def test_search_pc_aborts_instead_of_truncating():
+    with pytest.raises(RuntimeError):
+        discover.search_pc(load_builds(), {}, time_ms=-1)
+
+
+def test_all_placements_matches_discover_wrapper():
+    from solver import bits
+    for p in "IOTSZLJ":
+        assert bits.all_placements(p, 4) == discover._placements(p, 4) and bits.all_placements(p, 4)
+
+
 def test_search_is_reproducible():
     b = load_builds()
     c1, s1 = discover.search(b)

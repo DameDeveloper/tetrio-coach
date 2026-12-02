@@ -372,6 +372,7 @@
   "lab.b.practice": "Practice this build",
   "lab.cmp.practice_from": "Practice from here",
   "lab.b.practice_no_fumen": "There is no fumen data, so this build cannot be practiced.",
+  "lab.b.practice_unsupported": "This experimental PC/DT build is a single diagram, so a practice guide cannot be built.",
   "lab.key.hint": "Hint",
   "lab.pr.mode.random": "Random practice",
   "lab.pr.mode.replay_queue": "Practice on my replay queue (from piece {pos})",

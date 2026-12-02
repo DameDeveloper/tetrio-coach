@@ -6,6 +6,8 @@ export function familyOf(b) {
   const s = String((b && b.family) || (b && b.output && b.output.kind) || '').toLowerCase();
   return FAMS.find((f) => s.includes(f)) || 'other';
 }
+// PC: 같은 색 이웃이 모호한 직사각형, DT: 회색 칸 -> 연습 가이드를 만들 수 없는 발굴 빌드
+export const practiceUnsupported = (b) => !!b && isDiscId(b.id) && ['pc', 'dt'].includes(familyOf(b));
 const covOf = (b) => { const c = b.coverage || {}; return c.computed ?? c.value ?? -1; };
 // 커버리지 내림차순(동률은 id) 순서대로 가족별 번호를 매긴다 -> 같은 파일이면 항상 같은 이름. 원본은 바꾸지 않는다.
 export function nameDiscovered(builds, prefix = '실험') {

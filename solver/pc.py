@@ -103,10 +103,9 @@ def solve(queue, total=TOTAL, height=HEIGHT, hold=True, rows=(), hold_piece="", 
 def enumerate_tilings(width=10, rows=4, per_type=2, max_nodes=None):
     """rows x 10 직사각형을 피스 10개(rows*10/4)로 정확 피복하는 모든 방법(같은 종류 최대 per_type개) -> generator of [(piece, cells(frozenset))].
     고정 순서(아래 줄 왼쪽 빈칸부터, 피스 IOTSZLJ 순)라 결정적이다. 모든 PC는 이런 피복이다(칸은 줄 사이를 이동하지 않으므로)."""
-    from .discover import _placements
     byc = {}
     for p in "IOTSZLJ":
-        for x, y, r, cs in _placements(p, rows):
+        for x, y, r, cs in bits.all_placements(p, rows):
             if max(cx for cx, _ in cs) < width:
                 byc.setdefault(min(cs, key=lambda c: (c[1], c[0])), []).append((p, cs))
     n_pieces = width * rows // 4

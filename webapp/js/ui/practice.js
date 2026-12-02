@@ -4,6 +4,7 @@ import { t } from '../i18n.js';
 import { getJSON, postJSON, token } from '../api.js';
 import * as G from '../lib/gamefacade.js';
 import { loadBuildsFor, isDiscId, experimentalNotice, shapeWarning, nameOf, fumenOf, warningsBox } from '../lib/builds.js';
+import { practiceUnsupported } from '../lib/discovered.js';
 import { loadDoc } from './compare.js';
 import { BoardView } from '../render/board.js';
 import { drawHold, drawNext, renderStats } from '../render/panels.js';
@@ -31,6 +32,7 @@ async function prepare(kind, a, b, ctx) {
   if (kind === 'build') {
     const all = await loadBuildsFor(a), bd = all.find((x) => x.id === a);
     if (!bd) throw new Error(t('lab.b.not_found', { id: a }));
+    if (practiceUnsupported(bd)) throw new Error(t('lab.b.practice_unsupported'));
     const strings = fumenOf(bd);
     if (!strings.length) throw new Error(t('lab.b.practice_no_fumen'));
     const pages = G.decodeFumenList(strings);

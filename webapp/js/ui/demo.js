@@ -2,6 +2,7 @@
 import { h, setChildren } from '../lib/dom.js';
 import { t } from '../i18n.js';
 import { loadBuildsFor, isDiscId, experimentalNotice, shapeWarning, nameOf, fumenOf, infoPanel, statusBadge, warningsBox } from '../lib/builds.js';
+import { practiceUnsupported } from '../lib/discovered.js';
 import { decodeFumenList, pageView, hashGrid as hashOf } from '../lib/gamefacade.js';
 import { BoardView } from '../render/board.js';
 import { colors } from '../render/theme.js';
@@ -45,7 +46,7 @@ export async function mount(root, ctx, params) {
   const slider = h('input', { type: 'range', min: 0, max: last, value: 0, 'aria-label': t('lab.demo.page'), oninput: (e) => setPage(+e.target.value) });
   const speedSel = h('select', { 'aria-label': t('lab.cmp.speed'), onchange: (e) => { st.speed = +e.target.value; } },
     [0.5, 1, 2, 4].map((v) => h('option', { value: v, selected: v === 1 }, v + 'x')));
-  const practiceLink = h('a', { class: 'card practice-btn', style: 'padding:4px 12px;margin:4px 0', href: '#/practice/build/' + encodeURIComponent(id) }, t('lab.b.practice'));
+  const practiceLink = practiceUnsupported(b) ? null : h('a', { class: 'card practice-btn', style: 'padding:4px 12px;margin:4px 0', href: '#/practice/build/' + encodeURIComponent(id) }, t('lab.b.practice'));
   const mirrorChk = h('input', { type: 'checkbox', onchange: (e) => { st.mirror = e.target.checked; render(); } });
   setChildren(root, ...head, h('div', { class: 'demo' },
     h('div', { class: 'side' }, h('div', { class: 'board-wrap' }, cv), comment,
@@ -72,7 +73,7 @@ export async function mount(root, ctx, params) {
     cur = pageView(pages[st.page], st.mirror);
     view.setGrid(cur.grid);
     view.draw(cur.opCells ? [{ cells: cur.opCells, color: colors().accent, dash: false }] : []);
-    practiceLink.href = `#/practice/build/${encodeURIComponent(id)}/${st.page}`; practiceLink.textContent = pages.length > 1 ? t('lab.demo.practice_page', { n: st.page + 1 }) : t('lab.b.practice');
+    if (practiceLink) { practiceLink.href = `#/practice/build/${encodeURIComponent(id)}/${st.page}`; practiceLink.textContent = pages.length > 1 ? t('lab.demo.practice_page', { n: st.page + 1 }) : t('lab.b.practice'); }
     comment.textContent = cur.comment; slider.value = st.page; label.textContent = t('lab.cmp.position_of', { pos: st.page + 1, max: pages.length });
   }
   const onKey = (e) => {
