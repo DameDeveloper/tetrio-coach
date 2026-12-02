@@ -52,7 +52,9 @@
 
 ## coverage_report/1, build_path/1, discovered_builds/1  (소유: solver)
 solver 설계 보고서 §3.3 형식을 따른다(필드는 solver가 `docs/SCHEMA.md` 변경 요청으로 확정).
-- `discovered_builds.json`(solver.discover, 하위호환 추가): 각 `builds[]` 항목에 `family`("tsd"|"tst", UI 그룹용)와 `generator{id,tool}`(재현용), 최상위에 `dt_probe[]`(builds 아님: `{family:"dt",c,stack_key,fumen,coverage:null,output{kind:"DT",sequence},note}`; TSD->TST 시뮬레이션 확인만, 커버리지 없음)와 `generator.families`. id: tsd `disc-<해시>`, tst `disc-tst-<해시>`. `requires.pieces_any[0].pieces`는 같은 피스를 개수만큼 반복(TST는 중복 가능).
+- `discovered_builds.json`(solver.discover, 하위호환 추가): 각 `builds[]` 항목에 `family`("tsd"|"tst"|"pc"|"dt", UI 그룹용)와 `generator{id,tool}`(재현용), 최상위에 `dt_probe[]`(`{family:"dt",c,h,tsd_up,stack_key,fumen,coverage:null,output{kind:"DT",sequence},note}`; TSD 두 줄을 TST 스택의 h번째 줄 사이에 끼운 보드에서 TSD->TST가 이어지는 것을 시뮬레이션으로만 확인, 커버리지 없음)와 `generator.families`. id: tsd `disc-<해시>`, tst `disc-tst-<해시>`, pc `disc-pc-<해시>`, dt `disc-dt-<해시>`. `requires.pieces_any[0].pieces`는 같은 피스를 개수만큼 반복(TST/PC는 중복 가능, dt는 `pieces_any:null`).
+  - `pc` 항목: 10x4 직사각형을 피스 10개로 채우는 피복 하나(+거울). `coverage.report.method:"exact_dp_pc_tiling"`, 줄 제거를 시뮬레이션하는 순서 DAG(`solver.pc.PCTarget`)로 큐 11개(홀드 1, 완전 정보)에서 정확 계산, `report.cross_check{enumerated,matches_dp,steps:11}`는 가지치기 전수 열거와의 일치, `report.tiling[{piece,cells}]`이 피복의 정확한 분해(fumen은 같은 색 이웃이 모호하므로 이 필드가 기준). `output.pc:true`, `output.kind:"PC"`. 값은 이 한 피복(+거울)만 세는 **하한**이다(다른 피복, 10피스 초과 PC는 세지 않음). 실제 TETR.IO와의 일치는 UNVERIFIED.
+  - `dt` 항목: 커버리지 계산 불가(T 2개 + 11피스 이상) -> `coverage.value:null, kind:"none", computed:null, report.method:"unsupported"`. 0이 아니라 null이다.
 
 ## practice_session/1  (소유: webui)
 ```jsonc

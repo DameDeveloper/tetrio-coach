@@ -29,3 +29,15 @@ test('isDiscId + real discovered_builds.json gets unique temp names', () => {
   assert.equal(new Set(out.map((x) => x.name_ko)).size, d.builds.length);
   assert.ok(out.every((x) => isDiscId(x.id)));
 });
+
+test('real discovered file: pc/dt families named, dt (coverage null) sorts after computed ones and is never shown as 0', () => {
+  const d = JSON.parse(fs.readFileSync(new URL('../../solver/discovered_builds.json', import.meta.url), 'utf8'));
+  const out = nameDiscovered(d.builds);
+  const fams = new Set(out.map((x) => x.family));
+  assert.ok(['tsd', 'tst', 'pc', 'dt'].every((f) => fams.has(f)));
+  assert.ok(out.some((x) => x.name_ko === '실험 PC-01') && out.some((x) => x.name_ko === '실험 DT-01'));
+  const dts = out.filter((x) => x.family === 'dt');
+  assert.ok(dts.every((x) => x.coverage.value === null && x.coverage.computed === null));
+  assert.ok(out.slice(-dts.length).every((x) => x.family === 'dt'));
+  assert.ok(out.filter((x) => x.family === 'pc').every((x) => x.coverage.computed > 0 && x.output.pc === true));
+});
