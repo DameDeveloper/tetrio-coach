@@ -2,12 +2,13 @@
  "schema": "builds/1",
  "generator": {
   "tool": "solver.discover",
-  "version": "d2",
+  "version": "d3",
   "max_nodes": 400000,
   "families": {
    "tsd": "discover.tsd-slot.v1",
    "tst": "discover.tst-slot.v1",
-   "dt": "discover.dt-probe.v1"
+   "dt": "discover.dt-probe.v2",
+   "pc": "discover.pc-tiling.v1"
   }
  },
  "note": "unreviewed candidates; verified:false means computed by solver, not that the build is good play",
@@ -19,29 +20,35 @@
   "truncated": false,
   "nodes": 1637,
   "candidates": 50,
-  "search_s": 1.2,
-  "finalize_s": 29.0,
+  "search_s": 0.5,
+  "finalize_s": 7.9,
   "rejected": 0,
   "scored_ge_min": 38,
   "existing_builds": 68,
-  "tst_stacks": 87748,
+  "tst_stacks": 92079,
   "tst_spin_stacks": 29,
   "tst_dup_existing": 0,
   "tst_dup_self": 0,
-  "tst_truncated": true,
-  "tst_nodes": 319836,
+  "tst_truncated": false,
+  "tst_nodes": 345809,
   "tst_candidates": 29,
-  "tst_search_s": 240.0,
-  "tst_finalize_s": 110.4,
+  "tst_search_s": 49.7,
+  "tst_finalize_s": 24.8,
   "tst_rejected": 0,
   "tst_scored_ge_min": 6,
-  "dt_probed": 232,
-  "dt_sequences": 0,
+  "dt_probed": 2320,
+  "dt_sequences": 270,
   "dt_from_tsd_candidates": 50,
   "dt_from_tsd_found": 0,
-  "dt_s": 2.2,
-  "total_s": 382.8,
-  "pc": "not attempted (see README)"
+  "dt_s": 4.7,
+  "pc_tilings": 47700,
+  "pc_truncated": false,
+  "pc_sampled": 201,
+  "pc_fast_positive": 99,
+  "pc_rejected": 0,
+  "pc_pool": 8,
+  "pc_s": 106.4,
+  "total_s": 194.0
  },
  "builds": [
   {
@@ -1155,7 +1162,1833 @@
    },
    "conflicts": [],
    "warnings": []
+  },
+  {
+   "id": "disc-pc-324cbb8f",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-tiling.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered pc-324cbb8f"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gi0RpywR4Rpg0RpglwwR4wwRpi0glBtxwzhg0hlBt?wwJeAgWUAz38kEFcBmDptANE2IyTASY8kD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "J",
+       "L",
+       "O",
+       "O",
+       "S",
+       "T",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "10피스 전부(같은 피스는 개수만큼)가 필요하고 큐 11개(홀드 1) 안에서 쌓아야 한다"
+   },
+   "coverage": {
+    "value": 0.17287414965986397,
+    "kind": "computed",
+    "basis": "solver.pc exact DP (line clears simulated) mirror_union, hold 1, full preview, slack 0, this one 10-piece tiling only; spans 2 bags (11 queue pieces)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.17287414965986397,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "line_clears": "simulated (solver.pc.PCTarget)",
+     "scope": "this single 10-piece tiling (+ mirror); other PC tilings and PCs longer than 10 pieces are not counted"
+    },
+    "report": {
+     "method": "exact_dp_pc_tiling",
+     "k": 10,
+     "values": {
+      "standard": 0.09760770975056692,
+      "mirror_union": 0.17287414965986397,
+      "mirror_union_harddrop_only": 0.0360997732426304,
+      "mirror_union_no_hold": 0.012301587301587301
+     },
+     "cross_check": {
+      "enumerated": 0.17287414965986397,
+      "matches_dp": true,
+      "steps": 11
+     },
+     "caveats": [
+      "lower bound: one tiling + mirror only",
+      "fumen is a filled 10x4 rectangle; same-color neighbours are ambiguous, the exact decomposition is in report.tiling"
+     ],
+     "tiling": [
+      {
+       "piece": "I",
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ],
+        [
+         3,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "L",
+       "cells": [
+        [
+         5,
+         0
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         6,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "Z",
+       "cells": [
+        [
+         6,
+         1
+        ],
+        [
+         7,
+         0
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         8,
+         1
+        ],
+        [
+         9,
+         0
+        ],
+        [
+         9,
+         1
+        ],
+        [
+         9,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "O",
+       "cells": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "O",
+       "cells": [
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         4,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         6,
+         3
+        ],
+        [
+         7,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "S",
+       "cells": [
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         2
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         9,
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 찾은 미검토 PC 후보. 10x4를 피스 10개로 채우는 한 가지 피복(+거울)을 줄 제거를 시뮬레이션해 큐 11개(홀드 1, 완전 정보) 안에서 쌓을 수 있는 확률(하한)만 계산했다. 플레이 가치는 검토되지 않았고 실제 TETR.IO와의 일치는 UNVERIFIED.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-e70853af",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-tiling.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered pc-e70853af"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gwhi0ywAtRpwhglQ4g0xwBtRpwhglR4xwAti0whhl?Q4wwzhg0JeAgWUAz38kEFcBmDptANE2IyTASY8kD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "I",
+       "J",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "10피스 전부(같은 피스는 개수만큼)가 필요하고 큐 11개(홀드 1) 안에서 쌓아야 한다"
+   },
+   "coverage": {
+    "value": 0.1660997732426304,
+    "kind": "computed",
+    "basis": "solver.pc exact DP (line clears simulated) mirror_union, hold 1, full preview, slack 0, this one 10-piece tiling only; spans 2 bags (11 queue pieces)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.1660997732426304,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "line_clears": "simulated (solver.pc.PCTarget)",
+     "scope": "this single 10-piece tiling (+ mirror); other PC tilings and PCs longer than 10 pieces are not counted"
+    },
+    "report": {
+     "method": "exact_dp_pc_tiling",
+     "k": 10,
+     "values": {
+      "standard": 0.09313492063492067,
+      "mirror_union": 0.1660997732426304,
+      "mirror_union_harddrop_only": 0.08189342403628119,
+      "mirror_union_no_hold": 0.015068027210884353
+     },
+     "cross_check": {
+      "enumerated": 0.1660997732426304,
+      "matches_dp": true,
+      "steps": 11
+     },
+     "caveats": [
+      "lower bound: one tiling + mirror only",
+      "fumen is a filled 10x4 rectangle; same-color neighbours are ambiguous, the exact decomposition is in report.tiling"
+     ],
+     "tiling": [
+      {
+       "piece": "I",
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "L",
+       "cells": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "S",
+       "cells": [
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "I",
+       "cells": [
+        [
+         5,
+         0
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         7,
+         0
+        ],
+        [
+         8,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         7,
+         1
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         9,
+         0
+        ],
+        [
+         9,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "Z",
+       "cells": [
+        [
+         6,
+         1
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         7,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         2
+        ],
+        [
+         3,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ],
+        [
+         6,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "O",
+       "cells": [
+        [
+         8,
+         2
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         9,
+         2
+        ],
+        [
+         9,
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 찾은 미검토 PC 후보. 10x4를 피스 10개로 채우는 한 가지 피복(+거울)을 줄 제거를 시뮬레이션해 큐 11개(홀드 1, 완전 정보) 안에서 쌓을 수 있는 확률(하한)만 계산했다. 플레이 가치는 검토되지 않았고 실제 TETR.IO와의 일치는 UNVERIFIED.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-b7cc6c73",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-tiling.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered pc-b7cc6c73"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gzhR4whi0ywR4wwwhRph0wwBtxwwhRpgli0Btwwwh?ilJeAgWUAz38kEFcBmDptANE2IyTASY8kD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "I",
+       "J",
+       "J",
+       "L",
+       "O",
+       "S",
+       "T",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "10피스 전부(같은 피스는 개수만큼)가 필요하고 큐 11개(홀드 1) 안에서 쌓아야 한다"
+   },
+   "coverage": {
+    "value": 0.16428004535147395,
+    "kind": "computed",
+    "basis": "solver.pc exact DP (line clears simulated) mirror_union, hold 1, full preview, slack 0, this one 10-piece tiling only; spans 2 bags (11 queue pieces)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.16428004535147395,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "line_clears": "simulated (solver.pc.PCTarget)",
+     "scope": "this single 10-piece tiling (+ mirror); other PC tilings and PCs longer than 10 pieces are not counted"
+    },
+    "report": {
+     "method": "exact_dp_pc_tiling",
+     "k": 10,
+     "values": {
+      "standard": 0.09124338624338625,
+      "mirror_union": 0.16428004535147395,
+      "mirror_union_harddrop_only": 0.04703703703703704,
+      "mirror_union_no_hold": 0.011107331821617536
+     },
+     "cross_check": {
+      "enumerated": 0.16428004535147395,
+      "matches_dp": true,
+      "steps": 11
+     },
+     "caveats": [
+      "lower bound: one tiling + mirror only",
+      "fumen is a filled 10x4 rectangle; same-color neighbours are ambiguous, the exact decomposition is in report.tiling"
+     ],
+     "tiling": [
+      {
+       "piece": "J",
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         2,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "Z",
+       "cells": [
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         4,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         0
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "I",
+       "cells": [
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         6,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "L",
+       "cells": [
+        [
+         7,
+         0
+        ],
+        [
+         8,
+         0
+        ],
+        [
+         9,
+         0
+        ],
+        [
+         9,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "O",
+       "cells": [
+        [
+         7,
+         1
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "S",
+       "cells": [
+        [
+         3,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         5,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         9,
+         2
+        ],
+        [
+         9,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "I",
+       "cells": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 찾은 미검토 PC 후보. 10x4를 피스 10개로 채우는 한 가지 피복(+거울)을 줄 제거를 시뮬레이션해 큐 11개(홀드 1, 완전 정보) 안에서 쌓을 수 있는 확률(하한)만 계산했다. 플레이 가치는 검토되지 않았고 실제 TETR.IO와의 일치는 UNVERIFIED.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-pc-87d70ec4",
+   "family": "pc",
+   "generator": {
+    "id": "discover.pc-tiling.v1",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered pc-87d70ec4"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": 1,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@9gRpilwwwhi0RpglAtxwwhglQ4g0RpBtxwwhglR4Rp?AtywwhhlQ4JeAgWUAz38kEFcBmDptANE2IyTASY8kD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "solver.discover가 생성한 색칠 도해(fumen 한 페이지). 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": [
+     {
+      "pieces": [
+       "I",
+       "J",
+       "L",
+       "L",
+       "O",
+       "O",
+       "S",
+       "T",
+       "T",
+       "Z"
+      ]
+     }
+    ],
+    "first_n": null,
+    "hold_needed": true,
+    "mirror_ok": true,
+    "note": "10피스 전부(같은 피스는 개수만큼)가 필요하고 큐 11개(홀드 1) 안에서 쌓아야 한다"
+   },
+   "coverage": {
+    "value": 0.12380952380952381,
+    "kind": "computed",
+    "basis": "solver.pc exact DP (line clears simulated) mirror_union, hold 1, full preview, slack 0, this one 10-piece tiling only; spans 2 bags (11 queue pieces)",
+    "source": "computed",
+    "verified": false,
+    "computed": 0.12380952380952381,
+    "assumptions": {
+     "hold": 1,
+     "mirror": true,
+     "slack": 0,
+     "preview": "full",
+     "reach": "core.reachable",
+     "steps": 11,
+     "line_clears": "simulated (solver.pc.PCTarget)",
+     "scope": "this single 10-piece tiling (+ mirror); other PC tilings and PCs longer than 10 pieces are not counted"
+    },
+    "report": {
+     "method": "exact_dp_pc_tiling",
+     "k": 10,
+     "values": {
+      "standard": 0.06984126984126986,
+      "mirror_union": 0.12380952380952381,
+      "mirror_union_harddrop_only": 0.07301587301587302,
+      "mirror_union_no_hold": 0.008333333333333333
+     },
+     "cross_check": {
+      "enumerated": 0.12380952380952381,
+      "matches_dp": true,
+      "steps": 11
+     },
+     "caveats": [
+      "lower bound: one tiling + mirror only",
+      "fumen is a filled 10x4 rectangle; same-color neighbours are ambiguous, the exact decomposition is in report.tiling"
+     ],
+     "tiling": [
+      {
+       "piece": "O",
+       "cells": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "Z",
+       "cells": [
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1
+        ],
+        [
+         3,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         3,
+         0
+        ],
+        [
+         4,
+         0
+        ],
+        [
+         4,
+         1
+        ],
+        [
+         5,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "I",
+       "cells": [
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         1
+        ],
+        [
+         6,
+         2
+        ],
+        [
+         6,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "L",
+       "cells": [
+        [
+         7,
+         0
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         7,
+         2
+        ],
+        [
+         8,
+         0
+        ]
+       ]
+      },
+      {
+       "piece": "S",
+       "cells": [
+        [
+         8,
+         1
+        ],
+        [
+         8,
+         2
+        ],
+        [
+         9,
+         0
+        ],
+        [
+         9,
+         1
+        ]
+       ]
+      },
+      {
+       "piece": "T",
+       "cells": [
+        [
+         4,
+         2
+        ],
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         5,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "O",
+       "cells": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "L",
+       "cells": [
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         3
+        ]
+       ]
+      },
+      {
+       "piece": "J",
+       "cells": [
+        [
+         7,
+         3
+        ],
+        [
+         8,
+         3
+        ],
+        [
+         9,
+         2
+        ],
+        [
+         9,
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "PC",
+    "sequence": [
+     "PC"
+    ],
+    "pc": true,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": []
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "pc"
+   ],
+   "text": {
+    "summary_ko": "solver.discover가 찾은 미검토 PC 후보. 10x4를 피스 10개로 채우는 한 가지 피복(+거울)을 줄 제거를 시뮬레이션해 큐 11개(홀드 1, 완전 정보) 안에서 쌓을 수 있는 확률(하한)만 계산했다. 플레이 가치는 검토되지 않았고 실제 TETR.IO와의 일치는 UNVERIFIED.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-dt-9f7b7d9f",
+   "family": "dt",
+   "generator": {
+    "id": "discover.dt-probe.v2",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered dt-9f7b7d9f"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": null,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@hgh0EewhBeg0EeglwhglQ4g0AeBtilwhglR4BeDtwh?B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2IyTA?SY5dEFbkOEyXOrD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "회색 칸은 TSD 두 줄(피스 분해 없음), 색 칸은 TST 스택. 시뮬레이션 프로브이며 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": true,
+    "note": "T 2개 + 11피스 이상 필요(정확 열거 불가). 피스 요구량을 계산하지 않았다"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null,
+    "report": {
+     "method": "unsupported",
+     "value": null,
+     "reason": "DT needs >= 11 pieces + 2 T (k+1 >= 13): beyond the enumeration cross-check limit and mid-build line clears are not simulated by solver.pathfind"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "dt"
+   ],
+   "text": {
+    "summary_ko": "solver.discover 프로브가 찾은 미검토 DT 모양. TSD 후 TST가 이어지는 것을 core 규칙 시뮬레이션으로만 확인했고 커버리지는 계산하지 못했다(null). 플레이 가치는 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-dt-5e24716a",
+   "family": "dt",
+   "generator": {
+    "id": "discover.dt-probe.v2",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered dt-5e24716a"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": null,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@hgh0Ceg0Deg0Deg0Q4AeglQ4g0AeBth0R4glR4BeDt?Q4B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2Iy?TASY5dEFbkOEyXOrD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "회색 칸은 TSD 두 줄(피스 분해 없음), 색 칸은 TST 스택. 시뮬레이션 프로브이며 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": true,
+    "note": "T 2개 + 11피스 이상 필요(정확 열거 불가). 피스 요구량을 계산하지 않았다"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null,
+    "report": {
+     "method": "unsupported",
+     "value": null,
+     "reason": "DT needs >= 11 pieces + 2 T (k+1 >= 13): beyond the enumeration cross-check limit and mid-build line clears are not simulated by solver.pathfind"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "dt"
+   ],
+   "text": {
+    "summary_ko": "solver.discover 프로브가 찾은 미검토 DT 모양. TSD 후 TST가 이어지는 것을 core 규칙 시뮬레이션으로만 확인했고 커버리지는 계산하지 못했다(null). 플레이 가치는 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
+  },
+  {
+   "id": "disc-dt-9eed4c79",
+   "family": "dt",
+   "generator": {
+    "id": "discover.dt-probe.v2",
+    "tool": "solver.discover"
+   },
+   "names": [
+    "Discovered dt-9eed4c79"
+   ],
+   "name_ko": null,
+   "category": "opener",
+   "phase": {
+    "bag": null,
+    "stage": "opening"
+   },
+   "fumen": {
+    "pages": [
+     "v115@hgh0BeglEeg0CeglAeQ4AeglQ4g0AeBthlR4glR4Be?DtQ4B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2?IyTASY5dEFbkOEyXOrD"
+    ],
+    "verified": false,
+    "source": "solver.discover",
+    "page_count": 1,
+    "note": "회색 칸은 TSD 두 줄(피스 분해 없음), 색 칸은 TST 스택. 시뮬레이션 프로브이며 외부 출처 없음"
+   },
+   "variants": [],
+   "mirror": null,
+   "requires": {
+    "pieces_any": null,
+    "first_n": null,
+    "hold_needed": null,
+    "mirror_ok": true,
+    "note": "T 2개 + 11피스 이상 필요(정확 열거 불가). 피스 요구량을 계산하지 않았다"
+   },
+   "coverage": {
+    "value": null,
+    "kind": "none",
+    "basis": null,
+    "source": null,
+    "verified": false,
+    "computed": null,
+    "assumptions": null,
+    "report": {
+     "method": "unsupported",
+     "value": null,
+     "reason": "DT needs >= 11 pieces + 2 T (k+1 >= 13): beyond the enumeration cross-check limit and mid-build line clears are not simulated by solver.pathfind"
+    }
+   },
+   "output": {
+    "attack_lines": null,
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ],
+    "pc": false,
+    "b2b_after": null,
+    "pc_chance": null,
+    "t_spin_kinds": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "difficulty": null,
+   "memorization": null,
+   "memorization_basis": null,
+   "rating": {
+    "tier_hint": null,
+    "source": "editorial"
+   },
+   "followups": [],
+   "prereqs": [],
+   "tags": [
+    "discovered",
+    "unreviewed",
+    "dt"
+   ],
+   "text": {
+    "summary_ko": "solver.discover 프로브가 찾은 미검토 DT 모양. TSD 후 TST가 이어지는 것을 core 규칙 시뮬레이션으로만 확인했고 커버리지는 계산하지 못했다(null). 플레이 가치는 검토되지 않았다.",
+    "strengths_ko": null,
+    "weaknesses_ko": null,
+    "counters_ko": null
+   },
+   "sources": [
+    {
+     "url": "https://github.com/DameDeveloper/tetrio-coach",
+     "title": "solver.discover (this repository)",
+     "accessed": null,
+     "kind": "tool",
+     "claims": [],
+     "note": "discovered by solver.discover; unreviewed"
+    }
+   ],
+   "status": "unverified",
+   "legacy_ref": null,
+   "execution": {
+    "soft_drop": null,
+    "note": null,
+    "source": null
+   },
+   "audience": {
+    "level": null,
+    "note": null,
+    "source": null
+   },
+   "conflicts": [],
+   "warnings": []
   }
  ],
- "dt_probe": []
+ "dt_probe": [
+  {
+   "family": "dt",
+   "c": 3,
+   "h": 1,
+   "tsd_up": false,
+   "stack_key": "######_###|#####__###|######_###|##_____#__|#_____##__",
+   "fumen": "v115@hgh0EewhBeg0EeglwhglQ4g0AeBtilwhglR4BeDtwh?B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2IyTA?SY5dEFbkOEyXOrD",
+   "coverage": null,
+   "output": {
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "note": "TSD then TST verified by core.reachable/bits.lock_cells simulation (TSD clears only the inserted 2 rows); no piece decomposition or coverage (needs >= 11 pieces + 2 T)"
+  },
+  {
+   "family": "dt",
+   "c": 3,
+   "h": 1,
+   "tsd_up": false,
+   "stack_key": "######_###|#####__###|######_###|_##____#__|__#___##__",
+   "fumen": "v115@hgh0Ceg0Deg0Deg0Q4AeglQ4g0AeBth0R4glR4BeDt?Q4B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2Iy?TASY5dEFbkOEyXOrD",
+   "coverage": null,
+   "output": {
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "note": "TSD then TST verified by core.reachable/bits.lock_cells simulation (TSD clears only the inserted 2 rows); no piece decomposition or coverage (needs >= 11 pieces + 2 T)"
+  },
+  {
+   "family": "dt",
+   "c": 3,
+   "h": 1,
+   "tsd_up": false,
+   "stack_key": "######_###|#####__###|######_###|_#_#___#__|___#__##__",
+   "fumen": "v115@hgh0BeglEeg0CeglAeQ4AeglQ4g0AeBthlR4glR4Be?DtQ4B8CeH8AeF8hlQ4AezhBtJeAgWcAz38kEFcBmDptANE2?IyTASY5dEFbkOEyXOrD",
+   "coverage": null,
+   "output": {
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "note": "TSD then TST verified by core.reachable/bits.lock_cells simulation (TSD clears only the inserted 2 rows); no piece decomposition or coverage (needs >= 11 pieces + 2 T)"
+  },
+  {
+   "family": "dt",
+   "c": 5,
+   "h": 1,
+   "tsd_up": false,
+   "stack_key": "######_###|#####__###|######_###|_#_____#__|##____##__",
+   "fumen": "v115@fghlDehlCeglEeglBeg0glzhAeglAtj0BtBeBtg0D8?CeH8AeD8zhBtAeAth0JeAgWcAz38kEFcBmDptANE2IyTASY?5dEFbkOEyXOrD",
+   "coverage": null,
+   "output": {
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "note": "TSD then TST verified by core.reachable/bits.lock_cells simulation (TSD clears only the inserted 2 rows); no piece decomposition or coverage (needs >= 11 pieces + 2 T)"
+  },
+  {
+   "family": "dt",
+   "c": 3,
+   "h": 1,
+   "tsd_up": false,
+   "stack_key": "######_###|#####__###|######_###|_#_____#__|_##___##__",
+   "fumen": "v115@hgh0CehlCeg0EeglAeRpg0Aezhglg0RpglBeT4g0B8?CeH8AeF8ilAeT4h0JeAgWcAz38kEFcBmDptANE2IyTASY5d?EFbkOEyXOrD",
+   "coverage": null,
+   "output": {
+    "kind": "DT",
+    "sequence": [
+     "TSD",
+     "TST"
+    ]
+   },
+   "note": "TSD then TST verified by core.reachable/bits.lock_cells simulation (TSD clears only the inserted 2 rows); no piece decomposition or coverage (needs >= 11 pieces + 2 T)"
+  }
+ ]
 }

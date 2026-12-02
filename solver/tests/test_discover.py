@@ -50,16 +50,22 @@ def test_stored_candidates_are_complete_and_consistent():
     assert len(set(ids)) == len(ids)
     for b in doc["builds"]:
         assert b["status"] == "unverified" and b["fumen"]["verified"] is False and b["coverage"]["verified"] is False
-        assert b["coverage"]["kind"] == "computed" and b["coverage"]["source"] == "computed"
         assert b["sources"][0]["note"].startswith("discovered by solver.discover")
+        if b["family"] == "dt":  # 커버리지를 계산하지 못한 계열: 0이 아니라 null
+            assert b["coverage"]["value"] is None and b["coverage"]["computed"] is None and b["coverage"]["report"]["method"] == "unsupported"
+            continue
+        assert b["coverage"]["kind"] == "computed" and b["coverage"]["source"] == "computed"
         r = b["coverage"]["report"]
+        if b["family"] == "pc":  # 피복 DAG 모델(solver.pc): test_pc.py가 재계산/교차검증한다
+            assert r["method"] == "exact_dp_pc_tiling" and r["cross_check"]["matches_dp"] is True and b["coverage"]["value"] == r["values"]["mirror_union"] > 0
+            continue
         assert r["method"] == "exact_dp" and r["cross_check"]["matches_dp"] is True
         assert b["coverage"]["value"] == r["values"]["mirror_union"] >= (discover.TST_MIN_COVERAGE if b.get("family") == "tst" else discover.MIN_COVERAGE)
         fm = b["fumen"]["pages"][0]
         pg = fumen.decode(fm)[0]
         assert fumen.encode(fumen.decode(fm)) == fm  # 왕복
         assert discover.encode_fumen(pg["colors"], pg["comment"]) == fm
-        assert "T" not in "".join(pg["colors"])
+        assert b["family"] == "pc" or "T" not in "".join(pg["colors"])  # PC는 T 포함 10피스 피복
 
 
 def test_stored_candidate_coverage_recomputes():
@@ -83,7 +89,9 @@ def test_not_in_existing_builds_and_dedupe_by_shape_and_mirror():
     for b in doc["builds"]:
         pg = fumen.decode(b["fumen"]["pages"][0])[0]
         c, s = discover.keys(pg["colors"])
-        assert c not in ck and s not in sk and b["fumen"]["pages"][0] not in fs
+        if b["family"] in ("tsd", "tst"):  # PC(직사각형 피복)는 모양 키가 모두 같아 색 키만 비교, DT는 프로브라 비교하지 않는다
+            assert c not in ck and s not in sk
+        assert b["fumen"]["pages"][0] not in fs
     # 후보 하나를 기존 빌드로 넣으면 그 모양과 거울 모양이 모두 탐색에서 빠진다
     cands, _ = discover.search(builds)
     victim = cands[0]
@@ -103,13 +111,13 @@ def _rows_from_fumen(fm):
 def test_every_stored_build_has_family_and_generator():
     doc = load_disc()
     fams = {b["family"] for b in doc["builds"]}
-    assert fams <= {"tsd", "tst"} and "tsd" in fams
+    assert fams <= {"tsd", "tst", "pc", "dt"} and {"tsd", "pc", "dt"} <= fams
     for b in doc["builds"]:
         assert b["generator"]["id"] == discover.GENERATORS[b["family"]]
-        assert b["output"]["kind"] == {"tsd": "TSD", "tst": "TST"}[b["family"]]
-        assert b["id"].startswith("disc-tst-" if b["family"] == "tst" else "disc-")
-        # 중복 피스(TST)는 개수만큼 반복되어 k와 맞는다
-        assert len(b["requires"]["pieces_any"][0]["pieces"]) == b["coverage"]["report"]["k"]
+        assert b["output"]["kind"] == {"tsd": "TSD", "tst": "TST", "pc": "PC", "dt": "DT"}[b["family"]]
+        assert b["id"].startswith({"tsd": "disc-", "tst": "disc-tst-", "pc": "disc-pc-", "dt": "disc-dt-"}[b["family"]])
+        if b["family"] != "dt":  # 중복 피스(TST/PC)는 개수만큼 반복되어 k와 맞는다
+            assert len(b["requires"]["pieces_any"][0]["pieces"]) == b["coverage"]["report"]["k"]
     assert sum(1 for b in doc["builds"] if b["family"] == "tsd") >= 3
 
 
@@ -147,12 +155,27 @@ def test_tst_search_bounded_is_deterministic(monkeypatch):
     assert runs[0] == runs[1] and runs[0][2]["tst_nodes"] > 0 and runs[0][2]["tst_stacks"] > 0
 
 
+def test_dt_probe_finds_sequences_when_tsd_rows_are_inserted_inside_the_stack():
+    """예전 프로브(TSD 두 줄을 항상 맨 아래에 깔기)는 0개였다. 끼우는 높이를 바꾸면 저장된 TST 스택에서 TSD->TST가 이어지는 보드가 나온다."""
+    tst = next(b for b in load_disc()["builds"] if b["family"] == "tst")
+    colors = fumen.decode(tst["fumen"]["pages"][0])[0]["colors"]
+    stack_rows = _rows_from_fumen(tst["fumen"]["pages"][0])
+    probed, found, n = discover.dt_probe([{"colors": colors, "key": "k"}])
+    assert n > 0 and probed == len(range(0, min(len(stack_rows), discover.DT_MAX_H) + 1)) * 8 * 2
+    assert all(d["h"] >= 1 for d in found)  # h=0(맨 아래)은 막혀 있다
+    for d in found:
+        pre = _rows_from_fumen(d["fumen"])
+        res = discover.dt_sequence(pre)
+        assert res is not None and res[0] == stack_rows  # TSD가 끼운 두 줄만 지우고 원래 TST 스택으로 돌아온다
+
+
 def test_dt_sequence_requires_tsd_then_tst_and_probe_is_honest():
     # TSD 후보 스택 위에서는 TSD 다음 TST가 이어지지 않는다 -> None (시뮬레이션이 아무거나 통과시키지 않음)
     tsd = next(b for b in load_disc()["builds"] if b["family"] == "tsd")
     assert discover.dt_sequence(_rows_from_fumen(tsd["fumen"]["pages"][0])) is None
     doc = load_disc()
     assert doc["stats"]["dt_sequences"] >= len(doc["dt_probe"])
+    assert doc["dt_probe"] and any(b["family"] == "dt" for b in doc["builds"])
     for d in doc["dt_probe"]:  # 있으면 모두 재시뮬레이션으로 확인되고 커버리지를 주장하지 않는다
         assert d["family"] == "dt" and d["coverage"] is None
         rows = _rows_from_fumen(d["fumen"])
