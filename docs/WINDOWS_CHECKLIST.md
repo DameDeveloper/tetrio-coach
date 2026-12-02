@@ -3,7 +3,7 @@
 대상: Windows 10/11, Python 3.10+ (python.org 설치본, tkinter 포함). 개발 샌드박스(Linux)에서는 Tk GUI, PyInstaller, 실제 키 입력 지연, 방화벽을 검증할 수 없다. 이 문서의 O/X 칸은 **사용자가 직접** 채운다. 결과는 `docs/QA_REPORT.md`에 반영한다. 아래 "이미 확인됨"에 없는 항목은 모두 **미검증**이다.
 
 ## 이미 확인됨 (Windows, 사용자 실행)
-- `python -m pytest -q` → **3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip)** (테스트 이식성 수정 후). skip 2건은 G2(실제 `.ttrm` 필요) 항목이다.
+- `python -m pytest -q` → 사용자 실행 3792 passed / 0 skipped(테스트 이식성 수정 직후). 개발자 PC 재측정(2026-12-02, master 3df0b8e)은 **3816 passed / 0 skipped**(samples/my_replays에 G2 리플레이가 있을 때. 없으면 G2 테스트가 skip).
 - 알려진 Windows 특성: 서버가 403/405 응답을 쓰고 요청 본문을 다 읽지 않은 채 닫으면 Windows에서 연결 RST가 발생한다. 관련 테스트는 재시도로 흡수한다(서버 결함 아님, 브라우저에서는 영향 없음으로 추정하나 **미검증**). 전체 실행 중 간헐 실패가 보이면 해당 파일만 다시 돌려 구분한다.
 
 ## 0. 사전 준비
@@ -20,8 +20,8 @@ python -c "import tkinter; print(tkinter.TkVersion)"        # 오류 없이 출�
 
 | # | 항목 / 명령 | 기대 결과 | O/X | 메모 |
 |---|---|---|---|---|
-| 1 | `python -m pytest -q` | 3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip). 실패 시 테스트 이름·메시지 기록 | | |
-| 2 | `node --test tests/js/*.test.mjs` (Node 22+, 글롭 형태 필수) | 3652 pass, 0 fail | | |
+| 1 | `python -m pytest -q` | 3816 passed / 0 skipped (samples/my_replays에 G2 리플레이가 있을 때. 없으면 G2 테스트가 skip). 실패 시 테스트 이름·메시지 기록 | | |
+| 2 | `node --test tests/js/*.test.mjs` (Node 22+, 글롭 형태 필수) | 3665 pass, 0 fail | | |
 | 3 | `python lab_server.py --no-browser` 후 출력 URL을 브라우저에서 열기 | 비교/빌드 화면 표시 | | |
 | 4 | 최초 실행 시 **방화벽 팝업** 여부 | 팝업 없음(127.0.0.1 임시 포트만 바인딩). 뜨면 스크린샷 + 프로세스명 | | |
 | 5 | `curl.exe -i http://127.0.0.1:<port>/api/ping` (토큰 없이) | 401 | | |

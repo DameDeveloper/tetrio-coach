@@ -5,7 +5,7 @@
 ## 현재 상태
 - 완료: P0~P3, P4 일부 (Tk "Build Lab 열기" 버튼 `lab_bridge.py`, 추천 화면 + `POST /api/recommend`, 4개 언어 `lab.*` 문자열, WebM 내보내기, 작업 취소 API).
 - 기능: 같은 큐 비교 리플레이(분기점/평가 그래프), 빌드 시연, 연습 모드(가이드/이탈 경고/되돌리기/재시작/힌트), 빌드 DB 68개(verified 24 / partial 25 / unverified 19) + 추천.
-- 검증(Linux): pytest 3779 pass/3 skip, JS 패리티 3652 pass, 브라우저 e2e 29 + 17 pass.
+- 검증(2026-12-02, master 3df0b8e, Windows 개발자 PC): pytest 3816 pass, JS 3665 pass, 브라우저 e2e 50 + 33 + 30 pass. 이 문서의 나머지 서술(작성 시점 P4 초입, 빌드 DB 68개 등)은 그 시점 기준이며 `solver/README.md`·`docs/QA_REPORT.md`가 더 최신이다.
 - 미완/한계는 아래 "남은 일"과 "알려진 한계" 참조.
 
 ## 환경 준비 (새 컴퓨터)
