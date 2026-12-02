@@ -119,6 +119,11 @@ UI 호출: `solver.compare.build_replay_compare(source, player, round_idx, progr
 
 후보는 train 점수만 올렸고(5.89→14.07; reward.attack x1.6, plain_single/double x0.5, overhang x1.6, bumpiness x0.5→x1.6 등 변경) 리플레이 홀드아웃과 합성 홀드아웃 모두 나빠져 **교체하지 않았다**. w1 유지(`bot_level.attack_per_piece`=0.35 유지). 한계(UNVERIFIED): 라운드 20개는 표본이 작고 홀드아웃 6라운드(3파일)는 분산이 커서 개선/악화 어느 쪽도 일반화를 보장하지 않으며, 타인 리플레이이고 상대 가비지 일정은 해당 플레이어의 실제 진행 기준이라 봇의 행동에 반응하지 않는다. 봇이 사람이나 실제 TETR.IO보다 낫다는 근거가 아니다.
 
+## 평가 특징 추가 시도 (Stage 2, 2026-12-02) — 음성 결과, 코드 미채택, UNVERIFIED
+w1에 선택 특징(콤보 이어가기 `combo_keep`/`combo_len`, PC 가능 모양 `pc_ready`, 일반 T-슬롯 `tslot_any`, B2B 서지 `b2b_high`)을 더해 `solver.bench`로 재봤으나 **개선이 없어 코드를 채택하지 않았다**(가중치 키가 없으면 0인 방식이라 w1 출력은 비트 단위로 같음을 확인했으나, 쓰이지 않는 코드를 핫패스에 남기지 않기로 함).
+합성 periodic, `fast`, w1 대비 대응, 시드 5000~ (평균 차이, 95% CI): combo 12x150 +0.001 (-0.021~+0.023), pc_ready 12x150 -0.015 (-0.039~+0.011), tslot_any 12x150 +0.008 (-0.018~+0.039) / 24x300 -0.001 (-0.016~+0.014, 11승 13패), b2b_high 12x150 0.000(b2b>3이 거의 안 나와 무효). 세 특징이 연속 +0.02 미만이라 중단 규칙에 따라 중단했다.
+한계: 가중치는 손으로 고른 값 하나씩이라 "소진"은 그 값에서만 성립한다(UNVERIFIED). 가비지 다운스택 특징은 탐색이 가비지 줄을 추적하지 않아 만들지 않았다. 12x150 1차 측정은 최소 검출 차이가 약 0.04로 거칠다. 합성 수치이며 TETR.IO 실제 성능이 아니다. 결론: 특징 추가보다 가중치 재학습(Stage 3)과 탐색 깊이/난이도(Stage 4)를 먼저 본다.
+
 ## Cold Clear 어댑터 (UNVERIFIED)
 `training.cold_clear_engine.best_move()`는 Cold Clear(`lib/cold_clear.dll`, `libcold_clear.so`, `libcold_clear.dylib`)를 시도하고, 라이브러리가 없거나 자체 점검에 실패하거나 불법 수를 내면 내장 빔서치로 폴백한다. 라이브러리 없음/가짜 라이브러리로만 테스트했고 실제 라이브러리로는 실행하지 못했다. 홀드 초기화는 미구현이며 ABI·구조체 배치는 가정이다. 아직 호출하는 모듈이 없다.
 
