@@ -62,6 +62,7 @@ try {
   await page.waitForFunction(() => (window.__lab.getState().view.cards || 0) > 0 || (window.__lab.getState().view.ids || []).length > 0, null, { timeout: 10000 }).catch(() => {});
   v = await view();
   check('recommend run yields cards/ids', ((v.ids || []).length > 0) || (v.cards > 0), v);
+  check('recommend: queue-less analysis shows the no-queue notice', (await page.locator('#view').innerText()).includes('큐 데이터 없음'), null);
   check('recommend: no console errors', logs.length === 0 && (await page.evaluate(() => __lab.getState().errors)).length === 0, logs);
   // 로컬 서버가 반환한 추천의 근거 수치가 화면 카드에도 그대로 표시되는지: 첫 카드 텍스트에 점수/이유가 있고 한글이 있음
   const cardText = await page.locator('.card, .rec, article').first().innerText().catch(() => '');

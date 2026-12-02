@@ -33,6 +33,7 @@ a = Analysis(
         'training.board_simulator',
         'lab_server',
         'lab_bridge',
+        'lab_upload',
         'sklearn',
         'sklearn.ensemble',
         'sklearn.ensemble._forest',
