@@ -72,17 +72,24 @@ class Context:
         return v
 
 
+def _reward_entry(ctx, lines, spin, piece, b2b, combo, pc):
+    """이동의 보상 관련 값(캐시): (보상, b2b', combo', min(b2b',2), min(combo',3), b2b 상태항, info)."""
+    le = evaluate_lock(lines, spin, piece, b2b, combo, pc, 0, ctx.rules)
+    rf = ev.reward_features(lines, spin, le.attack, b2b, le.b2b, pc)
+    nb = le.b2b
+    lvl = nb if 0 < nb < 3 else (3 if nb >= 3 else 0)
+    e = ctx.rcache[(lines, spin, piece, b2b, combo, pc)] = (
+        ev.reward(rf, ctx.weights), nb, le.combo, min(nb, 2), min(le.combo, 3), lvl * ctx.weights["state"]["b2b_level"],
+        (lines, le.attack, pc, rf))
+    return e
+
+
 def _apply(ctx, rows, piece, m, b2b, combo):
     """배치 m=(x,y,r,spin,new_rows,lines,tier) -> (new_rows, reward, b2b', combo', info)."""
-    x, y, r, spin, nr, lines = m[0], m[1], m[2], m[3], m[4], m[5]
+    nr, lines = m[4], m[5]
     pc = lines > 0 and not nr
-    le = evaluate_lock(lines, spin, piece, b2b, combo, pc, 0, ctx.rules)
-    k = (lines, spin, le.attack, b2b, le.b2b, pc)  # 보상은 이 값들로만 정해진다(캐시)
-    rr = ctx.rcache.get(k)
-    if rr is None:
-        rf = ev.reward_features(lines, spin, le.attack, b2b, le.b2b, pc)
-        rr = ctx.rcache[k] = (rf, ev.reward(rf, ctx.weights))
-    return nr, rr[1], le.b2b, le.combo, (lines, le.attack, pc, rr[0])
+    e = ctx.rcache.get((lines, m[3], piece, b2b, combo, pc)) or _reward_entry(ctx, lines, m[3], piece, b2b, combo, pc)
+    return nr, e[0], e[1], e[2], e[6]
 
 
 def _state_value(ctx, rows, hold, queue, q, limit, b2b):
@@ -195,6 +202,12 @@ def search(ctx: Context, rows, hold, b2b, combo, queue, q, force=None):
                     break
         return beam
 
+    fast = ctx.fast_eval
+    weights, ecache, rget = ctx.weights, ctx.ecache, ctx.rcache.get
+    eget = ecache.get
+    st, tfac = weights["state"], weights["t_avail_factor"]
+    tav_q = [("T" in queue[i:min(i + 5, limit + 1)]) for i in range(limit + 3)]
+
     def run(beam, width, node_limit):
         """beam을 depth까지 한 층씩 확장. (최종 빔, 끝까지 완료했는지). 미완료여도 마지막으로 완료한 층의 빔을 돌려준다."""
         final = beam
@@ -208,6 +221,7 @@ def search(ctx: Context, rows, hold, b2b, combo, queue, q, force=None):
                 return final, False
             tier2 = ply < prof["tier2_depth"]
             cd = {}
+            n_new = 0
             for val0, brows, bh, bq, bb, bc, ridx, cum in beam:
                 o = _options(queue, bq, bh, limit)
                 if o is None:  # 모르는 피스: 더 확장하지 못하므로 그대로 이월
@@ -216,17 +230,36 @@ def search(ctx: Context, rows, hold, b2b, combo, queue, q, force=None):
                         cd[k] = (val0, brows, bh, bq, bb, bc, ridx, cum)
                     continue
                 for piece, nh, nq, hu in o:
+                    if fast:  # 말단 가치의 보드 무관 항(홀드/T 보유)은 옵션당 한 번만 계산
+                        fac = 1.0 if (nh == "T" or tav_q[nq]) else tfac
+                        hT = (1 if nh == "T" else 0) * st["hold_t"]
+                        hI = (1 if nh == "I" else 0) * st["hold_i"]
                     for m in ctx.moves(brows, piece, tier2):
-                        nr, rew, nb, nc, info = _apply(ctx, brows, piece, m, bb, bc)
+                        nr = m[4]
                         if len(nr) > MAX_ROWS:
                             continue
-                        ctx.nodes += 1
-                        cum2 = cum + rew
-                        k = (nr, nh, min(nb, 2), min(nc, 3), ridx)
-                        val = cum2 + _state_value(ctx, nr, nh, queue, nq, limit, nb)
+                        lines = m[5]
+                        e = rget((lines, m[3], piece, bb, bc, lines > 0 and not nr)) or _reward_entry(ctx, lines, m[3], piece, bb, bc, lines > 0 and not nr)
+                        n_new += 1
+                        cum2 = cum + e[0]
+                        k = (nr, nh, e[3], e[4], ridx)
+                        if fast:
+                            p = eget(nr)
+                            if p is None:
+                                p = ev.row_terms(ecache, weights, nr)
+                            sv = p[0]
+                            sv += p[1] * fac
+                            sv += p[2] * fac
+                            sv += hT
+                            sv += hI
+                            sv += e[5]
+                        else:
+                            sv = _state_value(ctx, nr, nh, queue, nq, limit, e[1])
+                        val = cum2 + sv
                         old = cd.get(k)
                         if old is None or old[0] < val:
-                            cd[k] = (val, nr, nh, nq, nb, nc, ridx, cum2)
+                            cd[k] = (val, nr, nh, nq, e[1], e[2], ridx, cum2)
+            ctx.nodes += n_new
             if not cd:
                 return final, True
             beam = select(cd, width)
