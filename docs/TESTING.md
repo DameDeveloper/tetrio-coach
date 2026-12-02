@@ -13,7 +13,7 @@ python -m pytest -q -m needs_sklearn      # 골든 B (scikit-learn 필요, 선�
 
 - `tkinter`/`matplotlib`/`scikit-learn`이 없는 환경(이 샌드박스, CI)에서도 돌아간다. `tests/conftest.py`가 tkinter가 없을 때만 스텁을 주입한다(`tetrio_coach.py`는 수정하지 않음).
 - conftest는 HOME/USERPROFILE을 임시 폴더로 격리하고, **루프백 외 네트워크 연결을 차단**한다(우발적 외부 호출은 `RuntimeError`로 실패).
-- 현재 결과(2026-12-01): pytest 3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip), JS 3652 pass, e2e 29 + 17 + 30. 상세와 등급은 `docs/QA_REPORT.md`. skip은 G2(실제 `.ttrm` 필요)와 선택 의존성(sklearn) 때문이다.
+- 현재 결과(2026-12-02, master 3df0b8e): pytest 3816 passed / 0 skipped (samples/my_replays에 G2 리플레이가 있을 때. 없으면 G2 테스트가 skip), JS 3665 pass, e2e 50 + 33 + 30. 상세와 등급은 `docs/QA_REPORT.md`. skip은 G2(실제 `.ttrm` 필요)와 선택 의존성(sklearn) 때문이다.
 - Windows 특성: 서버가 403/405를 쓰고 본문을 다 읽지 않은 채 닫으면 RST가 나므로 서버 테스트는 재시도한다. 병렬 실행 중 연결 오류가 보이면 그 파일만 단독 재실행한다.
 - 마커: `needs_sklearn`, `needs_node`, `e2e`, `slow` (`pytest.ini`).
 

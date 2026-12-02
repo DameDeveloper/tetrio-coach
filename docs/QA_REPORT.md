@@ -1,19 +1,19 @@
 # QA 보고서 (소유: qa)
 
-갱신: 2026-12-01. 범위: P1(엔진·fumen·빌드 DB) ~ P4(Tk 연동, 추천, 4개 언어, solver/recommender 연결). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 이 문서는 **확인된 것만** 확인됨으로 적는다. 접속일은 2026-11-30.
+갱신: 2026-12-02. 범위: P1(엔진·fumen·빌드 DB) ~ P4(Tk 연동, 추천, 4개 언어, solver/recommender 연결). 등급 정의는 `docs/TESTING.md` ("검증됨" 등급). 이 문서는 **확인된 것만** 확인됨으로 적는다. 접속일은 2026-11-30.
 
 ## 현재 실행 결과
 | 스위트 | 명령 | 결과 | 환경 |
 |---|---|---|---|
-| Python 전체 | `python -m pytest -q` | **3792 passed / 0 skipped (samples/my_replays에 G2 리플레이 10개가 있을 때. 없으면 G2 테스트 2건이 skip)** | Windows(사용자 실행, 테스트 이식성 수정 후). 이전 Linux 기준은 3779 pass/3 skip |
+| Python 전체 | `python -m pytest -q` | **3816 passed / 0 skipped (samples/my_replays에 G2 리플레이가 있을 때. 없으면 G2 테스트가 skip)** | Windows, master 3df0b8e에서 개발자 PC 재측정(2026-12-02). 이전 사용자 실행값 3792(테스트 이식성 수정 직후), Linux 3779 pass/3 skip은 옛 값 |
 | solver/recommender | `python -m pytest solver recommender -q` | 64 passed (solver 48 포함) | Windows(qa 재실행) |
-| JS 엔진 | `node --test tests/js/*.test.mjs` | 3652 pass, 0 fail | Linux 기준 |
-| e2e (Playwright) | `run_e2e.mjs` / `run_e2e_p4.mjs` / `run_e2e_practice.mjs` | 29 / 17 / 30 ok, 0 failed | Linux 기준 |
+| JS 엔진 | `node --test tests/js/*.test.mjs` | 3665 pass, 0 fail | Windows, master 3df0b8e (2026-12-02) |
+| e2e (Playwright) | `run_e2e.mjs` / `run_e2e_p4.mjs` / `run_e2e_practice.mjs` | 50 / 33 / 30 ok, 0 failed | Windows, master 3df0b8e (2026-12-02) |
 | 골든 B (sklearn) | `python -m pytest -q -m needs_sklearn` | 선택(allow-failure), sklearn 1.9.1에서 통과 | Linux 기준 |
 
 skip 2건은 G2 대기 항목이다(실제 리플레이가 필요한 결함7 시드→큐, solver 출력 합법성 검증의 리플레이 입력). 이전 보고의 골든 B skip은 sklearn이 설치된 환경에서는 실행된다.
 
-Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 닫으면 Windows에서 연결 RST가 나는데, 해당 테스트는 재시도로 흡수한다(서버 결함으로 판정하지 않음). 병렬로 다른 테스트가 서버를 쓰는 중 연결 오류가 보이면 그 파일만 단독으로 다시 실행해 구분한다. JS/e2e는 Windows에서 실행되지 않았다(미검증).
+Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 닫으면 Windows에서 연결 RST가 나는데, 해당 테스트는 재시도로 흡수한다(서버 결함으로 판정하지 않음). 병렬로 다른 테스트가 서버를 쓰는 중 연결 오류가 보이면 그 파일만 단독으로 다시 실행해 구분한다. JS/e2e는 2026-12-02에 개발자 PC(Windows)에서 실행했다. 사용자 체크리스트 실행(Tk 버튼, exe, 키 입력 체감)은 여전히 미검증.
 
 ## 게이트 상태
 - **G1 (수제 케이스 + 오라클 + Py/JS 동치): 충족, 단 등급은 V-hand + ref-match + 일부 V-source.** 독립 수제 케이스 77건 중 45건이 공개 문서와 대조된 V-source, 나머지 32건은 triangle.js 소스(사양 참조) 기준 ref-match. 엔진 불일치 0건.
@@ -37,7 +37,7 @@ Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 
 | V-source | JLSTZ/SRS+ I 킥, 3코너 T-spin, all-mini, 콤보 multiplier, B2B chaining/charging, 빌드 이름·수치 샘플 |
 | ref-match | 기본 공격표, 180 킥, RNG/7-bag(순서만), movegen, fumen (triangle.js/tetris-fumen 오라클 기준) |
 | V-hand | 서버 보안, 화면 보드(독립 셀 모델), 연습, 추천 API/화면, lab_bridge, 합법성 검증기, 빌드 스키마 |
-| V-parity | Py/JS 동치(3652), fumen 코덱 교차 디코드 |
+| V-parity | Py/JS 동치(JS 3665), fumen 코덱 교차 디코드 |
 | V-replay | **없음** |
 | UNVERIFIED | 위 "알려진 한계" 첫 항목 전부, Windows 항목, ffmpeg, Cold Clear |
 
@@ -83,7 +83,7 @@ Windows 특성: 서버가 403/405 응답 후 요청 본문을 다 읽지 않고 
 | verified 수치 대조(8개) | 본문에서 퍼센트 문자열 grep | gamushiro PC 99.09% · black-tea-cannon 커버 33.33%(약 3번 중 1번)/PC 100% · grace-system PC 88.57%, 커버 0.2("약 5번에 1번") · viper 99.999% · sd-pc 97.18% · sakanas-tsd-pc 100% · ilsz-pc 100% · (이전) pco 92.46/84.64/61.19, dot-cannon 91.67/85.24 | V-source | 근사 서술을 수치화한 값(0.2, 0.3333)은 `kind:published`이나 정확값이 아님을 basis에 이미 표기됨 |
 | four.lol "miscellaneous" 표시 | 본문 경고 문구 확인 | sailboat, black-tea-cannon, viper, sd-pc, tt-pc, sakanas-tsd-pc 페이지가 "miscellaneous: 초보자는 먼저 다른 셋업을 배우라" 경고를 가짐 | — | 추천 엔진이 초보자에게 이 항목들을 우선 추천하지 않도록 `tags`/`rating` 반영 권고(researcher) |
 | 독립 규칙 케이스 | V-source 45/77 (킥 15, 스핀 15, place 6, attack 9) | 엔진·JS 불일치 0 | V-source/ref-match | 위 P1 표 참조 |
-| e2e | 29 항목 | 통과 | V-hand | 연습 화면(P3) 계약은 추가 예정 |
+| e2e | 50 항목(`run_e2e.mjs`) | 통과 | V-hand | 연습 화면(P3) 계약은 추가 예정 |
 | 합법성 검증기를 solver 출력에 적용 | `solver/verify_compare.py`와 별개로 qa `legality.py`로 합성 샘플 2종 검증 | synth_0 통과, **synth_100(가비지 포함) 실패 → 규약 불일치 발견(아래)** | V-hand | 합성 ttrm(oracle 스트림)이라 실제 리플레이 아님 |
 | 서버 테스트 안정성 | `test_post_body_validation_400` 간헐 실패(25회 중 1회) 원인 규명·수정, 전체 pytest 20회 반복 | 수정 후 20/20 통과 | V-hand | 아래 원인 |
 
