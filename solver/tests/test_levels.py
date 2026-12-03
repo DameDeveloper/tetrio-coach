@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from solver import bench, beam, bot, levels
 from core.rules import Rules
 
@@ -72,3 +74,12 @@ def test_play_cancel_progress_and_evals_match_ghost_run():
         raise AssertionError("not cancelled")
     except beam.Cancelled:
         pass
+
+
+def test_unknown_level_and_shared_rng():
+    with pytest.raises(ValueError, match="unknown level"):
+        levels.level_by_name("L9")
+    r1, d1 = levels.level_rng("L3", ["T", "I"], [], 10)
+    r2, d2 = levels.level_rng("L3", ["T", "I"], [], 10)
+    assert d1 == d2 and r1.random() == r2.random()  # 같은 입력 -> 같은 난수
+    assert levels.level_rng("L2", ["T", "I"], [], 10)[0].random() != levels.level_rng("L3", ["T", "I"], [], 10)[0].random()

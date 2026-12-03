@@ -56,7 +56,16 @@ MEASURED = {"date": "2026-12-03", "harness": "bench/1", "levels_version": LEVELS
 
 
 def level_by_name(name):
-    return next(l for l in LEVELS if l["name"] == name)
+    for l in LEVELS:
+        if l["name"] == name:
+            return l
+    raise ValueError(f"unknown level {name!r}")
+
+
+def level_rng(name, queue, garbage, pieces):
+    """레벨별 실수용 난수 -> (rng, digest). 문자열 시드라 프로세스와 무관하게 결정적. 벤치와 앱이 같은 시나리오에서 같은 실수를 내도록 한 곳에서만 만든다."""
+    digest = hashlib.sha256(json.dumps([queue, garbage, pieces]).encode()).hexdigest()[:12]
+    return random.Random(f"{LEVELS_VERSION}|{name}|{digest}"), digest
 
 
 def play(ctx, queue, garbage_events, n_pieces, rng, p, progress=None, evals=None):
@@ -108,8 +117,7 @@ def run_scenario(job):
     """bench.run_scenario와 같은 형식의 런 dict(bench.summarize에 그대로 넣을 수 있음)."""
     w, lv, sc = job
     ctx = beam.Context(Rules(), w, PROFILES[lv["base"]])
-    digest = hashlib.sha256(json.dumps([sc["queue"], sc["garbage"], sc["pieces"]]).encode()).hexdigest()[:12]
-    rng = random.Random(f"{LEVELS_VERSION}|{lv['name']}|{digest}")  # 문자열 시드는 프로세스와 무관하게 결정적
+    rng, digest = level_rng(lv["name"], sc["queue"], sc["garbage"], sc["pieces"])
     t0 = time.process_time()
     pls, info = play(ctx, sc["queue"], sc["garbage"], sc["pieces"], rng, lv["p"])
     cpu = time.process_time() - t0

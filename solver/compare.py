@@ -4,9 +4,7 @@ round_idx: extract_rounds(source, player)가 돌려주는 목록의 0-기반 인
 progress_cb(fraction 0~1, stage 문자열), cancel_event(threading.Event 호환)는 수 사이마다 확인하며 취소 시 solver.beam.Cancelled.
 """
 
-import hashlib
 import json
-import random
 import time
 from pathlib import Path
 
@@ -153,9 +151,8 @@ def build_replay_compare(source, player="", round_idx=0, progress_cb=None, cance
         lv = levels.level_by_name(auto_level(pls_mine) if level == "auto" else level)
         # 같은 프로파일이면 ctx 를 재사용: 힌트가 채운 평가 캐시를 고스트런이 이어 쓴다(별도 ctx 는 L4 에서 실측 ~2배 느렸다)
         gctx = ctx if levels.PROFILES[lv["base"]] is ctx.profile else beam.Context(rec.rules, w, levels.PROFILES[lv["base"]], cancel=cancel_event)
-        digest = hashlib.sha256(json.dumps([queue, rec.garbage_events, n_bot]).encode()).hexdigest()[:12]
         bot_eval = []
-        rng = random.Random(f"{levels.LEVELS_VERSION}|{lv['name']}|{digest}")  # 결정적(프로세스 무관)
+        rng, _ = levels.level_rng(lv["name"], queue, rec.garbage_events, n_bot)
         bot_pls, ginfo = levels.play(gctx, queue, rec.garbage_events, n_bot, rng, lv["p"], prog(0.55, 0.98), bot_eval)
     ex = gctx if gctx is not ctx else None  # 별도 ctx 를 쓴 경우만 통계를 더한다
     if ginfo.get("dead_at") is not None:
