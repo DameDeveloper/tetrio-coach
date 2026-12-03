@@ -490,6 +490,7 @@
   "lab.cmp.convert_failed": "Conversion failed: {error}",
   "lab.cmp.bot_level": "Comparison bot: attack/piece ≈{app} (estimated {tier}-rank level; synthetic data, UNVERIFIED)",
   "lab.cmp.bot_level_notier": "Comparison bot: attack/piece ≈{app} (synthetic data, UNVERIFIED)",
+  "lab.cmp.bot_level_lv": "Comparison bot {level} (mistake rate {p}%): attack/piece ≈{app} (≈ {tier} tier, synthetic UNVERIFIED)",
   "lab.cmp.user_ahead": "Your evaluation is higher than the bot's - no improvement suggested",
   "lab.upload.title": "Analyze uploaded replays",
   "lab.upload.desc": "Upload TETR.IO replays (.ttrm) to use them for comparison and build recommendations. Files are stored only on this PC.",

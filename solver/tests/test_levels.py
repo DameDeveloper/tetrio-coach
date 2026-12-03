@@ -55,3 +55,20 @@ def test_no_nicknames_in_source():
     stems = {t for f in d.glob("*.ttrm") for t in f.stem.lower().replace("-", "_").split("_")[1:] if len(t) >= 4 and not t.isdigit()} if d.is_dir() else set()
     text = (ROOT / "solver" / "levels.py").read_text(encoding="utf-8").lower()
     assert not [t for t in stems if t in text]
+
+
+def test_play_cancel_progress_and_evals_match_ghost_run():
+    import random
+    import threading
+    ev = threading.Event()
+    ctx = beam.Context(Rules(), W, levels.PROFILES["fast_prune"], cancel=ev)
+    ref, ref_evs, _ = bot.ghost_run(beam.Context(Rules(), W, levels.PROFILES["fast_prune"]), SC["queue"], SC["garbage"], 6)
+    evs, fr = [], []
+    got, _ = levels.play(ctx, SC["queue"], SC["garbage"], 6, random.Random(1), 0.0, lambda f, s: fr.append((f, s)), evs)
+    assert got == ref and evs == ref_evs and fr[0] == (0.0, "bot") and len(fr) == 6
+    ev.set()
+    try:
+        levels.play(ctx, SC["queue"], SC["garbage"], 6, random.Random(1), 0.0)
+        raise AssertionError("not cancelled")
+    except beam.Cancelled:
+        pass

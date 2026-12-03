@@ -97,6 +97,7 @@ placement의 `b2b`, `combo`는 **락 직후 값**이며 **-1 = 없음**. `b2b==0
 
 ## replay_compare/1 추가 필드 (webui 3a, 하위호환)
 - `bot_level{attack_per_piece,tier,tier_attack_per_piece,basis,verified}`: 비교 봇의 수준. 수치는 `solver/weights.json`의 `bot_level.attack_per_piece`(단일 출처, 재보정 시 여기만 갱신), `tier`는 `training/models/tier_benchmarks_all.json`의 티어별 APM/(PPS*60)에서 가장 가까운 티어(생성 시 계산). 합성 데이터 기준이라 `verified:false`. 없을 수 있음.
+- **난이도 레벨 연결(compare p2-1, 추가 필드만)**: `build_replay_compare(level=...)`가 `'auto'`/`'L1'..'L6'`이면 고스트런을 `solver/levels.py` 레벨로 돌리고(힌트/분기점은 그대로 `profile`) `bot_level`에 `level`(예 `"L3"`), `mistake_rate`(피스당 무작위 합법 수 확률), `level_source`(`"auto"`=내 라운드 APP로 선택, `"manual"`=지정)가 더해진다. 이때 `attack_per_piece`는 `levels.MEASURED`의 그 레벨 합성 150피스 측정값, `basis="levels/1 합성 150피스 측정"`, `tier`/`tier_attack_per_piece`는 위와 같은 최근접 티어 계산, `verified:false`(실제 TETR.IO와 등가는 UNVERIFIED). `bot_info`에는 `level`, `mistake_rate`, `level_source`, `ghost_profile`(고스트런 프로파일), `user_attack_per_piece`(내 라운드 총 공격/피스)가 더해진다(`bot_info.profile`/`width`/`depth`는 힌트용 프로파일 값 그대로). `auto`는 내 피스가 20 미만이면 `L4`, 아니면 `levels.level_for_attack_per_piece(내 APP)`. `level` 없음(None)이면 이전과 비트 단위로 같은 출력(`bot_level`은 weights.json 값). 서버: `POST /api/analyze` 본문 `level`(`auto`|`L1`..`L6`, 생략=`auto`, 그 외 400 `bad level`), 캐시 키에 level 포함.
 - `user_ahead[]`: 같은 피스 인덱스에서 `eval.mine[i].value >= eval.bot[i].value`인 인덱스. 이 구간은 개선 제안을 하지 않는다. 없으면 소비자가 `eval`에서 직접 계산한다.
 - `divergence[]`(분기점)는 이전과 같이 봇 최선수 평가가 내 수보다 `min_gain` 이상 높은 곳만 담는다(사용자가 봇 이상인 곳은 분기점이 아니다).
 

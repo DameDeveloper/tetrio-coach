@@ -75,9 +75,9 @@ def plan_jobs(sources, username: str, limit: int = MAX_ROUNDS, extract=None) -> 
     return jobs[-limit:], errors
 
 
-def default_builder(source, player, round_idx, progress_cb, cancel_event):
+def default_builder(source, player, round_idx, progress_cb, cancel_event, level='auto'):
     from solver.compare import build_replay_compare  # 지연 import (무거움)
-    return build_replay_compare(source, player, round_idx, progress_cb, cancel_event, 'fast')
+    return build_replay_compare(source, player, round_idx, progress_cb, cancel_event, 'fast', level=level)
 
 
 def _read_index(lab_dir: Path) -> dict:

@@ -81,7 +81,8 @@ export async function mount(root, ctx, params) {
   ) : [h('li', { class: 'muted' }, t('lab.cmp.div_none'))]);
   const bl = doc.bot_level;
   const botLevelEl = bl ? h('p', { class: 'muted', role: 'note', dataset: { botLevel: '' } },
-    t(bl.tier ? 'lab.cmp.bot_level' : 'lab.cmp.bot_level_notier', { app: Number(bl.attack_per_piece).toFixed(2), tier: bl.tier })) : null;
+    t(bl.level && bl.tier ? 'lab.cmp.bot_level_lv' : bl.tier ? 'lab.cmp.bot_level' : 'lab.cmp.bot_level_notier',
+      { app: Number(bl.attack_per_piece).toFixed(2), tier: bl.tier, level: bl.level, p: Math.round(Number(bl.mistake_rate || 0) * 100) })) : null;
   // 같은 인덱스에서 내 상태 평가 >= 봇: 개선 제안 대상이 아님 (solver 필드, 없으면 eval 로 계산)
   const evM = doc.eval?.mine || [], evB = doc.eval?.bot || [];
   const ahead = new Set(doc.user_ahead || evM.map((e, i) => (evB[i] && e.value >= evB[i].value ? i : -1)).filter((i) => i >= 0));

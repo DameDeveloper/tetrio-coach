@@ -490,6 +490,7 @@
   "lab.cmp.convert_failed": "変換に失敗しました: {error}",
   "lab.cmp.bot_level": "比較ボット: 攻撃/ピース ≈{app} ({tier} ランク相当と推定、合成データ基準 UNVERIFIED)",
   "lab.cmp.bot_level_notier": "比較ボット: 攻撃/ピース ≈{app} (合成データ基準 UNVERIFIED)",
+  "lab.cmp.bot_level_lv": "比較ボット {level} (ミス率 {p}%): 攻撃/ピース ≈{app} (≈ {tier} ランク相当、合成データ基準 UNVERIFIED)",
   "lab.cmp.user_ahead": "あなたの評価がボットより高い - 改善提案なし",
   "lab.upload.title": "アップロードしたリプレイを分析",
   "lab.upload.desc": "TETR.IOのリプレイ(.ttrm)をアップロードすると、比較分析とビルド推薦に使えます。ファイルはこのPCにのみ保存されます。",
