@@ -72,7 +72,7 @@ def wait_job(srv, timeout=60):
 def fake(monkeypatch):
     calls = []
 
-    def builder(source, player, round_idx, cb, cancel):
+    def builder(source, player, round_idx, cb, cancel, level='auto'):
         calls.append((player, round_idx))
         cb(0.5, "x")
         return {"schema": "replay_compare/1", "n": len(calls), "source": {"file": os.path.basename(source)}}
@@ -296,3 +296,24 @@ def test_cache_prune_on_first_use_with_env_cap(srv, monkeypatch):
     names = sorted(p.name for p in lab_upload.cache_dir(srv).glob("*.json"))
     assert names == ["round_k02.json", "round_k03.json"]
     assert lab_upload.cache_max_bytes() == int(0.0025 * 1024 * 1024)
+
+
+# --- 난이도 레벨 연결 ----------------------------------------------------------------------------
+def test_level_choices_match_solver_and_key_per_level():
+    from solver.compare import LEVEL_CHOICES
+    assert lab_upload.LEVEL_CHOICES == LEVEL_CHOICES
+    keys = {lab_upload.round_key("s" * 64, "alice", 0, lv) for lv in LEVEL_CHOICES}
+    assert len(keys) == len(LEVEL_CHOICES) and lab_upload.round_key("s" * 64, "alice", 0) == lab_upload.round_key("s" * 64, "alice", 0, "auto")
+
+
+def test_analyze_level_validation_and_cache(srv, fake):
+    fid = upload(srv, synth())[1]["id"]
+    for bad in ("L7", "l4", "", None, 4, ["L4"], {"a": 1}):
+        assert call(srv, "POST", "/api/analyze", json.dumps({"ids": [fid], "player": "alice", "level": bad}).encode())[0] == 400, bad
+    assert "running" != call(srv, "GET", "/api/jobs/upload")[1].get("state")  # 거절된 요청은 잡을 만들지 않는다
+    assert call(srv, "POST", "/api/analyze", json.dumps({"ids": [fid], "player": "alice", "level": "auto"}).encode())[0] == 200
+    assert wait_job(srv)["cached"] == 0 and len(fake) == 2
+    assert call(srv, "POST", "/api/analyze", json.dumps({"ids": [fid], "player": "alice"}).encode())[0] == 200  # level 생략 = auto -> 캐시 히트
+    assert wait_job(srv)["cached"] == 2 and len(fake) == 2
+    assert call(srv, "POST", "/api/analyze", json.dumps({"ids": [fid], "player": "alice", "level": "L6"}).encode())[0] == 200  # 다른 레벨은 다른 키
+    assert wait_job(srv)["cached"] == 0 and len(fake) == 4

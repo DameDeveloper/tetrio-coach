@@ -266,3 +266,10 @@ L4 값은 bench 기준선(ln 0.479, mid 0.424)과 같아 `p=0` 경로가 `ghost_
 - 실수 모델은 "무작위 합법 수"뿐이라 사람처럼 속도 때문에 놓치는 패턴(느린 판단, 특정 스핀 못 함)과 다르다. PPS(속도) 제한은 APP 단위에 영향이 없어 구현하지 않았다.
 - 150피스 x 24시드 측정이다(상위 300피스 미측정). 합성 가비지(7피스마다 1~3줄)와 빈 보드에서 시작한 수치라 실제 매치(상대 공격 반응, 캔슬)와 다르다.
 - `MEASURED`(고정 수치, 날짜/하네스 버전 포함)는 위 측정값을 코드에 적은 것이라 재측정하지 않으면 갱신되지 않는다. 앱/UI/분석(`bot_level`, `analysis_version`, mock, Golden)에는 연결하지 않았다 — 연결하려면 별도 승인이 필요하다.
+
+### Stage 5: 리플레이 비교에 레벨 연결 (승인됨)
+- `build_replay_compare(..., level=None|'auto'|'L1'..'L6')`. `None`은 이전 동작과 비트 단위로 같다(`weights.json`의 `bot_level`=0.35 경로, 그 파일은 그대로). 지정하면 고스트런만 `levels.play`로 돌고 힌트/분기점은 기존 `profile`(fast) 그대로다. `play()`에 `progress`/`evals` 선택 인자를 더했고(기본 None, `p=0` 출력 불변) 취소는 `ctx.cancel`로 확인한다.
+- `auto`: 내 라운드 APP(총 공격/피스)에 가장 가까운 `MEASURED` 레벨. 내 피스가 20 미만이면 `L4`. 서버(`lab_upload.start_analysis`)는 기본 `auto`이고 `POST /api/analyze`의 `level`로 바꿀 수 있다.
+- `bot_level`은 그 레벨의 측정 APP(합성 150피스, UNVERIFIED)와 최근접 티어를 보여 주고 `level`/`mistake_rate`/`level_source`가 추가된다(스키마: docs/SCHEMA.md). 사람 실력과 등가라는 주장은 아니다.
+- 비용: L5/L6 고스트런은 CPU가 fast보다 크다(0.29/0.43 s/피스). 시간 추정(`SEC_PER_PIECE`) 근거는 lab_upload.py 주석 참고.
+- 후속(미구현): 레벨 선택 UI, 레벨별 별도 캐시 결과 id.

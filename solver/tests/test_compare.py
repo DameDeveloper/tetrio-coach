@@ -110,3 +110,33 @@ def test_bot_level_and_user_ahead():
     for d in res["divergence"]:  # 분기점은 봇 최선수가 내 수보다 임계값 이상 높은 곳뿐
         h = res["bot_hints"][d["index"]]
         assert h["value_best"] - h["value_mine"] >= 3.0 - 1e-6 or "topout" in d["tags"]
+
+
+def test_level_none_is_legacy_and_levels_wire():
+    from solver import compare
+    src = to_ttrm(CASES[short_case(False)])
+    base = build_replay_compare(src, "oracle", 0, None, None, "fast")
+    assert base["bot_level"]["attack_per_piece"] == ev.load_weights()["bot_level"]["attack_per_piece"] and "level" not in base["bot_level"] and "level" not in base["bot_info"]
+    for lv, source in (("L4", "manual"), ("auto", "auto")):
+        res = build_replay_compare(src, "oracle", 0, None, None, "fast", level=lv)
+        name = "L4" if lv == "L4" else compare.auto_level(res["mine"])
+        bl = res["bot_level"]
+        assert bl["level"] == name and bl["level_source"] == source and bl["verified"] is False and bl["tier"]
+        assert bl["attack_per_piece"] == compare.levels.MEASURED["levels"][name]["app"] and bl["mistake_rate"] == compare.levels.level_by_name(name)["p"]
+        assert res["bot_info"]["level"] == name and res["bot_info"]["level_source"] == source
+        assert len(res["eval"]["bot"]) == len(res["bot"]) and verify(res)["ok"]
+        if name == "L4":  # L4 = fast 프로파일, p=0 -> 고스트런이 level=None 과 같은 배치/평가
+            assert res["bot"] == base["bot"] and res["eval"]["bot"] == base["eval"]["bot"]
+    with pytest.raises(ValueError):
+        build_replay_compare(src, "oracle", 0, None, None, "fast", level="L9")
+
+
+def test_auto_level_mapping():
+    from solver import compare, levels
+    mk = lambda n, app: [{"attack": app * n if i == 0 else 0} for i in range(n)]
+    assert compare.auto_level(mk(compare.AUTO_MIN_PIECES - 1, 0.9)) == compare.AUTO_FALLBACK  # 피스가 적으면 APP를 믿지 않는다
+    assert compare.auto_level([]) == compare.AUTO_FALLBACK
+    for name, v in levels.MEASURED["levels"].items():
+        assert compare.auto_level(mk(100, v["app"])) == name
+    assert compare.auto_level(mk(100, 0.0)) == "L1" and compare.auto_level(mk(100, 2.0)) == "L6"
+    assert compare.LEVEL_CHOICES == ("auto",) + tuple(l["name"] for l in levels.LEVELS)

@@ -59,14 +59,19 @@ def level_by_name(name):
     return next(l for l in LEVELS if l["name"] == name)
 
 
-def play(ctx, queue, garbage_events, n_pieces, rng, p):
-    """bot.ghost_run과 같은 진행(같은 헬퍼 사용)에 실수 훅만 더한 드라이버. p=0이면 ghost_run과 같은 배치. -> (placements, info)"""
+def play(ctx, queue, garbage_events, n_pieces, rng, p, progress=None, evals=None):
+    """bot.ghost_run과 같은 진행(같은 헬퍼 사용)에 실수 훅만 더한 드라이버. p=0이면 ghost_run과 같은 배치. -> (placements, info)
+    ctx.cancel이 set이면 beam.Cancelled, progress(frac, stage)는 피스마다 호출, evals가 list면 ghost_run과 같은 상태 평가를 append한다(기본 None=기존 동작)."""
     by_idx = {}
     for g in garbage_events or []:
         by_idx.setdefault(g["piece_index"], []).append(g)
     rows, garb, hold, b2b, combo, q = (), [], None, -1, -1, 0
     out, dead_at = [], None
     for i in range(n_pieces):
+        if ctx.cancel is not None and ctx.cancel.is_set():
+            raise beam.Cancelled()
+        if progress:
+            progress(i / max(n_pieces, 1), bot.STAGE_BOT)
         res = beam.search(ctx, rows, hold, b2b, combo, queue, q)
         if not res["roots"]:
             dead_at = i
@@ -91,6 +96,8 @@ def play(ctx, queue, garbage_events, n_pieces, rng, p):
             gin += g["lines"]
             topped = topped or top
         out.append(bot.placement_from_lock(piece, pose, hu, lr, rows, gin))
+        if evals is not None:
+            evals.append(bot.eval_state(ctx, rows, hold, queue[q:q + 5], b2b))
         if topped:
             dead_at = i + 1
             break

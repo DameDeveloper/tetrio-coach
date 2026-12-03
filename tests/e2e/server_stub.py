@@ -57,7 +57,7 @@ if "--fake-analysis" in sys.argv:
             sys.modules[_m] = mock.MagicMock()
     _mock_doc = json.loads((ROOT / "webapp" / "mock" / "replay_compare.mock.json").read_text(encoding="utf-8"))
 
-    def _fake_builder(source, player, round_idx, cb, cancel):
+    def _fake_builder(source, player, round_idx, cb, cancel, level='auto'):
         for k in range(3):
             if cancel.is_set():
                 raise RuntimeError("cancelled")

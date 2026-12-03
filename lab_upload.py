@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -29,13 +30,17 @@ ID_RE = re.compile(r'^[0-9a-f]{16}$')
 # 최근 라운드 16개, 34~468피스): 라운드별 wall/피스 0.13~0.42, 평균 0.25, p50 0.22, p75 0.33, 전체 가중 0.26 s/piece (프로세스 CPU 는 wall 의 ~95%).
 # 값은 p75 를 올림한 0.35 로 둔다(약간 비관적). 이전 값 1.1 은 부하가 있던 기기에서 잰 것이라 4배 이상 과대했다.
 # 같은 p01 을 PyInstaller 번들(Probe)에서 실제 업로드->분석한 wall 은 158피스 35.7s(0.23 s/piece, 집계 포함).
+# 레벨 연결 후(solver.compare p2-1): 고스트런이 'auto' 레벨(내 APP 에 맞춤)로 돈다. 힌트/분기점은 그대로 fast. 레벨별 CPU s/피스(levels.MEASURED, 합성 150피스): L1~L4 0.06~0.09, L5 0.29, L6 0.43.
+# 실측(2026-12-03, 리플레이 라운드 1개 110피스, build_replay_compare 전체 wall/피스, 순차): level=None 0.12~0.14, L4 0.13(같은 프로파일이라 힌트의 평가 캐시를 재사용), L6 0.53 -> L6 는 약 +0.40.
+# 상수는 기존 p75 0.35 에 L5 증가분(0.287-0.092=약 0.20)을 더해 0.55 로 둔다(L1~L5 사용자 대부분 커버). L6(내 APP 약 0.56 이상, 드묾)는 약 0.75 라 과소추정 가능. 한 라운드 측정이라 UNVERIFIED.
 # 편차가 크다(기기/부하 의존, 탐색이 시간 예산 time_ms=5000 으로 제한됨) -> UI 에서 '추정치'로만 표시한다. JS 쪽은 이 상수를 복제하지 않고 서버의 est_seconds 만 쓴다.
-SEC_PER_PIECE = 0.35
+SEC_PER_PIECE = 0.55
 OVERHEAD_SEC = 2.0             # 집계 고정 비용: tetrio_coach import(matplotlib 제외) 콜드 ~1.5s 실측(웜 0.1~0.2s) + compute_aggregates_v2(<0.1s). 콜드 기준으로 유지
 NO_EVENT_PIECES = 40           # 이벤트 없는 라운드는 compare 가 합성 큐 40피스로 고스트런만 한다 (solver.compare.SYNTHETIC_PIECES)
 
 _SOLVER_WEIGHTS = Path(__file__).resolve().parent / 'solver' / 'weights.json'
-COMPARE_SCHEMA = 'replay_compare/1+agg_v2+fast'  # compare 스키마/프로필/집계 방식이 바뀌면 올린다
+COMPARE_SCHEMA = 'replay_compare/1+agg_v2+fast+lv1'  # compare 스키마/프로필/집계 방식이 바뀌면 올린다 (lv1: 고스트런 난이도 레벨 연결, solver.compare p2-1)
+LEVEL_CHOICES = ('auto', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6')  # solver.compare.LEVEL_CHOICES 와 같아야 한다(테스트가 확인; 서버는 solver 를 import 하지 않는다)
 
 
 def _weights_version() -> str:
@@ -72,8 +77,8 @@ def _key(*parts) -> str:
     return hashlib.sha256('\x00'.join(str(p) for p in (*parts, analysis_version())).encode('utf-8')).hexdigest()[:32]
 
 
-def round_key(sha: str, player: str, round_idx: int) -> str:
-    return _key('round', sha, norm(player), round_idx)
+def round_key(sha: str, player: str, round_idx: int, level: str = 'auto') -> str:
+    return _key('round', sha, norm(player), round_idx, level)
 
 
 def agg_key(shas: list[str], player: str) -> str:
@@ -301,13 +306,13 @@ def _aggregate(srv, files: list[dict], player: str):
     return agg, False
 
 
-def cached_builder(srv, inner, shas: dict, names: dict | None = None):
+def cached_builder(srv, inner, shas: dict, names: dict | None = None, level: str = 'auto'):
     """inner(source, player, round_idx, cb, cancel) 를 캐시로 감싼다. shas: {source 경로: sha256}. names: {source 경로: 표시용 이름} (저장 파일명은 해시라 화면에는 원래 이름을 쓴다)."""
     hits = {'n': 0}
 
     def build(source, player, round_idx, cb, cancel):
         sha = shas[str(source)]
-        key = round_key(sha, player, round_idx)
+        key = round_key(sha, player, round_idx, level)
         doc = cache_get(srv, 'round', key)
         if doc is not None and doc.get('schema') == 'replay_compare/1':
             hits['n'] += 1
@@ -326,7 +331,9 @@ def _show_name(doc, names, source):
     return doc
 
 
-def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) -> dict:
+def start_analysis(srv, ids, player, builder=None, start_thread: bool = True, level: str = 'auto') -> dict:
+    if level not in LEVEL_CHOICES:  # JSON 이 문자열이 아닌 값(리스트 등)이어도 in 은 TypeError 없이 False (튜플 비교)
+        raise AnalyzeError(400, 'bad level')
     if not isinstance(ids, list) or not ids or len(ids) > 50 or not all(isinstance(i, str) for i in ids) or not isinstance(player, str) or not player.strip():
         raise AnalyzeError(400, 'bad request')
     files = []
@@ -378,7 +385,8 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True) ->
                     jobs.append(j)
             jobs = jobs[-MAX_UPLOAD_ROUNDS:]
             srv.set_job(UPLOAD_JOB, total=len(jobs), result_ids=[j['id'] for j in jobs])
-            b = cached_builder(srv, builder or lab_bridge.default_builder, {f['path']: f['sha'] for f in files}, {f['path']: f['name'] for f in files})
+            inner = builder or (lab_bridge.default_builder if level == 'auto' else functools.partial(lab_bridge.default_builder, level=level))
+            b = cached_builder(srv, inner, {f['path']: f['sha'] for f in files}, {f['path']: f['name'] for f in files}, level)
             lab_bridge.run_analysis(srv, jobs, pname, b, ev, job_id=UPLOAD_JOB, pre_errors=errors)
         except Exception as e:
             srv.set_job(UPLOAD_JOB, state='error', stage='failed', errors=[f'{type(e).__name__}: {e}'])

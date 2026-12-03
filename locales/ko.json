@@ -490,6 +490,7 @@
   "lab.cmp.convert_failed": "변환에 실패했습니다: {error}",
   "lab.cmp.bot_level": "비교 봇: 공격/피스 ≈{app} ({tier} 랭크 수준 추정, 합성 데이터 기준 UNVERIFIED)",
   "lab.cmp.bot_level_notier": "비교 봇: 공격/피스 ≈{app} (합성 데이터 기준 UNVERIFIED)",
+  "lab.cmp.bot_level_lv": "비교 봇 {level} (실수율 {p}%): 공격/피스 ≈{app} (≈ {tier} 랭크 수준, 합성 데이터 기준 UNVERIFIED)",
   "lab.cmp.user_ahead": "사용자 평가가 봇보다 높음 - 개선 제안 없음",
   "lab.upload.title": "리플레이 업로드 분석",
   "lab.upload.desc": "TETR.IO 리플레이(.ttrm)를 올리면 비교 분석과 빌드 추천에 사용합니다. 파일은 이 PC에만 저장됩니다.",

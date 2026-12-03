@@ -381,7 +381,7 @@ def _make_handler(srv_ref: list):
             if body is None:
                 return self._err(400, 'bad json')
             try:
-                out = lab_upload.start_analysis(self.lab, body.get('ids'), body.get('player'))
+                out = lab_upload.start_analysis(self.lab, body.get('ids'), body.get('player'), level=body.get('level', 'auto'))
             except lab_upload.AnalyzeError as e:
                 return self._err(e.code, str(e))
             self._json(200, out)

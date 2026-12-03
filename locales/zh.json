@@ -490,6 +490,7 @@
   "lab.cmp.convert_failed": "转换失败：{error}",
   "lab.cmp.bot_level": "对比机器人: 攻击/块 ≈{app} (估计相当于 {tier} 段位, 基于合成数据, UNVERIFIED)",
   "lab.cmp.bot_level_notier": "对比机器人: 攻击/块 ≈{app} (基于合成数据, UNVERIFIED)",
+  "lab.cmp.bot_level_lv": "对比机器人 {level} (失误率 {p}%): 攻击/块 ≈{app} (≈ {tier} 段位, 基于合成数据, UNVERIFIED)",
   "lab.cmp.user_ahead": "你的评估高于机器人 - 无改进建议",
   "lab.upload.title": "分析上传的回放",
   "lab.upload.desc": "上传 TETR.IO 回放(.ttrm)，用于对比分析和构建推荐。文件只保存在本机。",
