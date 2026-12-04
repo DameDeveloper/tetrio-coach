@@ -183,6 +183,17 @@ def test_jobs_api_list_and_cancel(srv):
     assert http_req(srv, "POST", "/api/jobs/nojob/cancel", {}) == (404, {"error": "no such job"})
 
 
+def test_cancel_consumes_request_body(srv):
+    """취소 응답 전에 본문을 읽어야 한다. 안 읽으면 Windows 에서 닫힐 때 RST 로 응답이 유실된다(실측 약 4%/요청이라 반복으로 확인)."""
+    h = {"X-Lab-Token": srv.token, "Content-Type": "application/json"}
+    for _ in range(300):
+        c = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=5)
+        c.request("POST", "/api/jobs/nojob/cancel", body=b"{}", headers=h)
+        r = c.getresponse()
+        assert (r.status, json.loads(r.read())) == (404, {"error": "no such job"})
+        c.close()
+
+
 # ---------- 추천 API ----------
 SURVEY = {"prefs": ["tspin"], "avoid": [], "goal": "apm", "memorization_max": 3, "hold_ok": True}
 

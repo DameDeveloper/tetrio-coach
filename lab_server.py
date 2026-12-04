@@ -332,6 +332,7 @@ def _make_handler(srv_ref: list):
                 (d / name).write_text(json.dumps(obj, ensure_ascii=False), encoding='utf-8')
                 return self._json(200, {'ok': True, 'name': name})
             if path.startswith('/api/jobs/') and path.endswith('/cancel') and method == 'POST':
+                self._read_body()  # 본문을 안 읽고 응답하면 Windows 에서 닫힐 때 RST 로 응답이 유실된다(ConnectionAbortedError)
                 with self.lab.jobs_lock:
                     ev = self.lab.cancels.get(path[len('/api/jobs/'):-len('/cancel')])
                 if ev is None:
