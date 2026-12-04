@@ -416,6 +416,7 @@
   "lab.pr.no_guide_gray": "该 fumen 的第一页只有灰色格,无法得知方块构成,因此不能作为练习目标。你仍可在套路演示中查看图片。",
   "lab.cmp.queue_low": "无法确认方块序列与回放一致 (检查结果: {check})。对比结果可能不可靠。",
   "lab.cmp.warnings": "分析警告",
+  "lab.cmp.warn_bot_topout": "机器人在第{n}块时顶出。",
   "lab.tag.topout": "顶出",
   "lab.tag.bumpy": "地形凹凸不平",
   "lab.tag.overstack": "堆得过高",

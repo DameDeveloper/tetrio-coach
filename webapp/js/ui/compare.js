@@ -11,6 +11,13 @@ import { colors } from '../render/theme.js';
 
 const DEFAULT_INTERVAL = 500;
 
+// 서버 경고는 영어 원문 문자열이다. 알려진 문구만 번역 키로 바꾸고 나머지는 원문 그대로 보인다.
+function warnText(w) {
+  if (typeof w !== 'string') return JSON.stringify(w);
+  const m = /^bot topped out at piece index (\d+)$/.exec(w);
+  return m ? t('lab.cmp.warn_bot_topout', { n: Number(m[1]) + 1 }) : w;
+}
+
 export async function loadDoc(id) {
   if (id === 'mock') return (await fetch('mock/replay_compare.mock.json')).json();
   return getJSON('/data/replay_compare_' + encodeURIComponent(id) + '.json');
@@ -97,7 +104,7 @@ export async function mount(root, ctx, params) {
     doc.mock ? h('div', { class: 'banner', role: 'note' }, t('lab.cmp.mock_banner')) : null, warn,
     (doc.rules_source === 'default_fallback' || (!doc.rules && !doc.rules_source)) ? h('p', { class: 'muted', role: 'note' }, t('lab.cmp.default_rules')) : null,
     (doc.source && doc.source.queue_trust === 'low') ? h('div', { class: 'banner', role: 'alert' }, t('lab.cmp.queue_low', { check: doc.source.queue_check || '?' })) : null,
-    (doc.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('b', {}, t('lab.cmp.warnings')), h('ul', {}, doc.warnings.map((w) => h('li', {}, typeof w === 'string' ? w : JSON.stringify(w))))) : null,
+    (doc.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('b', {}, t('lab.cmp.warnings')), h('ul', {}, doc.warnings.map((w) => h('li', {}, warnText(w))))) : null,
     botLevelEl,
     h('div', { class: 'cmp-boards' }, S.mine.el, S.bot.el),
     aheadEl,

@@ -416,6 +416,7 @@
   "lab.pr.no_guide_gray": "The first page of this fumen has only gray cells, so the piece composition is unknown and it cannot be used as a practice target. You can still view the picture in the build demo.",
   "lab.cmp.queue_low": "Could not confirm that the piece queue matches the replay (check result: {check}). The comparison may be unreliable.",
   "lab.cmp.warnings": "Analysis warnings",
+  "lab.cmp.warn_bot_topout": "The bot topped out at piece {n}.",
   "lab.tag.topout": "Top out",
   "lab.tag.bumpy": "Bumpy surface",
   "lab.tag.overstack": "Over-stacking",
