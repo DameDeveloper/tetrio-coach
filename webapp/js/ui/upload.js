@@ -10,6 +10,14 @@ export function mountUpload(onDone) {
   const list = h('ul', { class: 'upl-list', 'aria-live': 'polite' }), jobBox = h('div', { role: 'status', 'aria-live': 'polite' });
   const sel = h('select', { id: 'upl-player', onchange: (e) => { player = e.target.value; render(); } });
   const input = h('input', { type: 'file', id: 'upl-file', multiple: true, accept: '.ttrm,application/json', onchange: (e) => { addFiles(e.target.files); e.target.value = ''; } });
+  // 비교 봇 레벨 목록: 서버가 레벨 메타를 내려주지 않아 정적으로 둔다. APP 값은 solver/levels.py 의 MEASURED(합성 시뮬레이션, UNVERIFIED)와 같아야 한다.
+  const LEVEL_APP = { L1: 0.24, L2: 0.33, L3: 0.41, L4: 0.45, L5: 0.54, L6: 0.59 };
+  let level = 'auto';
+  try { const v = localStorage.getItem('lab.botLevel'); if (v === 'auto' || LEVEL_APP[v]) level = v; } catch (_) { /* 저장소 불가면 기본값 */ }
+  const levelSel = h('select', { id: 'upl-level', 'aria-describedby': 'upl-level-hint', onchange: (e) => { level = e.target.value; try { localStorage.setItem('lab.botLevel', level); } catch (_) { /* 저장 실패는 무시 */ } render(); } },
+    h('option', { value: 'auto', selected: level === 'auto' }, t('lab.upload.level_auto')),
+    ...Object.keys(LEVEL_APP).map((l) => h('option', { value: l, selected: l === level }, t('lab.upload.level_opt', { level: l, app: LEVEL_APP[l].toFixed(2) }))));
+  const levelHint = h('span', { class: 'muted', id: 'upl-level-hint' });
   const estEl = h('p', { class: 'muted' });
   const start = h('button', { type: 'button', class: 'primary', id: 'upl-start', onclick: () => startJob() }, t('lab.upload.start'));
   const drop = h('div', { class: 'upl-drop', 'data-testid': 'upl-drop' },
@@ -49,6 +57,8 @@ export function mountUpload(onDone) {
     estEl.textContent = used.length ? t('lab.upload.est_total', { est: fmtDuration(est) }) + ' — ' + t('lab.upload.est_note', { max: used[0].info.max_rounds }) : '';
     start.disabled = !used.length || !!running() || busy || files.some((f) => f.state === 'uploading');
     sel.disabled = !!running();
+    levelSel.disabled = !!running();
+    levelHint.textContent = t(level === 'auto' ? 'lab.upload.level_hint_auto' : 'lab.upload.level_hint_fixed');
     renderJob();
   }
 
@@ -85,7 +95,7 @@ export function mountUpload(onDone) {
     busy = true; render();
     const ids = okFiles().filter(per).map((f) => f.info.id);
     try {
-      await postJSON('/api/analyze', { ids, player });
+      await postJSON('/api/analyze', { ids, player, level });
       t0 = Date.now(); lastState = 'running';
       job = { state: 'running', progress: 0, est_seconds: okFiles().filter(per).reduce((a, f) => a + per(f).est_seconds, 0) };
     } catch (e) { job = { state: 'error', errors: [t('lab.upload.start_failed', { error: e.message })] }; }
@@ -95,10 +105,11 @@ export function mountUpload(onDone) {
   const el = h('section', { class: 'card upl', 'aria-labelledby': 'upl-h' },
     h('h3', { id: 'upl-h' }, t('lab.upload.title')), h('p', { class: 'muted' }, t('lab.upload.desc')),
     drop, list,
-    h('div', { class: 'row' }, h('label', { for: 'upl-player' }, t('lab.upload.player')), sel, start), estEl, jobBox);
+    h('div', { class: 'row' }, h('label', { for: 'upl-player' }, t('lab.upload.player')), sel, start),
+    h('div', { class: 'row' }, h('label', { for: 'upl-level' }, t('lab.upload.level')), levelSel, levelHint), estEl, jobBox);
   render();
   if (token) poll(); // 서버에 이미 도는 업로드 분석이 있으면(새로고침) 이어서 보여준다
   return { el, unmount() { stopped = true; clearTimeout(timer); },
     state: () => ({ files: files.map((f) => ({ name: f.name, state: f.state, err: f.err || null, rounds: f.info && per(f) ? per(f).rounds : null, est: f.info && per(f) ? per(f).est_seconds : null })),
-      player, job: job ? { state: job.state, cached: job.cached || 0, total: job.total || 0 } : null }) };
+      player, level, job: job ? { state: job.state, cached: job.cached || 0, total: job.total || 0 } : null }) };
 }

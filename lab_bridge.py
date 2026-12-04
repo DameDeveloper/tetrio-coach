@@ -119,7 +119,7 @@ def run_analysis(srv, jobs: list[dict], username: str, builder, cancel_event: th
         srv.write_data(f"replay_compare_{job['id']}.json", doc)
         index['items'] = [it for it in index['items'] if it.get('id') != job['id']] + [
             {'id': job['id'], 'title': job['title'], 'source': Path(job['source']).name, 'round': job['round_idx'] + 1,
-             'created': time.strftime('%Y-%m-%d %H:%M:%S')}]
+             'created': time.strftime('%Y-%m-%d %H:%M:%S'), **({'level': job['level']} if job.get('level') else {})}]
         srv.write_data('index.json', index)
         ok += 1
         srv.set_job(job_id, progress=(k + 1) / n, done=k + 1)
