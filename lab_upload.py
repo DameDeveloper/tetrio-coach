@@ -34,7 +34,9 @@ ID_RE = re.compile(r'^[0-9a-f]{16}$')
 # 실측(2026-12-03, 리플레이 라운드 1개 110피스, build_replay_compare 전체 wall/피스, 순차): level=None 0.12~0.14, L4 0.13(같은 프로파일이라 힌트의 평가 캐시를 재사용), L6 0.53 -> L6 는 약 +0.40.
 # 상수는 기존 p75 0.35 에 L5 증가분(0.287-0.092=약 0.20)을 더해 0.55 로 둔다(L1~L5 사용자 대부분 커버). L6(내 APP 약 0.56 이상, 드묾)는 약 0.75 라 과소추정 가능. 한 라운드 측정이라 UNVERIFIED.
 # 편차가 크다(기기/부하 의존, 탐색이 시간 예산 time_ms=5000 으로 제한됨) -> UI 에서 '추정치'로만 표시한다. JS 쪽은 이 상수를 복제하지 않고 서버의 est_seconds 만 쓴다.
-SEC_PER_PIECE = 0.55
+SEC_PER_PIECE = 0.55           # 'auto'/레벨 미정: 업로드 시점엔 내 APP 을 모르고(meta 에는 라운드별 피스 수뿐) 분석 중 라운드마다 정해지므로 보수적으로 L5 값
+# 수동 레벨 요청 시 s/피스: 위 p75 0.35 를 L1~L4 로, +0.20(L5 증가분)=0.55 를 L5 로, +0.40(L6 실측 증가분)=0.75 를 L6 로. 한 라운드 측정에서 유도했으므로 UNVERIFIED.
+SEC_PER_PIECE_LEVEL = {'L1': 0.35, 'L2': 0.35, 'L3': 0.35, 'L4': 0.35, 'L5': 0.55, 'L6': 0.75}
 OVERHEAD_SEC = 2.0             # 집계 고정 비용: tetrio_coach import(matplotlib 제외) 콜드 ~1.5s 실측(웜 0.1~0.2s) + compute_aggregates_v2(<0.1s). 콜드 기준으로 유지
 NO_EVENT_PIECES = 40           # 이벤트 없는 라운드는 compare 가 합성 큐 40피스로 고스트런만 한다 (solver.compare.SYNTHETIC_PIECES)
 
@@ -58,10 +60,10 @@ def norm(name: str) -> str:
     return unicodedata.normalize('NFKC', str(name)).lower().strip()
 
 
-def estimate_seconds(pieces: list[int]) -> int:
+def estimate_seconds(pieces: list[int], level: str = 'auto') -> int:
     """pieces: 라운드별 배치 수(분석 순서). 최근 MAX_UPLOAD_ROUNDS 개만 분석하므로 그 합으로 추정한다. 추정치일 뿐."""
     last = [max(int(p), 0) for p in pieces][-MAX_UPLOAD_ROUNDS:]
-    return int(round(sum(last) * SEC_PER_PIECE + OVERHEAD_SEC)) if last else 0
+    return int(round(sum(last) * SEC_PER_PIECE_LEVEL.get(level, SEC_PER_PIECE) + OVERHEAD_SEC)) if last else 0
 
 
 # --- 경로/캐시 ----------------------------------------------------------------------------------
@@ -353,7 +355,7 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True, le
             raise AnalyzeError(409, 'analysis already running')
         srv.jobs[UPLOAD_JOB] = {'id': UPLOAD_JOB, 'progress': 0.0, 'stage': 'planning', 'state': 'running', 'total': 0, 'done': 0,
                                 'errors': [], 'cached': 0, 'agg_cached': False, 'player': pname, 'started': time.time(),
-                                'est_seconds': estimate_seconds([x for f in files for x in f['pieces_by_player'].get(f['player'], [])])}
+                                'est_seconds': estimate_seconds([x for f in files for x in f['pieces_by_player'].get(f['player'], [])], level)}
     for f in files:  # 선택 저장
         try:
             m = {k: v for k, v in f.items() if k != 'path'}

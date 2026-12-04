@@ -63,7 +63,7 @@ if "--fake-analysis" in sys.argv:
                 raise RuntimeError("cancelled")
             time.sleep(0.2)
             cb((k + 1) / 3, "fake")
-        return _mock_doc
+        return {**_mock_doc, 'bot_level': {**_mock_doc['bot_level'], 'level': 'L3', 'mistake_rate': 0.03, 'level_source': 'auto'}}
     lab_bridge.default_builder = _fake_builder
 srv = lab_server.start(lab_dir=tmp / "lab", builds_dir=bdir, discovered_path=disc)
 print(json.dumps({"url": srv.url_with_token, "lab_dir": str(srv.lab_dir)}), flush=True)  # 부모가 stdin 을 닫으면 종료

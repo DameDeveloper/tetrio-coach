@@ -108,6 +108,16 @@ try {
   await page.waitForSelector('#upl-link-recommend', { timeout: 60000 }).catch(async (e) => { throw new Error(e.message + ' job=' + JSON.stringify(await page.evaluate(() => fetch('/api/jobs', { headers: { 'X-Lab-Token': new URLSearchParams(location.search).get('t') } }).then((r) => r.json())))); });
   u = await up();
   check('upload: done, links to compare + recommend', u.job.state === 'done' && u.job.total === 2 && (await page.locator('#upl-link-compare').count()) === 1, u.job);
+  // 분석 결과 비교 화면의 봇 레벨 라벨(lab.cmp.bot_level_lv): 레벨/실수율이 채워지고 자리표시자가 남지 않는다 (ko, en)
+  const cmpHref = await page.locator('#upl-link-compare').getAttribute('href');
+  const cmpPage = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  for (const [lang, word] of [['ko', '실수율'], ['en', 'mistake rate']]) {
+    await cmpPage.goto(`${fake.url}&testmode=1&lang=${lang}${cmpHref}`);
+    await cmpPage.waitForSelector('[data-bot-level]', { timeout: 15000 });
+    const txt = await cmpPage.locator('[data-bot-level]').innerText();
+    check(`bot level label (${lang}): L3 + 3% + 0.35, no raw placeholders`, txt.includes('L3') && txt.includes('3%') && txt.includes('0.35') && txt.includes(word) && !/[{}]/.test(txt), txt);
+  }
+  await cmpPage.close();
   await page.click('#upl-start');
   await page.waitForFunction(() => { const j = window.__lab.getState().view.upload.job; return j && j.state === 'done' && j.cached === j.total; }, null, { timeout: 30000 });
   check('upload: repeat is served from cache ("캐시 사용")', /캐시 사용/.test(await page.locator('.upl [role=status]').innerText()), null);

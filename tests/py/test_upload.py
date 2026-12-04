@@ -148,6 +148,27 @@ def test_default_player_prefers_settings_username(srv):
     assert upload(srv, synth())[1]["default_player"] == "bob"
 
 
+def test_builder_path_passes_level_to_build_replay_compare(srv, monkeypatch):
+    import solver.compare as sc
+    seen = []
+    monkeypatch.setattr(sc, 'build_replay_compare', lambda *a, **k: seen.append(k.get('level')) or {'schema': 'replay_compare/1', 'source': {'file': 'x'}})
+    fid = upload(srv, synth(rounds=1))[1]['id']
+    for level, want in (('L6', 'L6'), ('auto', 'auto')):
+        seen.clear()
+        body = json.dumps({'ids': [fid], 'player': 'alice', 'level': level}).encode()
+        assert call(srv, 'POST', '/api/analyze', body)[0] == 200
+        assert wait_job(srv)['state'] == 'done' and seen == [want], (level, seen)
+    # 레벨 인자 없이도 'auto' (기본값). 위 분석은 캐시를 쓰므로 다른 플레이어 키로 새로 돌린다
+    seen.clear()
+    assert call(srv, 'POST', '/api/analyze', json.dumps({'ids': [fid], 'player': 'bob'}).encode())[0] == 200
+    assert wait_job(srv)['state'] == 'done' and seen == ['auto'], seen
+
+
+def test_estimate_is_level_aware():
+    assert lab_upload.estimate_seconds([100], 'L1') < lab_upload.estimate_seconds([100], 'auto') < lab_upload.estimate_seconds([100], 'L6')
+    assert lab_upload.estimate_seconds([100]) == lab_upload.estimate_seconds([100], 'auto')
+
+
 # --- 분석 / 캐시 ---------------------------------------------------------------------------------
 def test_analyze_errors(srv, fake):
     assert call(srv, "POST", "/api/analyze", b"{x")[0] == 400
