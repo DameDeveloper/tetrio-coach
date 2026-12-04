@@ -358,3 +358,27 @@ def test_analyze_results_kept_per_level(srv, fake):
     assert all("level" not in by_id[r] and "L" not in by_id[r]["title"].split(" · ")[-1] for r in ids[None])
     for r in ids["L5"]:
         assert call(srv, "GET", f"/data/replay_compare_{r}.json")[0] == 200
+
+
+def test_upload_estimate_by_level(srv):
+    j = upload(srv, synth())[1]
+    bl = j["per_player"]["alice"]["by_level"]
+    assert list(bl) == list(lab_upload.LEVEL_CHOICES)
+    assert bl["auto"]["est_seconds"] == j["est_seconds"] and bl["L6"]["est_seconds"] > bl["L1"]["est_seconds"] > 0
+    sha = j["sha"]
+    key = lab_upload.round_key(sha, "alice", 0, "L1")  # 한 레벨로만 캐시된 상태: 그 레벨만 cached
+    lab_upload.cache_dir(srv).mkdir(parents=True, exist_ok=True)
+    for i in range(2):
+        (lab_upload.cache_dir(srv) / f"round_{lab_upload.round_key(sha, 'alice', i, 'L1')}.json").write_text("{}", encoding="utf-8")
+    bl = upload(srv, synth())[1]["per_player"]["alice"]["by_level"]
+    assert bl["L1"] == {"est_seconds": 0, "cached": True} and bl["L2"]["cached"] is False and bl["auto"]["cached"] is False
+    assert key
+
+
+def test_ui_level_app_copy_matches_measured():
+    import re
+    from pathlib import Path
+    from solver import levels
+    src = (Path(lab_upload.__file__).parent / "webapp/js/ui/upload.js").read_text(encoding="utf-8")
+    ui = {k: float(v) for k, v in re.findall(r"(L\d): ([0-9.]+)", re.search(r"const LEVEL_APP = \{([^}]*)\}", src).group(1))}
+    assert ui == {k: round(v["app"], 2) for k, v in levels.MEASURED["levels"].items()}  # 선택기 안내 문구는 측정표와 같아야 한다

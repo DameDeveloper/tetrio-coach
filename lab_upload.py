@@ -244,8 +244,8 @@ def default_player(srv, players: list[str]) -> str:
     return players[0]
 
 
-def _player_cached(srv, sha: str, player: str, n: int) -> bool:
-    return n > 0 and all((cache_dir(srv) / f'round_{round_key(sha, player, i)}.json').is_file() for i in range(max(0, n - MAX_UPLOAD_ROUNDS), n))
+def _player_cached(srv, sha: str, player: str, n: int, level: str = 'auto') -> bool:
+    return n > 0 and all((cache_dir(srv) / f'round_{round_key(sha, player, i, level)}.json').is_file() for i in range(max(0, n - MAX_UPLOAD_ROUNDS), n))
 
 
 def save_upload(srv, data: bytes, name: str = '') -> dict:
@@ -269,7 +269,9 @@ def save_upload(srv, data: bytes, name: str = '') -> dict:
     per = {}
     for p, pc in info['pieces_by_player'].items():
         hit = _player_cached(srv, sha, p, len(pc))  # 전부 캐시면 거의 즉시 끝나므로 예상 시간도 0
-        per[p] = {'rounds': len(pc), 'analyzed_rounds': min(len(pc), MAX_UPLOAD_ROUNDS), 'est_seconds': 0 if hit else estimate_seconds(pc), 'cached': hit}
+        # 레벨 선택기용: 레벨마다 캐시 여부와 추정이 다르다(최상위 est_seconds/cached 는 'auto' 값 그대로)
+        by_level = {lv: {'est_seconds': 0 if c else estimate_seconds(pc, lv), 'cached': c} for lv in LEVEL_CHOICES for c in [_player_cached(srv, sha, p, len(pc), lv)]}
+        per[p] = {'rounds': len(pc), 'analyzed_rounds': min(len(pc), MAX_UPLOAD_ROUNDS), 'est_seconds': 0 if hit else estimate_seconds(pc), 'cached': hit, 'by_level': by_level}
     return {'id': fid, 'sha': sha, 'name': disp, 'size': len(data), 'players': info['players'], 'default_player': dp,
             'max_rounds': MAX_UPLOAD_ROUNDS, 'rounds': per[dp]['rounds'], 'est_seconds': per[dp]['est_seconds'], 'cached': per[dp]['cached'], 'per_player': per}
 
