@@ -28,6 +28,7 @@ export function mountUpload(onDone) {
   const running = () => job && job.state === 'running';
   const okFiles = () => files.filter((f) => f.state === 'ok');
   const per = (f) => f.info.per_player[player];
+  const cur = (f) => (per(f).by_level && per(f).by_level[level]) || per(f); // 선택한 레벨의 추정/캐시(서버가 계산)
 
   async function addFiles(fl) {
     for (const file of Array.from(fl || [])) {
@@ -50,10 +51,10 @@ export function mountUpload(onDone) {
       f.state === 'uploading' ? h('span', { class: 'muted' }, t('lab.upload.status.uploading')) : null,
       f.state === 'error' ? h('span', { class: 'error' }, f.err) : null,
       f.state === 'ok' ? h('span', {}, per(f)
-        ? t('lab.upload.status.ok', { rounds: per(f).rounds, est: fmtDuration(per(f).est_seconds) }) + (per(f).cached ? ' · ' + t('lab.upload.cached_badge') : '')
+        ? t('lab.upload.status.ok', { rounds: per(f).rounds, est: fmtDuration(cur(f).est_seconds) }) + (cur(f).cached ? ' · ' + t('lab.upload.cached_badge') : '')
         : t('lab.upload.status.no_player')) : null)));
     const used = ok.filter(per);
-    const est = used.reduce((a, f) => a + per(f).est_seconds, 0);
+    const est = used.reduce((a, f) => a + cur(f).est_seconds, 0);
     estEl.textContent = used.length ? t('lab.upload.est_total', { est: fmtDuration(est) }) + ' — ' + t('lab.upload.est_note', { max: used[0].info.max_rounds }) : '';
     start.disabled = !used.length || !!running() || busy || files.some((f) => f.state === 'uploading');
     sel.disabled = !!running();
@@ -97,7 +98,7 @@ export function mountUpload(onDone) {
     try {
       await postJSON('/api/analyze', { ids, player, level });
       t0 = Date.now(); lastState = 'running';
-      job = { state: 'running', progress: 0, est_seconds: okFiles().filter(per).reduce((a, f) => a + per(f).est_seconds, 0) };
+      job = { state: 'running', progress: 0, est_seconds: okFiles().filter(per).reduce((a, f) => a + cur(f).est_seconds, 0) };
     } catch (e) { job = { state: 'error', errors: [t('lab.upload.start_failed', { error: e.message })] }; }
     busy = false; clearTimeout(timer); render(); timer = setTimeout(poll, 400);
   }
@@ -110,6 +111,6 @@ export function mountUpload(onDone) {
   render();
   if (token) poll(); // 서버에 이미 도는 업로드 분석이 있으면(새로고침) 이어서 보여준다
   return { el, unmount() { stopped = true; clearTimeout(timer); },
-    state: () => ({ files: files.map((f) => ({ name: f.name, state: f.state, err: f.err || null, rounds: f.info && per(f) ? per(f).rounds : null, est: f.info && per(f) ? per(f).est_seconds : null })),
+    state: () => ({ files: files.map((f) => ({ name: f.name, state: f.state, err: f.err || null, rounds: f.info && per(f) ? per(f).rounds : null, est: f.info && per(f) ? cur(f).est_seconds : null })),
       player, level, job: job ? { state: job.state, cached: job.cached || 0, total: job.total || 0 } : null }) };
 }
