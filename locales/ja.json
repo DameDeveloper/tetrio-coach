@@ -416,7 +416,7 @@
   "lab.pr.no_guide_gray": "この fumen の最初のページは灰色のマスだけで、ミノの構成が分からないため練習の目標にできません。ビルドデモで図だけ見られます。",
   "lab.cmp.queue_low": "ミノ順がリプレイと一致するか確認できませんでした (検査結果: {check})。比較結果は信頼できない可能性があります。",
   "lab.cmp.warnings": "解析の警告",
-  "lab.cmp.warn_bot_topout": "ボットが{n}ピース目でトップアウトしました。",
+  "lab.cmp.warn_bot_topout": "ボットが{n}ピース目で窒息しました。",
   "lab.tag.topout": "窒息",
   "lab.tag.bumpy": "凸凹な地形",
   "lab.tag.overstack": "積みすぎ",
