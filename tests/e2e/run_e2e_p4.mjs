@@ -121,6 +121,17 @@ try {
   await page.click('#upl-start');
   await page.waitForFunction(() => { const j = window.__lab.getState().view.upload.job; return j && j.state === 'done' && j.cached === j.total; }, null, { timeout: 30000 });
   check('upload: repeat is served from cache ("캐시 사용")', /캐시 사용/.test(await page.locator('.upl [role=status]').innerText()), null);
+  // 비교 봇 레벨 선택: 기본 auto, L2 선택 -> /api/analyze 본문에 level 이 실리고 결과 id/제목에 레벨이 붙는다 (캐시 키도 달라 새로 분석)
+  check('upload: level select labelled, defaults to auto, 7 options', (await page.locator('label[for="upl-level"]').count()) === 1 && (await page.locator('#upl-level').inputValue()) === 'auto' && (await page.locator('#upl-level option').count()) === 7, null);
+  const lvReq = page.waitForRequest((r) => r.url().includes('/api/analyze') && r.method() === 'POST');
+  await page.selectOption('#upl-level', 'L2');
+  await page.click('#upl-start');
+  const lvBody = JSON.parse((await lvReq).postData());
+  check('upload: chosen level is sent in /api/analyze', lvBody.level === 'L2' && (await up()).level === 'L2', lvBody);
+  await page.waitForFunction(() => { const j = window.__lab.getState().view.upload.job; return j && j.state === 'done' && j.cached === 0 && j.total === 2; }, null, { timeout: 60000 });
+  const lvIdx = (await (await page.request.get(`${fake.url.split('?')[0]}data/index.json`, { headers: { 'X-Lab-Token': new URL(fake.url).searchParams.get('t') } })).json()).items;
+  check('upload: L2 results kept next to auto results (ids differ, level shown in title)', lvIdx.length >= 4 && lvIdx.filter((i) => i.level === 'L2').length === 2 && lvIdx.filter((i) => / · L2$/.test(i.title)).length === 2 && new Set(lvIdx.map((i) => i.id)).size === lvIdx.length, lvIdx);
+  await page.selectOption('#upl-level', 'auto');
   // 끌어놓기 (여러 개, 순차)
   await page.evaluate(({ a, b }) => {
     const dt = new DataTransfer();

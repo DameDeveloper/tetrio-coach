@@ -338,3 +338,23 @@ def test_analyze_level_validation_and_cache(srv, fake):
     assert wait_job(srv)["cached"] == 2 and len(fake) == 2
     assert call(srv, "POST", "/api/analyze", json.dumps({"ids": [fid], "player": "alice", "level": "L6"}).encode())[0] == 200  # 다른 레벨은 다른 키
     assert wait_job(srv)["cached"] == 0 and len(fake) == 4
+
+
+def test_analyze_results_kept_per_level(srv, fake):
+    fid = upload(srv, synth())[1]["id"]
+    ids = {}
+    for lv in (None, "L2", "L5"):
+        body = {"ids": [fid], "player": "alice", **({"level": lv} if lv else {})}
+        assert call(srv, "POST", "/api/analyze", json.dumps(body).encode())[0] == 200
+        j = wait_job(srv)
+        assert j["state"] == "done" and j["cached"] == 0, (lv, j)
+        ids[lv] = j["result_ids"]
+    assert all(r.endswith(f"_r{i}") for i, r in enumerate(ids[None]))  # auto 는 예전 id 형식 그대로
+    assert all(r.endswith(f"_r{i}_L2") for i, r in enumerate(ids["L2"])) and all(r.endswith(f"_r{i}_L5") for i, r in enumerate(ids["L5"]))
+    items = call(srv, "GET", "/data/index.json")[1]["items"]
+    assert len(items) == 6 and len({it["id"] for it in items}) == 6  # 같은 리플레이를 세 번 분석해도 서로 덮어쓰지 않는다
+    by_id = {it["id"]: it for it in items}
+    assert all(by_id[r]["level"] == "L2" and by_id[r]["title"].endswith(" · L2") for r in ids["L2"])
+    assert all("level" not in by_id[r] and "L" not in by_id[r]["title"].split(" · ")[-1] for r in ids[None])
+    for r in ids["L5"]:
+        assert call(srv, "GET", f"/data/replay_compare_{r}.json")[0] == 200

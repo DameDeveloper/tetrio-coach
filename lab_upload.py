@@ -384,6 +384,10 @@ def start_analysis(srv, ids, player, builder=None, start_thread: bool = True, le
                     pn = lab_bridge.slug(pname)
                     j['id'] = f"{f['id']}_{pn}_{hashlib.sha1(norm(pname).encode('utf-8')).hexdigest()[:4]}_r{j['round_idx']}"
                     j['title'] = f"{f['name']} · {pname} · R{j['round_idx'] + 1}"
+                    if level != 'auto':  # auto 는 예전 id/제목 그대로(기존 결과 호환), 고정 레벨은 접미사로 서로 덮어쓰지 않는다 (id 문자는 DATA_NAME_RE 허용)
+                        j['id'] += f'_{level}'
+                        j['title'] += f' · {level}'
+                        j['level'] = level
                     jobs.append(j)
             jobs = jobs[-MAX_UPLOAD_ROUNDS:]
             srv.set_job(UPLOAD_JOB, total=len(jobs), result_ids=[j['id'] for j in jobs])
