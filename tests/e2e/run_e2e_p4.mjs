@@ -108,6 +108,8 @@ try {
   await page.waitForSelector('#upl-link-recommend', { timeout: 60000 }).catch(async (e) => { throw new Error(e.message + ' job=' + JSON.stringify(await page.evaluate(() => fetch('/api/jobs', { headers: { 'X-Lab-Token': new URLSearchParams(location.search).get('t') } }).then((r) => r.json())))); });
   u = await up();
   check('upload: done, links to compare + recommend', u.job.state === 'done' && u.job.total === 2 && (await page.locator('#upl-link-compare').count()) === 1, u.job);
+  await page.waitForFunction(() => /캐시 사용/.test(document.querySelector('.upl-list').innerText), null, { timeout: 15000 }).catch(() => {});
+  check('upload: after analysis the file row shows the cache badge and est 0 (info refreshed)', /캐시 사용/.test(await page.locator('.upl-list').innerText()) && (await up()).files[0].est === 0, await up());
   // 분석 결과 비교 화면의 봇 레벨 라벨(lab.cmp.bot_level_lv): 레벨/실수율이 채워지고 자리표시자가 남지 않는다 (ko, en)
   const cmpHref = await page.locator('#upl-link-compare').getAttribute('href');
   const cmpPage = await browser.newPage({ viewport: { width: 1200, height: 900 } });

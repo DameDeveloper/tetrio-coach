@@ -32,13 +32,20 @@ export function mountUpload(onDone) {
 
   async function addFiles(fl) {
     for (const file of Array.from(fl || [])) {
-      const f = { key: ++nkey, name: file.name, state: 'uploading' };
+      const f = { key: ++nkey, name: file.name, state: 'uploading', file };
       files.push(f); render();
       const pre = precheck(file);
       if (pre) { f.state = 'error'; f.err = t('lab.upload.err.' + pre, { max: MAX_UPLOAD_MB }); render(); continue; }
       try { f.info = await uploadReplay(file); f.state = 'ok'; if (!player) player = f.info.default_player; }
       catch (e) { f.state = 'error'; const c = errCode(e.message); f.err = c === 'generic' ? t('lab.upload.err.generic', { error: e.message }) : t('lab.upload.err.' + c, { max: MAX_UPLOAD_MB }); }
       render();
+    }
+  }
+
+  // 분석이 끝나면 캐시/예상 시간이 바뀐다. 같은 파일 재업로드는 멱등(sha 기준)이라 서버가 새로 계산한 info 를 받는다.
+  async function refreshInfo() {
+    for (const f of okFiles()) {
+      try { f.info = await uploadReplay(f.file); } catch (_) { /* 갱신 실패면 이전 추정 유지 */ }
     }
   }
 
@@ -88,7 +95,7 @@ export function mountUpload(onDone) {
     try { job = ((await getJSON('/api/jobs')).jobs || {}).upload || job; } catch (_) { /* 일시 오류면 이전 상태 유지 */ } // 목록 API 는 작업이 없어도 200 (콘솔에 404 가 안 찍힘)
     const was = lastState; lastState = job ? job.state : '';
     render();
-    if (job && job.state !== 'running' && was === 'running') onDone();
+    if (job && job.state !== 'running' && was === 'running') { onDone(); await refreshInfo(); if (!stopped) render(); }
     timer = setTimeout(poll, running() ? 700 : 3000);
   }
 
