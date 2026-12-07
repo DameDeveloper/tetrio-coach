@@ -67,6 +67,8 @@ if "--fake-analysis" in sys.argv:
     lab_bridge.default_builder = _fake_builder
 srv = lab_server.start(lab_dir=tmp / "lab", builds_dir=bdir, discovered_path=disc)
 print(json.dumps({"url": srv.url_with_token, "lab_dir": str(srv.lab_dir)}), flush=True)  # 부모가 stdin 을 닫으면 종료
-sys.stdin.read()
-srv.stop()
-shutil.rmtree(tmp, ignore_errors=True)
+try:
+    sys.stdin.read()
+    srv.stop()
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)

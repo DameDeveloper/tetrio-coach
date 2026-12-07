@@ -33,7 +33,7 @@ function startServer(args = []) {
     setTimeout(() => reject(new Error('server start timeout')), 15000);
   });
 }
-function stopAll() { for (const p of procs) { try { p.stdin.end(); setTimeout(() => p.kill(), 1500).unref(); } catch { /* ignore */ } } }
+function stopAll() { return Promise.all(procs.map((p) => new Promise((res) => { if (p.exitCode !== null) return res(); const k = setTimeout(() => p.kill(), 8000); p.once('exit', () => { clearTimeout(k); res(); }); try { p.stdin.end(); } catch { res(); } }))); } // stdin 을 닫고 서버가 임시 폴더를 지우고 끝날 때까지 기다린다(바로 process.exit 하면 정리가 잘린다)
 
 const ok = [], bad = [];
 const check = (name, cond, extra) => { (cond ? ok : bad).push(name + (cond ? '' : ' :: ' + JSON.stringify(extra))); };
@@ -189,7 +189,7 @@ try {
   bad.push('EXCEPTION :: ' + (e && e.stack || e));
 } finally {
   try { await browser?.close(); } catch { /* ignore */ }
-  stopAll();
+  await stopAll();
 }
 for (const o of ok) console.log('ok   ', o);
 for (const b of bad) console.log('FAIL ', b);
