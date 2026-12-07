@@ -165,6 +165,6 @@ try {
   check('EXCEPTION', false, String((e && e.stack) || e));
 } finally {
   try { await browser?.close(); } catch { /* ignore */ }
-  stopAll();
+  await stopAll();
 }
 process.exit(report());
