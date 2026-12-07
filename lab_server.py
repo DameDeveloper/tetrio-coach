@@ -80,6 +80,10 @@ def default_lab_dir() -> Path:
     return Path.home() / '.tetrio_coach' / 'lab'
 
 
+class _Httpd(ThreadingHTTPServer):
+    request_queue_size = 128  # 기본 5 는 Windows 에서 동시 접속 25+개(모듈 import 몰림)일 때 연결 거부(WinError 10061)가 난다
+
+
 class LabServer:
     """start()가 돌려주는 핸들. 테스트는 이 객체만 쓰면 된다."""
 
@@ -490,7 +494,7 @@ def start(host: str = '127.0.0.1', port: int = 0, lab_dir: Path | str | None = N
         raise ValueError('Build Lab 서버는 127.0.0.1 에만 바인딩한다')
     base = get_base_dir()
     ref: list = []
-    httpd = ThreadingHTTPServer((host, port), _make_handler(ref))
+    httpd = _Httpd((host, port), _make_handler(ref))
     httpd.daemon_threads = True
     th = threading.Thread(target=httpd.serve_forever, name='lab-server', daemon=True)
     srv = LabServer(httpd, th, token or secrets.token_urlsafe(16),

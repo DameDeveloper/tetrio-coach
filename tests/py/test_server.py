@@ -60,6 +60,10 @@ def test_binds_loopback_only_and_ephemeral_port(srv):
         lab_server.start(host="0.0.0.0")
 
 
+def test_listen_backlog_is_large_enough_for_module_bursts(srv):
+    assert srv.httpd.request_queue_size >= 128  # 기본 5 면 Windows 에서 동시 접속 25+개가 거부될 수 있다
+
+
 def test_ping_ok_with_token(srv):
     st, j, _ = req(srv, "GET", "/api/ping")
     assert st == 200 and j["ok"] is True and j["port"] == srv.port
