@@ -417,7 +417,7 @@
   "lab.cmp.queue_low": "피스 큐가 리플레이와 일치하는지 확인하지 못했습니다 (검사 결과: {check}). 비교 결과를 신뢰하기 어렵습니다.",
   "lab.cmp.warnings": "분석 경고",
   "lab.cmp.warn_bot_topout": "봇이 {n}번째 피스에서 탑아웃했습니다.",
-  "lab.tag.topout": "사망",
+  "lab.tag.topout": "탑아웃",
   "lab.tag.bumpy": "울퉁불퉁한 지형",
   "lab.tag.overstack": "과도한 쌓기",
   "lab.tag.well_ruined": "웰 훼손",
