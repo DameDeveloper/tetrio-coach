@@ -424,7 +424,7 @@
   "lab.cmp.warn_spin_mode": "지원하지 않는 스핀 규칙({mode})이라 T-스핀으로 대체했습니다.",
   "lab.cmp.warn_bagtype": "지원하지 않는 백 방식({bag})이라 7-bag을 사용했습니다.",
   "lab.cmp.warn_queue_offset": "시드로 만든 큐가 리플레이의 백과 {off}칸 어긋난 위치에서만 일치합니다.",
-  "lab.tag.topout": "사망",
+  "lab.tag.topout": "탑아웃",
   "lab.tag.bumpy": "울퉁불퉁한 지형",
   "lab.tag.overstack": "과도한 쌓기",
   "lab.tag.well_ruined": "웰 훼손",
