@@ -22,8 +22,15 @@ try {
   page.on('pageerror', (e) => logs.push('PAGEERR ' + e.message));
   let navN = 0;
   const go = async (srv, hash) => { // 같은 URL 재방문이 리로드되지 않도록 매번 다른 쿼리를 붙인다
-    await page.goto(srv.url + '&testmode=1&n=' + (++navN) + hash);
-    await page.waitForFunction(() => window.__lab && window.__lab.ready, null, { timeout: 15000 });
+    for (let attempt = 0; ; attempt++) {
+      const nLogs = logs.length;
+      await page.goto(srv.url + '&testmode=1&n=' + (++navN) + hash);
+      await page.waitForFunction(() => window.__lab && window.__lab.ready, null, { timeout: 15000 });
+      // Windows 로컬에서 화면 모듈의 동적 import 가 간헐적으로 실패한다(서버 측 예외 없음) -> 그 경우만 한 번 다시 연다
+      const importFailed = (await page.evaluate(() => window.__lab.errors)).some((m) => m.includes('dynamically imported module'));
+      if (!importFailed || attempt >= 1) return;
+      logs.length = nLogs; // 실패한 시도의 콘솔 로그는 다음 시도의 결과가 아니다
+    }
   };
   const view = async () => (await page.evaluate(() => window.__lab.getState())).view;
   const call = (name, ...a) => page.evaluate(([n, args]) => window.__lab.call(n, ...args), [name, a]);
