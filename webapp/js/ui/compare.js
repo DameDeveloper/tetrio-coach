@@ -12,10 +12,21 @@ import { colors } from '../render/theme.js';
 const DEFAULT_INTERVAL = 500;
 
 // 서버 경고는 영어 원문 문자열이다. 알려진 문구만 번역 키로 바꾸고 나머지는 원문 그대로 보인다.
+// [정규식, 키, 캡처 -> 자리표시자]. 피스 위치는 서버가 0부터 센 인덱스라 +1 해서 보여준다.
+const WARN_MAP = [
+  [/^bot topped out at piece index (\d+)$/, 'lab.cmp.warn_bot_topout', (m) => ({ n: Number(m[1]) + 1 })],
+  [/^index (\d+): queue\/hold reconstruction mismatch \((\w+) != (\w+)\); hints stopped$/, 'lab.cmp.warn_queue_hold', (m) => ({ n: Number(m[1]) + 1, placed: m[2], expect: m[3] })],
+  [/^index (\d+): no legal moves found$/, 'lab.cmp.warn_no_moves', (m) => ({ n: Number(m[1]) + 1 })],
+  [/^replay has no events: synthetic queue, 'mine' is empty$/, 'lab.cmp.warn_no_events', () => ({})],
+  [/^queue_check=(\w+): queue reliability is low$/, 'lab.cmp.warn_queue_check', (m) => ({ check: m[1] })],
+  [/^unsupported spin mode (.+); fell back to T-spins$/, 'lab.cmp.warn_spin_mode', (m) => ({ mode: m[1] })],
+  [/^unsupported bagtype (.+); using 7-bag$/, 'lab.cmp.warn_bagtype', (m) => ({ bag: m[1] })],
+  [/^seed queue matches the replay bag only at offset (\d+)$/, 'lab.cmp.warn_queue_offset', (m) => ({ off: m[1] })],
+];
 function warnText(w) {
   if (typeof w !== 'string') return JSON.stringify(w);
-  const m = /^bot topped out at piece index (\d+)$/.exec(w);
-  return m ? t('lab.cmp.warn_bot_topout', { n: Number(m[1]) + 1 }) : w;
+  for (const [re, key, args] of WARN_MAP) { const m = re.exec(w); if (m) return t(key, args(m)); }
+  return w;
 }
 
 export async function loadDoc(id) {
