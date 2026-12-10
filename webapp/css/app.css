@@ -102,7 +102,8 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 /* 연습 */
 /* 플레이 필드: 화면 높이에 맞춘 큰 보드를 가운데, 왼쪽에 홀드와 기록, 오른쪽에 넥스트 */
 .practice { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; }
-.playfield { --pf-h: clamp(320px, min(100vh - 190px, (100vw - 48px) * 1.2), 760px); /* 필드 폭 ≈ 0.8 × 높이: 좁은 화면에서도 가로 스크롤 없게 */ display: flex; align-items: stretch; }
+.banner.warn ~ .practice { --pf-banner: 32px; } /* 빌드 경고 상자가 위에 붙으면 그만큼 보드를 줄여 768 높이에서도 스크롤 없게 */
+.playfield { --pf-h: clamp(320px, min(100vh - 190px - var(--pf-banner, 0px), (100vw - 48px) * 1.2), 760px); /* 필드 폭 ≈ 0.8 × 높이: 좁은 화면에서도 가로 스크롤 없게 */ display: flex; align-items: stretch; }
 .pf-board { position: relative; }
 .pf-board::after { content: ''; position: absolute; top: calc(100% * 3 / 23); left: -2px; right: -2px; bottom: -2px; border: 2px solid var(--board-edge); border-top: 0; pointer-events: none; } /* 틀은 매트릭스에만 (스폰 버퍼 제외) */
 .playfield .prac-board { display: block; height: var(--pf-h); width: calc(var(--pf-h) * 10 / 23); max-width: none; border: 0; border-radius: 0; } /* 매트릭스 20행 + 스폰 버퍼 3행 */
