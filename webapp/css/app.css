@@ -100,11 +100,24 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 .bthumb { width: 60px; height: 120px; align-self: flex-start; border: 1px solid var(--border); border-radius: 4px; background: var(--board-bg); }
 
 /* 연습 */
-.practice { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; align-items: start; }
-.prac-board { width: 62%; max-width: 280px; aspect-ratio: 10 / 23; } /* 매트릭스 20행 + 스폰 버퍼 3행 */
+/* 플레이 필드: 화면 높이에 맞춘 큰 보드를 가운데, 왼쪽에 홀드와 기록, 오른쪽에 넥스트 */
+.practice { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; }
+.playfield { --pf-h: clamp(320px, min(100vh - 190px, (100vw - 48px) * 1.2), 760px); /* 필드 폭 ≈ 0.8 × 높이: 좁은 화면에서도 가로 스크롤 없게 */ display: flex; align-items: stretch; }
+.pf-board { position: relative; }
+.pf-board::after { content: ''; position: absolute; top: calc(100% * 3 / 23); left: -2px; right: -2px; bottom: -2px; border: 2px solid var(--board-edge); border-top: 0; pointer-events: none; } /* 틀은 매트릭스에만 (스폰 버퍼 제외) */
+.playfield .prac-board { display: block; height: var(--pf-h); width: calc(var(--pf-h) * 10 / 23); max-width: none; border: 0; border-radius: 0; } /* 매트릭스 20행 + 스폰 버퍼 3행 */
+.pf-side { width: clamp(64px, calc(var(--pf-h) / 5.5), 120px); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.pf-box { background: var(--board-bg); border: 2px solid var(--board-edge); padding: 6px; margin-top: calc(var(--pf-h) * 3 / 23); }
+.pf-side:first-child .pf-box { border-right: 0; } .pf-side:last-child .pf-box { border-left: 0; }
+.pf-box small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pf-box canvas { display: block; width: 100%; }
+.playfield .stats { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-right: 10px; text-align: right; }
+.playfield .stats div { display: block; border: 0; padding: 0; }
+.playfield .stats dt { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.playfield .stats dd { color: var(--text); font-size: clamp(15px, 2.6vh, 24px); font-weight: 700; }
+.pf-controls { flex: 0 1 360px; min-width: 260px; }
 .hint { min-height: 1.6em; font-weight: 600; } .keys { font-size: 12px; } .result h3 { color: var(--accent2); margin: 0 0 6px; }
 .practice-btn { display: inline-block; }
-@media (max-width: 720px) { .practice { grid-template-columns: 1fr; } }
 
 .banner.warn { border-style: solid; border-color: var(--warn); } .warnchip { background: var(--warn); color: #000; }
 

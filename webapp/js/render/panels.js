@@ -1,5 +1,5 @@
 // Hold/Next 아이콘 패널 + 통계 목록 (표시 전용).
-import { ICON, CODE, colors } from './theme.js';
+import { ICON, CODE, colors, drawMino } from './theme.js';
 
 function sizeCanvas(cv, w, h) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -8,8 +8,7 @@ function sizeCanvas(cv, w, h) {
   return cv.getContext('2d', { alpha: false });
 }
 function icon(ctx, piece, ox, oy, cell, col) {
-  ctx.fillStyle = col.piece[CODE[piece]];
-  for (const [x, y] of ICON[piece]) ctx.fillRect(ox + x * cell + 1, oy + (1 - y) * cell + 1, cell - 2, cell - 2);
+  for (const [x, y] of ICON[piece]) drawMino(ctx, ox + x * cell, oy + (1 - y) * cell, cell, col.piece[CODE[piece]]);
 }
 export function drawHold(cv, piece) {
   const col = colors(), ctx = sizeCanvas(cv, 4, 4), cell = cv.width / 4;
