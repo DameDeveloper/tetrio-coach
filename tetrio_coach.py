@@ -19,6 +19,12 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
+# Build Lab 앱 창 자식 프로세스(lab_window 참고): Tk·matplotlib 를 불러오기 전에 분기한다
+if __name__ == "__main__" and sys.argv[1:2] == ["--lab-window"]:
+    import lab_window
+    lab_window.main()
+    sys.exit(0)
+
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, scrolledtext
 
@@ -897,6 +903,12 @@ def _open_url(url: str) -> None:
         pass
 
 
+def _open_lab_window(url: str) -> None:
+    # Build Lab 은 앱 창으로 연다. 창을 만들 수 없으면 브라우저(_open_url)로 연다
+    import lab_window
+    lab_window.open_window(url, _open_url)
+
+
 
 
 # ── 그래프 생성 플로터 ──────────────────────────────────────────
@@ -1349,7 +1361,7 @@ class TetrioCoachAppModern(tk.Tk):
         # GUI 스레드: 서버 기동/브라우저 열기만 하고(빠름), 무거운 비교 분석은 lab_bridge 의 daemon 스레드에서 돈다.
         try:
             import lab_bridge
-            lab_bridge.open_lab(get_language(), _open_url)
+            lab_bridge.open_lab(get_language(), _open_lab_window)
         except Exception as e:
             messagebox.showerror(t('lab.err.open_failed.title'), t('lab.err.open_failed.body', error=str(e)))
 
