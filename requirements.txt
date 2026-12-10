@@ -1,4 +1,4 @@
 matplotlib>=3.7.0
 numpy>=1.24.0
-scikit-learn>=1.3.0
+scikit-learn>=1.3.0,<1.10  # 1.10 cannot unpickle the bundled training/models/*.pkl
 pywebview>=5.0; sys_platform == "win32"
