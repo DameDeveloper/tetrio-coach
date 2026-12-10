@@ -24,7 +24,7 @@ SCRIPT = textwrap.dedent('''
     calls = []
     fake_bridge = types.ModuleType("lab_bridge")
     fake_bridge.remember = lambda agg, user, local_files=None, online_records=None: calls.append(("remember", user, local_files, online_records))
-    fake_bridge.open_lab = lambda lang, open_url, **k: calls.append(("open", lang, open_url is tc._open_url))
+    fake_bridge.open_lab = lambda lang, open_url, **k: calls.append(("open", lang, open_url is tc._open_lab_window))
     sys.modules["lab_bridge"] = fake_bridge
 
     me = types.SimpleNamespace(_files=["a.ttrm", "b.ttrm"], _lab_records=[{"x": 1}])
@@ -57,6 +57,6 @@ def test_gui_glue_methods():
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out["remember"][0][:3] == ["remember", "u", ["a.ttrm", "b.ttrm"]] and out["remember"][0][3] is None  # 로컬: 파일 목록만
     assert out["remember"][1][2] is None and out["remember"][1][3] == [{"x": 1}]                               # 온라인: 기록만
-    assert out["open"] == [["open", out["open"][0][1], True]]  # 현재 언어와 _open_url 전달
+    assert out["open"] == [["open", out["open"][0][1], True]]  # 현재 언어와 _open_lab_window(앱 창, 실패 시 브라우저) 전달
     assert out["error_dialog"] == 1 and "서버 시작 실패" in out["error_text"]
     assert out["remember_swallowed"] is True

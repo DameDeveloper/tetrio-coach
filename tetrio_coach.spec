@@ -34,6 +34,8 @@ a = Analysis(
         'lab_server',
         'lab_bridge',
         'lab_upload',
+        'lab_window',
+        'webview',
         'sklearn',
         'sklearn.ensemble',
         'sklearn.ensemble._forest',
