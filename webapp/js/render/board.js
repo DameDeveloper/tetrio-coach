@@ -1,6 +1,6 @@
 // BoardView: Canvas2D 보드 렌더러. 입력은 Uint8Array(W*H) 격자(y=0 바닥, 값 0 빈칸/1..7 피스/8 가비지)와
 // cells 오버레이뿐이다 (스키마상 소비자는 placement.cells 를 신뢰).
-import { W, VISIBLE, colors, paletteVersion } from './theme.js';
+import { W, VISIBLE, colors, paletteVersion, drawMino } from './theme.js';
 
 export class BoardView {
   // buffer: 매트릭스 위로 더 보여줄 행 수(스폰 위치). 격자 없이 그리고 경계선을 긋는다.
@@ -23,10 +23,7 @@ export class BoardView {
     this.dirty = true;
   }
   setGrid(grid) { if (grid !== this.grid) { this.grid = grid; this.dirty = true; } }
-  _rect(ctx, x, y, color, inset = 1) {
-    const c = this.cell, py = (this.rows - 1 - y) * c;
-    ctx.fillStyle = color; ctx.fillRect(x * c + inset, py + inset, c - inset * 2, c - inset * 2);
-  }
+  _rect(ctx, x, y, color) { const c = this.cell; drawMino(ctx, x * c, (this.rows - 1 - y) * c, c, color); }
   _drawLayer() {
     const col = colors(), ctx = this.lctx, c = this.cell;
     ctx.fillStyle = col.bg; ctx.fillRect(0, 0, this.layer.width, this.layer.height);

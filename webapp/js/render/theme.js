@@ -23,6 +23,13 @@ export function colors() {
     accent: g('--accent'), danger: g('--danger'), panel: g('--panel'), border: g('--border') };
   return cache;
 }
+// 미노 한 칸: 칸을 꽉 채운 바탕색 + 위·왼쪽 밝은 테, 아래·오른쪽 어두운 테(입체감)
+export function drawMino(ctx, px, py, s, color) {
+  const b = Math.max(1, Math.round(s / 7));
+  ctx.fillStyle = color; ctx.fillRect(px, py, s, s);
+  ctx.fillStyle = 'rgba(255,255,255,.32)'; ctx.fillRect(px, py, s, b); ctx.fillRect(px, py + b, b, s - b);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(px + b, py + s - b, s - b, b); ctx.fillRect(px + s - b, py + b, b, s - 2 * b);
+}
 export function invalidateColors() { cache = null; version++; }
 export function applyPalette(settings) {
   document.documentElement.dataset.palette = settings && settings.colorblind ? 'cb' : '';

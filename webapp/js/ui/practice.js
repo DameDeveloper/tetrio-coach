@@ -95,9 +95,11 @@ export async function mount(root, ctx, params) {
   const keyList = KEY_ACTIONS.map((k) => `${t('lab.key.' + k)}: ${st.keys[k] || '—'}`).join(' · ');
   setChildren(root, h('p', {}, h('a', { href: '#/practice' }, '← ' + t('lab.pr.back'))), h('h2', {}, cfg.title), cfg.shapeBox, cfg.warnBox, banner,
     h('div', { class: 'practice' },
-      h('div', { class: 'side' }, h('div', { class: 'board-wrap' },
-        h('div', { class: 'col' }, h('small', {}, t('lab.cmp.hold')), holdCv), cv, h('div', { class: 'col' }, h('small', {}, t('lab.cmp.next')), nextCv)), stats),
-      h('div', {}, h('div', { class: 'row actions' }, btn(t('lab.pr.restart'), () => session.restart()), btn(t('lab.pr.undo'), () => session.undo()), btn(t('lab.pr.hint'), () => session.hint()),
+      h('div', { class: 'playfield' },
+        h('div', { class: 'pf-side' }, h('div', { class: 'pf-box' }, h('small', {}, t('lab.cmp.hold')), holdCv), stats),
+        h('div', { class: 'pf-board' }, cv),
+        h('div', { class: 'pf-side' }, h('div', { class: 'pf-box' }, h('small', {}, t('lab.cmp.next')), nextCv))),
+      h('div', { class: 'pf-controls' }, h('div', { class: 'row actions' }, btn(t('lab.pr.restart'), () => session.restart()), btn(t('lab.pr.undo'), () => session.undo()), btn(t('lab.pr.hint'), () => session.hint()),
         h('label', { class: 'row' }, ghostChk, t('lab.set.show_ghost'))), hintBox, resultBox, h('p', { class: 'muted keys' }, keyList),
         cfg.target && session.guideCount ? h('p', { class: 'muted' }, t('lab.pr.guide_count', { n: session.guideCount })) : null,
         cfg.unordered ? h('p', { class: 'muted', role: 'note' }, t('lab.pr.unordered_note')) : null,
@@ -120,7 +122,7 @@ export async function mount(root, ctx, params) {
     }
     if (g.piece && S.state === 'playing') {
       let gy = g.y(); while (G.fits(g.rows, g.piece.t, g.piece.x, gy - 1, g.piece.r)) gy--;
-      list.push({ cells: G.cellsOf(g.piece.t, g.piece.x, gy, g.piece.r), color: col.piece[CODE[g.piece.t]], fill: true });
+      list.push({ cells: G.cellsOf(g.piece.t, g.piece.x, gy, g.piece.r), color: col.muted, fill: true }); // 착지 고스트: 회색 반투명
       list.push({ cells: G.cellsOf(g.piece.t, g.piece.x, g.y(), g.piece.r), solid: CODE[g.piece.t] });
     }
     return list;
