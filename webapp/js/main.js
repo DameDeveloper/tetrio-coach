@@ -1,7 +1,7 @@
 import { token, testmode, realtime, getJSON, getLocale } from './api.js';
 import { loadStrings, t } from './i18n.js';
 import { hooks, installHooks } from './testhooks.js';
-import { applyPalette } from './render/theme.js';
+import { applyPalette, invalidateColors } from './render/theme.js';
 import { withDefaults } from './ui/settings.js';
 import { h } from './lib/dom.js';
 
@@ -32,6 +32,7 @@ async function route() {
     const view = await mod.mount(root, ctx, params);
     if (seq !== navSeq) { view.unmount(); return; }
     current = view;
+    window.scrollTo(0, 0); // 화면이 바뀌면 이전 화면의 스크롤 위치를 이어받지 않는다
   } catch (e) {
     console.error(e);
     root.replaceChildren(h('p', { class: 'error' }, String(e.message || e)));
@@ -56,6 +57,8 @@ async function init() {
   applyPalette(ctx.settings);
   document.title = t('lab.app_title');
   window.addEventListener('hashchange', route);
+  // OS 테마가 바뀌면 캔버스 색 캐시를 비우고 화면에 다시 그리라고 알린다 (CSS 는 스스로 바뀐다)
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { invalidateColors(); window.dispatchEvent(new Event('lab:palette')); });
   await route();
   if (!token) document.getElementById('view').prepend(h('p', { class: 'banner', role: 'alert' }, t('lab.err.no_token')));
 }

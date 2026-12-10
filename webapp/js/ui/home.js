@@ -36,9 +36,11 @@ export async function mount(root, ctx) {
   const upload = mountUpload(() => loadItems());
   setChildren(root,
     h('h2', {}, t('lab.home.heading')),
-    h('div', { class: 'cards' }, card('#/compare', 'compare'), card('#/builds', 'builds'), card('#/recommend', 'recommend'), card('#/demo', 'demo'), card('#/practice', 'practice'), card('#/settings', 'settings')),
+    // 주 작업(업로드 -> 분석 결과)을 먼저, 기능 소개 카드는 그 아래에 둔다
     upload.el, jobBox, h('h3', {}, t('lab.home.analyses')), list,
-    h('p', {}, h('a', { href: '#/compare/mock' }, t('lab.home.open_mock'))));
+    h('p', {}, h('a', { href: '#/compare/mock' }, t('lab.home.open_mock'))),
+    h('h3', {}, t('lab.home.more')),
+    h('div', { class: 'cards' }, card('#/compare', 'compare'), card('#/builds', 'builds'), card('#/recommend', 'recommend'), card('#/demo', 'demo'), card('#/practice', 'practice'), card('#/settings', 'settings')));
   await loadItems();
   await pollJob();
   ctx.hooks.view = { name: 'home', step() {}, setPos() {}, play() {}, pause() {}, setSpeed() {}, api: {},

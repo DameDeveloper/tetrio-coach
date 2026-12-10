@@ -82,10 +82,10 @@ export async function mount(root, ctx, params) {
   getJSON('/api/ping').then((p) => { if (p && p.ffmpeg) convBtns.forEach((b) => { b.hidden = false; }); }).catch(() => { /* ffmpeg 없음으로 간주 */ });
   const exportMsg = h('span', { class: 'muted', role: 'status' });
   const controls = h('div', { class: 'cmp-controls' },
-    btn('|<', t('lab.cmp.first'), () => setPos(0)), btn('<', t('lab.cmp.prev_piece'), () => setPos(state.pos - 1)), bPlay,
-    btn('>', t('lab.cmp.next_piece'), () => setPos(state.pos + 1)), btn('>|', t('lab.cmp.last'), () => setPos(max)),
+    btn('⏮', t('lab.cmp.first'), () => setPos(0)), btn('◀ ' + t('lab.cmp.step_short'), t('lab.cmp.prev_piece'), () => setPos(state.pos - 1)), bPlay,
+    btn(t('lab.cmp.step_short') + ' ▶', t('lab.cmp.next_piece'), () => setPos(state.pos + 1)), btn('⏭', t('lab.cmp.last'), () => setPos(max)),
     slider, posLabel, speedSel,
-    btn('◀ !', t('lab.cmp.prev_div'), () => jumpDiv(-1)), btn('! ▶', t('lab.cmp.next_div'), () => jumpDiv(1)),
+    btn('◀ ' + t('lab.cmp.div_short'), t('lab.cmp.prev_div'), () => jumpDiv(-1)), btn(t('lab.cmp.div_short') + ' ▶', t('lab.cmp.next_div'), () => jumpDiv(1)),
     h('a', { class: 'card', style: 'padding:4px 10px', href: '#', onclick: (e) => { e.preventDefault(); location.hash = `#/practice/queue/${encodeURIComponent(id)}/${state.pos}`; } }, t('lab.cmp.practice_from')),
     h('label', { class: 'row' }, bestChk, t('lab.cmp.show_best')), exportBtn, ...convBtns, exportMsg);
   const chartCv = h('canvas', { class: 'eval', 'aria-label': t('lab.cmp.eval_title') });
@@ -95,7 +95,7 @@ export async function mount(root, ctx, params) {
   const divList = h('ul', { class: 'div-list' }, divs.length ? divs.map((d, i) => h('li', {},
     h('button', { type: 'button', dataset: { div: i }, onclick: () => setPos(d.index) },
       h('b', {}, '#' + (d.index + 1)), h('span', { class: 'sev ' + (d.severity || 'low') }, t('lab.sev.' + (d.severity || 'low'))),
-      h('span', {}, (d.tags || []).map(tagName).join(', ')), h('span', { class: 'muted' }, t('lab.cmp.gain', { gain: d.gain }))))
+      h('span', {}, (d.tags || []).map(tagName).join(', ')), h('span', { class: 'muted', title: t('lab.cmp.gain_help') }, t('lab.cmp.gain', { gain: d.gain }))))
   ) : [h('li', { class: 'muted' }, t('lab.cmp.div_none'))]);
   const bl = doc.bot_level;
   const botLevelEl = bl ? h('p', { class: 'muted', role: 'note', dataset: { botLevel: '' } },
@@ -109,17 +109,22 @@ export async function mount(root, ctx, params) {
   const bad = ['mine', 'bot'].map((k) => [k, Object.entries(tl[k].checks).filter(([, v]) => v > 0)]).filter(([, e]) => e.length);
   const warn = !doc.mock && bad.length ? h('div', { class: 'banner', role: 'alert' },
     t('lab.cmp.check_warn', { detail: bad.map(([k, e]) => k + ': ' + e.map(([n, v]) => n + '=' + v).join(' ')).join(' / ') })) : null;
+  // 안내성 문구(목업·기본 규칙·서버 경고)는 접힌 한 줄로 모은다. 요약에 건수를 보여 숨겨진 것이 있음을 알린다
+  const notes = [doc.mock ? t('lab.cmp.mock_banner') : null,
+    (doc.rules_source === 'default_fallback' || (!doc.rules && !doc.rules_source)) ? t('lab.cmp.default_rules') : null,
+    ...(doc.warnings || []).map(warnText)].filter(Boolean);
+  const notesEl = notes.length ? h('details', { class: 'banner notes', role: 'note' },
+    h('summary', {}, t('lab.cmp.notes_summary', { n: notes.length })), h('ul', {}, notes.map((s) => h('li', {}, s)))) : null;
   setChildren(root, ...[
     h('h2', {}, t('lab.nav.compare')),
     h('p', { class: 'muted' }, `${src.file || ''} · R${src.round ?? '?'} · ${src.player || ''}`),
-    doc.mock ? h('div', { class: 'banner', role: 'note' }, t('lab.cmp.mock_banner')) : null, warn,
-    (doc.rules_source === 'default_fallback' || (!doc.rules && !doc.rules_source)) ? h('p', { class: 'muted', role: 'note' }, t('lab.cmp.default_rules')) : null,
+    warn,
     (doc.source && doc.source.queue_trust === 'low') ? h('div', { class: 'banner', role: 'alert' }, t('lab.cmp.queue_low', { check: doc.source.queue_check || '?' })) : null,
-    (doc.warnings || []).length ? h('div', { class: 'banner', role: 'note' }, h('b', {}, t('lab.cmp.warnings')), h('ul', {}, doc.warnings.map((w) => h('li', {}, warnText(w))))) : null,
-    botLevelEl,
+    notesEl, botLevelEl,
+    controls,
     h('div', { class: 'cmp-boards' }, S.mine.el, S.bot.el),
     aheadEl,
-    controls, h('h3', {}, t('lab.cmp.eval_title')), chartCv, legend,
+    h('h3', {}, t('lab.cmp.eval_title')), chartCv, legend,
     h('h3', {}, t('lab.cmp.div_title')), divList].filter(Boolean)); // null 은 "null" 텍스트로 찍히므로 걸러낸다
 
   for (const k of ['mine', 'bot']) S[k].view = new BoardView(S[k].cv);
@@ -227,7 +232,9 @@ export async function mount(root, ctx, params) {
       renderStats(o.stats, rows);
       o.badge.textContent = state.pos >= tl[k].length ? t('lab.cmp.finished') : '';
     }
-    aheadEl.textContent = ahead.has(state.pos) && !divIdx.includes(state.pos) ? t('lab.cmp.user_ahead') : '';
+    // 같은 값(예: 시작 직후 빈 보드)은 '앞섬'이 아니다. eval 이 없으면 서버의 user_ahead 를 그대로 쓴다
+    const strictlyAhead = evM[state.pos] && evB[state.pos] ? evM[state.pos].value > evB[state.pos].value : ahead.has(state.pos);
+    aheadEl.textContent = strictlyAhead && !divIdx.includes(state.pos) ? t('lab.cmp.user_ahead') : '';
     slider.value = state.pos; posLabel.textContent = t('lab.cmp.position_of', { pos: state.pos, max });
     chart.setPos(state.pos);
     divList.querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(divs[+b.dataset.div].index === state.pos)));
@@ -240,6 +247,7 @@ export async function mount(root, ctx, params) {
     if (map[e.key] && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); map[e.key](); }
   };
   document.addEventListener('keydown', onKey);
+  window.addEventListener('lab:palette', render);
   const ro = new ResizeObserver(() => { for (const k of ['mine', 'bot']) S[k].view.resize(); render(); });
   ro.observe(S.mine.cv); ro.observe(S.bot.cv);
   render();
@@ -252,5 +260,5 @@ export async function mount(root, ctx, params) {
       return { pos: state.pos, max, playing: state.playing, speed: state.speed, showBest: state.showBest,
         divergence: divIdx, userAhead: [...ahead], botLevel: bl || null, mock: !!doc.mock, queueTrust: (doc.source && doc.source.queue_trust) || null, rulesSource: doc.rules_source || null, warnings: (doc.warnings || []).length, mine: side('mine'), bot: side('bot') };
     } };
-  return { unmount() { if (exp) { try { exp.rec.stop(); } catch (_) { /* ignore */ } } pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
+  return { unmount() { if (exp) { try { exp.rec.stop(); } catch (_) { /* ignore */ } } pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); window.removeEventListener('lab:palette', render); ctx.hooks.view = null; } };
 }

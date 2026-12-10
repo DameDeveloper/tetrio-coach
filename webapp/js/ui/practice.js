@@ -105,7 +105,7 @@ export async function mount(root, ctx, params) {
           h('select', { 'aria-label': t('lab.pr.page'), onchange: (e) => { location.hash = `#/practice/build/${encodeURIComponent(cfg.buildId)}/${e.target.value}`; } },
             cfg.pageInfo.ok.map((ok, i) => h('option', { value: i, selected: i === cfg.pageInfo.page, disabled: !ok }, t('lab.pr.page_item', { n: i + 1 }) + (ok ? '' : ' ' + t('lab.pr.page_bad'))))),
           ) : null)));
-  const view = new BoardView(cv);
+  const view = new BoardView(cv, { buffer: 3 }); // 스폰 행(21~23)을 매트릭스 위에 보여준다 (y=21 스폰 피스가 바로 보이게)
   const det = ctx.testmode && !ctx.realtime; // 결정론 모드: rAF 없음 + 이벤트 시각 미사용
   const input = createInput(() => st.keys, { stamp: !det });
   const pathText = (p) => p.map((x) => ARROW[x] || x).join(' ');

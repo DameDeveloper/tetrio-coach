@@ -60,6 +60,10 @@ canvas.icon { aspect-ratio: 1 / 1; } canvas.nextlist { aspect-ratio: 4 / 14; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 4px 12px; margin: 10px 0 0; font-size: 12px; }
 .stats div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 2px 0; }
 .stats dt { color: var(--muted); } .stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* 비교: 노트북(1366x768)에서도 조작 줄 + 두 보드 + 통계가 한 화면에 들어오도록 보드 높이를 화면 높이에 맞춘다 */
+.cmp-boards canvas.board { max-width: clamp(110px, calc((100vh - 400px) / 2), 230px); }
+.cmp-boards .board-wrap .col { max-width: clamp(44px, calc((100vh - 400px) / 4), 80px); } /* 넥스트 열(4:14)이 보드보다 길어지지 않게 */
+.notes { padding: 4px 12px; } .notes summary { cursor: pointer; } .notes ul { margin: 6px 0 2px; padding-left: 18px; }
 .cmp-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 8px; }
 .cmp-controls input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
 canvas.eval { width: 100%; height: 150px; display: block; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
@@ -97,7 +101,7 @@ button.is-disabled { opacity: .45; cursor: not-allowed; }
 
 /* 연습 */
 .practice { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 16px; align-items: start; }
-.prac-board { width: 62%; max-width: 280px; }
+.prac-board { width: 62%; max-width: 280px; aspect-ratio: 10 / 23; } /* 매트릭스 20행 + 스폰 버퍼 3행 */
 .hint { min-height: 1.6em; font-weight: 600; } .keys { font-size: 12px; } .result h3 { color: var(--accent2); margin: 0 0 6px; }
 .practice-btn { display: inline-block; }
 @media (max-width: 720px) { .practice { grid-template-columns: 1fr; } }

@@ -12,7 +12,8 @@ export const ICON = {
   Z: [[0, 1], [1, 1], [1, 0], [2, 0]], L: [[0, 0], [1, 0], [2, 0], [2, 1]],
   J: [[0, 1], [0, 0], [1, 0], [2, 0]],
 };
-let cache = null;
+let cache = null, version = 0;
+export const paletteVersion = () => version; // 보드 레이어 캐시가 팔레트 변경(OS 테마·색약)을 알아채게 한다
 export function colors() {
   if (cache) return cache;
   const cs = getComputedStyle(document.documentElement);
@@ -22,7 +23,7 @@ export function colors() {
     accent: g('--accent'), danger: g('--danger'), panel: g('--panel'), border: g('--border') };
   return cache;
 }
-export function invalidateColors() { cache = null; }
+export function invalidateColors() { cache = null; version++; }
 export function applyPalette(settings) {
   document.documentElement.dataset.palette = settings && settings.colorblind ? 'cb' : '';
   invalidateColors();
