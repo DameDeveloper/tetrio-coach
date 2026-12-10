@@ -83,11 +83,12 @@ export async function mount(root, ctx, params) {
     if (map[e.key] && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); map[e.key](); }
   };
   document.addEventListener('keydown', onKey);
+  window.addEventListener('lab:palette', render);
   const ro = new ResizeObserver(() => { view.resize(); render(); }); ro.observe(cv);
   render();
   ctx.hooks.view = { name: 'demo', setPos: setPage, play, pause, step: advance, setSpeed: (v) => { st.speed = v; },
     api: { setMirror: (v) => { st.mirror = !!v; mirrorChk.checked = st.mirror; render(); } },
     getState: () => ({ buildId: id, empty: false, page: st.page, pages: pages.length, mirrored: st.mirror, playing: st.playing, speed: st.speed,
       comment: cur.comment, opPiece: cur.opPiece, opCells: cur.opCells, gridHash: hashOf(cur.grid) }) };
-  return { unmount() { pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); ctx.hooks.view = null; } };
+  return { unmount() { pause(); ro.disconnect(); document.removeEventListener('keydown', onKey); window.removeEventListener('lab:palette', render); ctx.hooks.view = null; } };
 }
